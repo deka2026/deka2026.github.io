@@ -2600,6 +2600,8 @@ function applyUnifiedUser(user, {redirect = true, silent = false} = {}){
 
 /* ─── 실데이터 모드: 통합 계정 로그인 시 서버 DB(마을·문서) 사용 ─── */
 let _realMode = false, _myVillage = null;
+/* 12-01 상단 칩의 소속: 통합 로그인은 village 를 비워 두므로, 서버가 준 배정 마을(/api/my/village)을 먼저 쓴다 */
+function _mvName(){ try{ return (_myVillage && _myVillage.name) || ''; }catch(e){ return ''; } }
 const _villageDocsCache = {};
 
 async function loadRealData(){
@@ -2629,6 +2631,7 @@ async function loadRealData(){
         : window._demoVillages;   // 서버에 마을 0곳이면 데모 예시로 폴백 (화면에 안내 표시)
     }
     _myVillage = (mvRes.ok && mvRes.village) ? {...mvRes.village, _srv:true} : null;
+    try{ renderTopActions(); }catch(e){}   // 12-01 배정 마을 이름을 상단 칩에 바로 반영
     if(dRes.ok && Array.isArray(dRes.items)){
       const srvDocs = dRes.items.map(d => ({
         id: d.id, title: d.title, type: d.type || '문서', village: '',
@@ -3014,7 +3017,7 @@ function renderTopActions(){
   if(u){
     const sub = role === 'guest' ? (u.unified ? '공개 메뉴 이용 · 회원 신청 가능' : '승인 대기 · 공개 메뉴만 이용')
               : role === 'admin' ? (u.village || '전체')
-              : (u.village || '소속 미배정');
+              : (_mvName() || u.village || '소속 미배정');
     el.innerHTML = `
       <div class="user-chip">
         <div class="avatar ${role}">${(u.name || '?').slice(0,1).toUpperCase()}</div>
