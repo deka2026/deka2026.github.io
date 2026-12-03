@@ -13935,7 +13935,7 @@ async function callAIDoc(userContent, opts){
     }
     const reader = res.body.getReader();
     const dec = new TextDecoder();
-    let full = '', buf = '';
+    let full = '', buf = '', stop = '';
     while(true){
       const {done, value} = await reader.read();
       if(done) break;
@@ -13952,15 +13952,16 @@ async function callAIDoc(userContent, opts){
             full += j.delta.text;
             if(o.onText) o.onText(full);
             const el = 칸();
-            if(el){ el.textContent = full; el.scrollTop = el.scrollHeight; }
+            if(el){ el.textContent = (o.prefix || '') + full; el.scrollTop = el.scrollHeight; }
           }
+          if(j.type === 'message_delta' && j.delta && j.delta.stop_reason) stop = j.delta.stop_reason;   // 12-03: max_tokens 면 끝이 잘린 것
           if(j.type === 'error' && j.error){
             return {ok:false, error:j.error.message||'스트림 오류', text:full};
           }
         }catch(e){}
       }
     }
-    return {ok: full.length > 0, error: full.length ? '' : '빈 응답', text: full};
+    return {ok: full.length > 0, error: full.length ? '' : '빈 응답', text: full, stop: stop};
   }catch(e){
     return {ok:false, error:'서버에 연결하지 못했습니다.', text:''};
   }
@@ -14014,11 +14015,12 @@ function buildDocPrompt(name, v){
   const f = DOC_PROMPTS[name];
   /* 11-26: 조합이 정한 배분 전략을 정기총회 회의록 안건에 넣는다 */
   const 처분숫자 = (name === '정기총회 회의록' && v && v.year && typeof spPlans === 'function') ? spDocFacts(spPlans().plans[String(v.year).trim()]) : '';
+  const 꼴 = '\n(서식은 제목·표·목록으로만 쓰고, 코드 상자(```)는 쓰지 마세요.' + (name === '결산 보고서' ? ' 감사 의견란은 감사일자·감사 의견·감사 서명 칸만 둔 짧은 빈칸 서식으로 쓰세요.' : '') + ')';
   if(f && name === '정기총회 회의록' && _MY_STRAT) return f(v) + 처분숫자 + '\n안건에 「수익 배분 원칙」을 넣으세요: 우리 조합 배분 전략은 「' + _MY_STRAT.name + '」(' + pwMixText(_MY_STRAT.mix) + ')'
-    + (_MY_STRAT.resolved_on ? ', ' + _MY_STRAT.resolved_on + ' 총회 의결.' : ' — 이번 총회에서 의결할 안건으로 쓰세요.');
-  if(f) return f(v) + 처분숫자;
+    + (_MY_STRAT.resolved_on ? ', ' + _MY_STRAT.resolved_on + ' 총회 의결.' : ' — 이번 총회에서 의결할 안건으로 쓰세요.') + 꼴;
+  if(f) return f(v) + 처분숫자 + 꼴;
   const lines = (DOC_FIELDS[name]||[]).map(x => x.label + ': ' + (v[x.k]||'')).join('\n');
-  return '다음 정보를 바탕으로 "' + name + '" 문서를 공식 서식으로 작성해 주세요.\n' + lines;
+  return '다음 정보를 바탕으로 "' + name + '" 문서를 공식 서식으로 작성해 주세요.\n' + lines + 꼴;
 }
 
 // 서류 검토 유형별 가이드 (sunvillage reviewTypes 이식)
@@ -14318,8 +14320,21 @@ async function generateDocAI(name, values){
 
   let r;
   try{
-    r = await callAIDoc(buildDocPrompt(name, values), {maxTokens:3000, targetId:'aiDocOut',
+    const 지시 = buildDocPrompt(name, values);
+    r = await callAIDoc(지시, {maxTokens:4000, targetId:'aiDocOut',
       onText: t => { if(차례 === _docGen.seq) _docGen.text = t; }});
+    /* 12-03 이사장 「감사 의…는 오타?」: 결산 보고서가 답 길이 한도(3,000)에 걸려 감사 의견란을 쓰다 끊겼고, 화면은 잘린 줄 몰랐다.
+       한도에 걸리면 이미 쓴 끝부분을 주고 바로 다음부터 한 번 더 이어 쓰게 한다. */
+    if(r.ok && r.stop === 'max_tokens' && 차례 === _docGen.seq){
+      const 앞 = r.text;
+      const r2 = await callAIDoc(지시 + '\n\n[이미 쓴 초안의 끝부분]\n' + 앞.slice(-1500) + '\n\n위 초안이 길이 한도로 중간에 끊겼습니다. 끊긴 바로 다음 글자부터 이어서 끝까지 써 주세요. 이미 쓴 내용을 되풀이하거나 머리말을 붙이지 마세요.',
+        {maxTokens:2500, targetId:'aiDocOut', prefix: 앞, onText: t => { if(차례 === _docGen.seq) _docGen.text = 앞 + t; }});
+      r = r2.ok ? {ok:true, text: 앞 + r2.text, stop: r2.stop} : Object.assign(r, {stop:'max_tokens'});
+    }
+    if(r.ok){
+      r.text = r.text.replace(/^[ \t]*```[^\n]*\n?/gm, '');   // AI 가 서식을 코드 상자로 감싸면 ``` 만 남아 보인다
+      if(r.stop === 'max_tokens') r.text += '\n\n⚠ 초안이 길어 끝부분이 잘렸을 수 있습니다. 「다시 생성」을 누르거나 빠진 부분을 직접 채워 주세요.';
+    }
   } finally {
     if(차례 === _docGen.seq) _docGen.busy = false;
   }
