@@ -5410,6 +5410,19 @@ function memPower(){
 
 /* 수익 배분 전략 — 잉여(운영비·원리금 차감 후)를 5개 용도로 배분 */
 /* 11-26: 「발전·정산·배당」과 「수익 시뮬레이션·배분 계획 → 배분 전략 선택」이 같은 카드를 쓴다 */
+/* 12-03 이사장 지시: 연 매출·조합원은 수익 시뮬레이션 값으로 저절로 채우고 고칠 수 있게. 나머지는 새로 입력. */
+function pwAutoVal(k){
+  if(typeof _lastCalc === 'undefined' || !_lastCalc) return '';
+  if(k === 'rev') return Math.round(_lastCalc.annualRev / 1e4);
+  if(k === 'mem') return _lastCalc.mem > 0 ? _lastCalc.mem : '';
+  return '';
+}
+function pwAutoFill(){   // 사람이 고친 칸(data-auto=0)은 덮지 않는다
+  ['rev', 'mem'].forEach(function(k){
+    const el = document.getElementById('pw-' + k); const v = pwAutoVal(k);
+    if(el && v !== '' && (el.value === '' || el.dataset.auto === '1')){ el.value = v; el.dataset.auto = '1'; }
+  });
+}
 function pwStrategyCard(){
   return `
     <div class="card mt-20">
@@ -5421,16 +5434,24 @@ function pwStrategyCard(){
       정답은 없고, <b>주민이 정해 20년간 유지할 수 있는 원칙</b>이 중요합니다.</p>
       <div id="pw-mine"></div>
       <div style="display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
-        <label style="display:flex;align-items:center;gap:6px;">연 매출
-          <input class="input" id="pw-rev" type="number" value="22036" min="0" step="100" style="width:95px;"> 만 원</label>
+        <label style="display:flex;align-items:center;gap:6px;" title="「① 수익 시뮬레이션」에서 계산한 연 매출이 저절로 들어옵니다. 고칠 수 있습니다">연 매출
+          <input class="input" id="pw-rev" type="number" min="0" step="100" value="${pwAutoVal('rev')}" data-auto="${pwAutoVal('rev') === '' ? '' : '1'}" oninput="this.dataset.auto='0'" placeholder="시뮬레이션 계산 뒤 자동" style="width:11em;"> 만 원</label>
         <label style="display:flex;align-items:center;gap:6px;">연 원리금
-          <input class="input" id="pw-debt" type="number" value="8234" min="0" step="100" style="width:90px;"> 만 원</label>
-        <label style="display:flex;align-items:center;gap:6px;">조합원
-          <input class="input" id="pw-mem" type="number" value="65" min="1" style="width:70px;"> 명</label>
-<label style="display:flex;align-items:center;gap:6px;">연금 대상 <input class="input" id="pw-age" type="number" value="70" min="0" max="120" style="width:62px;"> 세 이상 <input class="input" id="pw-eld" type="number" value="35" min="0" style="width:70px;"> 명</label>
+          <input class="input" id="pw-debt" type="number" min="0" step="100" placeholder="직접 입력" style="width:7.5em;"> 만 원</label>
+        <label style="display:flex;align-items:center;gap:6px;" title="「① 수익 시뮬레이션」의 조합원 수가 저절로 들어옵니다. 고칠 수 있습니다">조합원
+          <input class="input" id="pw-mem" type="number" min="1" value="${pwAutoVal('mem')}" data-auto="${pwAutoVal('mem') === '' ? '' : '1'}" oninput="this.dataset.auto='0'" placeholder="자동" style="width:5.5em;"> 명</label>
+        <span class="text-mute" style="font-size:12.5px;flex-basis:100%;margin-top:-4px;">연 매출·조합원은 「① 수익 시뮬레이션」 값이 저절로 들어옵니다(고칠 수 있음). 나머지 칸은 우리 조합 값을 넣으세요.</span>
       <label style="display:flex;align-items:center;gap:6px;">운영비 <input class="input" id="pw-opex" type="number" min="0" step="10" placeholder="비우면 매출의 14%" title="비우면 매출의 14%로 어림합니다" style="width:12.5em;max-width:100%;"> 만 원</label>
       <label style="display:flex;align-items:center;gap:6px;" title="비우면 법정 세율로 어림합니다 — (매출−운영비−원리금) 2억 이하 10%·넘는 부분 20%, 지방소득세(법인세의 10%) 포함">법인세 등 <input class="input" id="pw-tax" type="number" min="0" step="10" placeholder="비우면 법정 세율로 계산" style="width:14em;max-width:100%;"> 만 원</label>
       <label style="display:flex;align-items:center;gap:6px;" title="비우면 세후 잉여의 10%(일반 협동조합 법정 최저, 법 제50조)로 계산합니다. 사회적협동조합은 30% 이상(법 제97조)이니 「🧮 잉여금 처분 계산」에서 구한 값을 넣으세요">법정적립금 <input class="input" id="pw-legal" type="number" min="0" step="10" placeholder="비우면 법정 비율(10%)로 계산" style="width:15em;max-width:100%;"> 만 원</label>
+        <div style="flex-basis:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px;">
+          <b style="font-size:13.5px;">마을연금 대상 (3가지 유형까지)</b>
+          <span class="text-mute" style="font-size:12.5px;"> — 한 사람은 한 칸에만 셉니다(예: 70~79세는 「70세 이상」 칸, 80세부터는 「80세 이상」 칸). 1인당 월 지급액을 넣으면 필요한 돈과 전략별 연금 몫을 맞대 봅니다.</span>
+          ${[1, 2, 3].map(i => `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:14px;">유형 ${i}
+            <input class="input" id="pw-age${i}" type="number" min="0" max="120" placeholder="나이" style="width:5em;"> 세 이상
+            <input class="input" id="pw-eld${i}" type="number" min="0" placeholder="인원" style="width:5em;"> 명 · 1인당 월
+            <input class="input" id="pw-amt${i}" type="number" min="0" step="1" placeholder="지급액" style="width:6em;"> 만 원</div>`).join('')}
+        </div>
         <button class="btn btn-primary" onclick="pwStrategy()">배분 비교</button>
       </div>
       <div id="pw-strategy"></div>
@@ -5452,8 +5473,10 @@ async function pwStratLoad(){
   }catch(e){ _MY_STRAT = null; }
   pwMineRender();
   if(_MY_STRAT && _MY_STRAT.inputs){   // 정할 때 넣었던 값으로 비교 칸을 채운다(비어 있는 칸만)
-    const m = {rev:'pw-rev', debt:'pw-debt', mem:'pw-mem', eld:'pw-eld', age:'pw-age', opex:'pw-opex', tax:'pw-tax', legal:'pw-legal'};
-    Object.keys(m).forEach(function(k){ const el = document.getElementById(m[k]); if(el && _MY_STRAT.inputs[k] != null) el.value = _MY_STRAT.inputs[k]; });
+    const m = {rev:'pw-rev', debt:'pw-debt', mem:'pw-mem', opex:'pw-opex', tax:'pw-tax', legal:'pw-legal', age1:'pw-age1', eld1:'pw-eld1', amt1:'pw-amt1', age2:'pw-age2', eld2:'pw-eld2', amt2:'pw-amt2', age3:'pw-age3', eld3:'pw-eld3', amt3:'pw-amt3'};
+    const inp = Object.assign({}, _MY_STRAT.inputs);
+    if(inp.age1 == null && inp.eld1 == null && (inp.eld != null || inp.age != null)){ inp.age1 = inp.age; inp.eld1 = inp.eld; }   // 옛 저장값(연령 하나·인원 하나)
+    Object.keys(m).forEach(function(k){ const el = document.getElementById(m[k]); if(el && inp[k] != null){ el.value = inp[k]; if(el.dataset.auto !== undefined) el.dataset.auto = '0'; } });
   }
   if(document.getElementById('distStratBox')) distStratRender();
   rvTabLabel();
@@ -5473,7 +5496,10 @@ function pwMineRender(){
 }
 function _pwInputs(){
   const g = function(id){ const el = document.getElementById(id); return el && el.value !== '' ? Number(el.value) : null; };
-  return {rev:g('pw-rev'), debt:g('pw-debt'), mem:g('pw-mem'), eld:g('pw-eld'), age:g('pw-age'), opex:g('pw-opex'), tax:g('pw-tax'), legal:g('pw-legal')};
+  const o = {rev:g('pw-rev'), debt:g('pw-debt'), mem:g('pw-mem'), opex:g('pw-opex'), tax:g('pw-tax'), legal:g('pw-legal')};
+  [1, 2, 3].forEach(function(i){ o['age' + i] = g('pw-age' + i); o['eld' + i] = g('pw-eld' + i); o['amt' + i] = g('pw-amt' + i); });
+  const gs = pwPenGroups(); o.eld = gs.reduce(function(a, x){ return a + x.n; }, 0) || null; o.age = gs.length ? Math.min.apply(null, gs.map(function(x){ return x.age; })) : null;   // 옛 화면·서류가 읽는 합계
+  return o;
 }
 /* 11-26 밤 이사장 「우리 전략으로 선택이 저장이 안 돼」: 관리자 계정(미리보기 포함)은 연결된 조합이 없어 서버가 no_village 로 거절했고,
    화면은 영어 코드만 띄웠다. 저장 창을 열기 전에 저장할 조합이 있는지 보고, 없으면 갈 길을 알려 준다. */
@@ -5581,15 +5607,25 @@ const PW_STRAT = [
    mix:{재투자:25, 공동사업:30, 조합원배당:20, 마을연금:20, 조기상환:5}},
 ];
 
+function pwPenGroups(){   // 연금 대상 유형: 인원이 있는 줄만
+  const v = function(id){ const el = document.getElementById(id); return el && el.value !== '' ? Math.max(0, Number(el.value) || 0) : null; };
+  return [1, 2, 3].map(function(i){ return {i: i, age: v('pw-age' + i), n: v('pw-eld' + i) || 0, amt: v('pw-amt' + i)}; })
+    .filter(function(x){ return x.n > 0; }).map(function(x){ if(x.age == null) x.age = 0; return x; });
+}
 function pwStrategy(){
-  const rev  = Math.max(0, Number(document.getElementById('pw-rev').value) || 0) * 1e4;
-  const debt = Math.max(0, Number(document.getElementById('pw-debt').value) || 0) * 1e4;
-  const mem  = Math.max(1, Number(document.getElementById('pw-mem').value) || 1);
-  const eld  = Math.max(0, Number(document.getElementById('pw-eld').value) || 0);
+  const box0 = document.getElementById('pw-strategy');
+  const revEl = document.getElementById('pw-rev'), memEl = document.getElementById('pw-mem'), debtEl = document.getElementById('pw-debt');
+  if(revEl.value === '' || memEl.value === ''){
+    box0.innerHTML = '<div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;"><b>연 매출과 조합원 수를 넣어 주세요.</b> <span class="text-mute" style="font-size:13px;">「① 수익 시뮬레이션」에서 「계산하기」를 누르면 저절로 들어옵니다.</span></div>';
+    return;
+  }
+  const rev  = Math.max(0, Number(revEl.value) || 0) * 1e4;
+  const debtBlank = debtEl.value === '';
+  const debt = Math.max(0, Number(debtEl.value) || 0) * 1e4;
+  const mem  = Math.max(1, Number(memEl.value) || 1);
   /* 2026-11-25 운영비 직접 입력(비우면 매출의 14% 어림)·법인세 등·법정적립금·연금 대상 연령 — 해남 3일차 교육 반영 */
   const _v = id => { const el = document.getElementById(id); return el && el.value !== '' ? Math.max(0, Number(el.value) || 0) : null; };
   const opexIn = _v('pw-opex'), taxIn = _v('pw-tax'), legalIn = _v('pw-legal');
-  const age = _v('pw-age') != null ? _v('pw-age') : 70;
   const opexGuess = opexIn == null;
   const opex = opexGuess ? rev * 0.14 : opexIn * 1e4;   // 어림: 유지관리6+보험2+교체적립4+시스템2
   /* 11-27 이사장 지시: 법인세 등·법정적립금도 비우면 법정 기준으로 어림.
@@ -5619,7 +5655,7 @@ function pwStrategy(){
         <tr><td>− 운영비 ${opexGuess ? '(매출의 14% 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">−${fmtWon(opex)}</td>
           <td class="text-mute" style="font-size:12.5px;">${opexGuess ? '유지관리·보험료·시설교체 적립·시스템비용 적립 어림값 — 우리 결산서의 현금 비용(부지 임차료·세무 수수료 등 포함)을 「운영비」 칸에 넣으면 정확해집니다' : '감가상각비처럼 통장에서 나가지 않는 비용은 빼고 넣은 값'}</td></tr>
         <tr><td>− 차입금 원리금 <b>(의무)</b></td><td style="text-align:right;color:var(--danger);">−${fmtWon(debt)}</td>
-          <td class="text-mute" style="font-size:12.5px;">정책융자 + 자부담 융자 — 배분보다 먼저 확보</td></tr>
+          <td class="text-mute" style="font-size:12.5px;">${debtBlank ? '<b style="color:#9c6a00;">칸이 비어 0으로 계산했습니다 — 대출 상환표의 연 원리금을 넣으세요.</b> ' : ''}정책융자 + 자부담 융자 — 배분보다 먼저 확보</td></tr>
         <tr><td>− 법인세 등 ${taxGuess ? '(법정 세율 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${tax ? '−' + fmtWon(tax) : '—'}</td>
           <td class="text-mute" style="font-size:12.5px;">${taxGuess ? '과세표준 어림 ' + fmtWon(과표) + '(매출−운영비−원리금) × 2억 이하 10%·넘는 부분 20% + 지방소득세 10% — 실제 세액은 세무조정 뒤 달라집니다. 결산서의 법인세비용을 넣으면 그 값을 씁니다' : '결산서의 법인세비용'}</td></tr>
         <tr><td>− 법정적립금 <b>(의무)</b> ${legalGuess ? '(10% 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${legal ? '−' + fmtWon(legal) : '—'}</td>
@@ -5641,16 +5677,7 @@ function pwStrategy(){
           }).join('')}</tr>`).join('')}
         <tr style="background:var(--paper-soft);"><td><b>조합원 1인당 연 배당</b></td>
           ${PW_STRAT.map(s => `<td style="text-align:right;"><b>${fmtWon(avail*(s.mix.조합원배당||0)/100/mem)}</b></td>`).join('')}</tr>
-        <tr><td><b>마을연금 (${age}세 이상 ${eld}명, 1인당 월)</b></td>
-          ${PW_STRAT.map(s => {
-            const y = avail*(s.mix.마을연금||0)/100;
-            return `<td style="text-align:right;">${eld && y ? '월 ' + fmtWon(y/eld/12) : '—'}</td>`;
-          }).join('')}</tr>
-        <tr><td><b>마을연금 1인당 연</b></td>
-          ${PW_STRAT.map(s => {
-            const y = avail*(s.mix.마을연금||0)/100;
-            return `<td style="text-align:right;">${eld && y ? fmtWon(y/eld) : '—'}</td>`;
-          }).join('')}</tr>
+        ${pwPenRows(avail)}
         <tr><td><b>재투자 기금 20년 누계</b></td>
           ${PW_STRAT.map(s => `<td style="text-align:right;">${fmtWon(avail*(s.mix.재투자||0)/100*20)}</td>`).join('')}</tr>
       </tbody>
@@ -5688,6 +5715,38 @@ function pwStrategy(){
     </div>
     <p class="text-mute" style="font-size:12.5px;">※ 운영비 14%(유지관리 6 + 보험 2 + 시설교체 적립 4 + 시스템비용 적립 2) 가정입니다.
     위 네 전략은 <b>참고 모델</b>이며 비율은 마을이 조정합니다 — 최종 결정은 조합 총회 의결 사항입니다.</p>`;
+}
+
+/* 마을연금 줄: 유형별 1인당 월 지급액이 있으면 필요한 돈과 전략별 연금 몫을 맞대고(모자라면 비율대로 줄여 지급),
+   지급액이 없으면 연금 몫을 인원수로 똑같이 나눈다. */
+function pwPenRows(avail){
+  const pens = pwPenGroups();
+  const tdM = 'style="text-align:right;"';
+  if(!pens.length) return '<tr><td><b>마을연금</b></td><td colspan="' + PW_STRAT.length + '" class="text-mute" style="font-size:12.5px;">연금 대상(나이·인원)을 넣으면 1인당 받을 돈을 계산합니다</td></tr>';
+  const eld = pens.reduce((a, x) => a + x.n, 0);
+  const need = pens.reduce((a, x) => a + (x.amt ? x.n * x.amt * 12 * 1e4 : 0), 0);
+  const share = s => avail * (s.mix.마을연금 || 0) / 100;
+  const lab = x => (x.age ? x.age + '세 이상 ' : '') + x.n + '명';
+  let h = '<tr><td><b>마을연금 대상</b></td><td colspan="' + PW_STRAT.length + '" style="font-size:13px;">' + pens.map(x => lab(x) + (x.amt ? ' · 월 ' + x.amt + '만 원' : '')).join(' / ') + ' — 모두 ' + eld + '명</td></tr>';
+  if(need > 0){
+    h += '<tr><td><b>마을연금 필요액 (연)</b><div class="text-mute" style="font-size:11.5px;font-weight:400;">인원 × 월 지급액 × 12</div></td>' + PW_STRAT.map(() => '<td ' + tdM + '>' + fmtWon(need) + '</td>').join('') + '</tr>';
+    h += '<tr style="background:var(--paper-soft);"><td><b>연금 몫으로 되나?</b></td>' + PW_STRAT.map(s => {
+      const y = share(s), d = y - need;
+      if(!y) return '<td ' + tdM + '>—</td>';
+      return '<td ' + tdM + '><b style="color:' + (d >= 0 ? 'var(--primary)' : 'var(--danger)') + ';">' + (d >= 0 ? '충족' : '부족') + '</b><div class="text-mute" style="font-size:11.5px;">' + (d >= 0 ? fmtWon(d) + ' 남음' : fmtWon(-d) + ' 모자람') + '</div></td>';
+    }).join('') + '</tr>';
+  }
+  pens.forEach(x => {
+    h += '<tr><td><b>' + lab(x) + '</b> 1인당 월' + (x.amt ? '<div class="text-mute" style="font-size:11.5px;font-weight:400;">넣은 값 월 ' + x.amt + '만 원 · 모자라면 비율대로 줄임</div>' : '<div class="text-mute" style="font-size:11.5px;font-weight:400;">지급액 안 넣음 · 남는 몫을 똑같이</div>') + '</td>' + PW_STRAT.map(s => {
+      const y = share(s);
+      if(!y) return '<td ' + tdM + '>—</td>';
+      let m;
+      if(x.amt){ m = x.amt * 1e4 * Math.min(1, need > 0 ? y / need : 0); }
+      else { const left = Math.max(0, y - need), nn = pens.filter(z => !z.amt).reduce((a, z) => a + z.n, 0); m = nn ? left / nn / 12 : 0; }
+      return '<td ' + tdM + '>' + (m ? '월 ' + fmtWon(m) : '—') + '</td>';
+    }).join('') + '</tr>';
+  });
+  return h;
 }
 
 /* ─── 마을비즈니스 (4단계 과제 — 파생사업) ─── */
@@ -10855,6 +10914,7 @@ async function calcRevenue(){
     <div class="doc-preview" id="rvReport" style="display:none;white-space:pre-wrap;margin-top:12px;text-align:left;"></div>` : ''}
   `;
   _lastCalc = {cap, cf, price, invest, loan, rate: A.loanRate / 100, mem, type, where: loc.where, annualGen, annualRev, opex, interest, tax, net, legal, reserve, divPool, perMember, payback};
+  pwAutoFill();
 }
 
 let _lastCalc = null;
