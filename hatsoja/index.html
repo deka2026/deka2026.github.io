@@ -470,6 +470,7 @@ input,select,textarea{font-family:inherit;font-size:14px;}
 .md-doc .doc-tbl th{background:#DFE6F7;font-weight:700;text-align:center;color:var(--ink);}
 .md-doc .doc-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
 .md-doc .doc-tbl td:first-child{white-space:nowrap;}
+.doc-preview .md-doc{margin:4px 0;}
 .md-doc .doc-tbl tr.sum td{background:#f3f5f9;font-weight:700;}
 .doc-preview h4{
   font-family:var(--font-serif);font-size:16px;
@@ -14448,7 +14449,41 @@ function showDocPreview(name, values, fallbackNote){
   `;
 }
 
-function renderSampleDoc(name, v){
+/* 12-03 이사장 「산출물을 표 형태의 정확한 UI로」: 표준 서식 초안의 「・ 항목: 금액 만원」 줄 묶음과 서명란을 서식 표로 바꾼다.
+   AI 에 보내는 글(spPlanText 등)은 그대로 두고, 화면·내려받기용 초안 HTML 만 바꾼다. */
+function _tplTables(html){
+  const 금액 = /^・\s*(.+?):\s*(-?[\d,.]+|OOO)\s*만\s?원\s*(.*)$/, 서명 = /^(의장(?:\(이사장\))?|서기|감사|총회에서 선출한 조합원)\s*:\s*((?:\(인\)\s*)+)$/;
+  const tb = (head, rows) => '<div class="md-doc"><div class="doc-tbl-wrap"><table class="doc-tbl"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>'
+    + rows.map(r => '<tr' + (r.sum ? ' class="sum"' : '') + '>' + r.c.map((c, j) => '<td' + (r.num === j ? ' class="num"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div>';
+  const L = String(html).split('\n'), out = [];
+  for(let i = 0; i < L.length;){
+    const t = L[i].trim();
+    if(금액.test(t) && 금액.test((L[i + 1] || '').trim())){
+      const rows = [];
+      while(i < L.length && 금액.test(L[i].trim())){
+        const m = 금액.exec(L[i].trim()), 비고 = m[3].replace(/^[—\-–\s]+/, '').replace(/^\((.*)\)$/, '$1');
+        rows.push({c: [m[1], m[2] + (m[2] === 'OOO' ? '' : ''), 비고], num: 1, sum: /소계|남은 금액|처분 전 잉여금|당기순이익/.test(m[1])});
+        i++;
+      }
+      out.push(tb(['항목', '금액(만 원)', '비고'], rows));
+      continue;
+    }
+    if(서명.test(t)){
+      const rows = [];
+      while(i < L.length && 서명.test(L[i].trim())){
+        const m = 서명.exec(L[i].trim()), n = (m[2].match(/\(인\)/g) || []).length;
+        for(let k = 1; k <= n; k++) rows.push({c: [m[1] === '총회에서 선출한 조합원' ? '선출 조합원 ' + k : m[1], '', '(인)']});
+        i++;
+      }
+      out.push(tb(['구분', '성명', '서명'], rows));
+      continue;
+    }
+    out.push(L[i]); i++;
+  }
+  return out.join('\n');
+}
+function renderSampleDoc(name, v){ return _tplTables(_renderSampleDocRaw(name, v)); }
+function _renderSampleDocRaw(name, v){
   const coop = escapeHtml(v.coop_name || '(조합 이름 미입력)');
   const _d = new Date();
   const today = `${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
