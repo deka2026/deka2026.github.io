@@ -5573,12 +5573,12 @@ function distStratRender(){
   const box = document.getElementById('distStratBox'); if(!box) return;
   const s = _MY_STRAT;
   if(!s){ box.innerHTML = '<div class="card mt-20" style="font-size:13.5px;">아직 우리 조합 배분 전략을 정하지 않았습니다. <a href="#/mem/power" onclick="return rvGo(\'strat\')">🧭 배분 전략 선택</a>에서 네 모델을 비교하고 정하세요.</div>'; return; }
-  const biz = Math.round((100 - (s.mix.조합원배당 || 0)) * 10) / 1000;
+  const biz = Math.round((100 - (s.mix.조합원배당 || 0)) * 10) / 10;   // % (12-03 이사장: 앞이 %인데 몫만 0.75로 나오던 것)
   box.innerHTML = '<div class="card mt-20" style="border-left:4px solid var(--primary);"><div class="card-title"><h3 class="serif">✅ 우리 조합 배분 전략: ' + escapeHtml(s.name) + '</h3>'
     + '<span class="badge ' + (s.resolved_on ? 'badge-success' : 'badge-mute') + '">' + (s.resolved_on ? '총회 의결 ' + escapeHtml(s.resolved_on) : '총회 의결 전') + '</span></div>'
     + '<p style="margin:0 0 6px;">' + escapeHtml(pwMixText(s.mix)) + '</p>'
-    + '<p class="text-mute" style="font-size:12.5px;margin:0 0 8px;">이 계획의 ③·④는 원리금·운영관리비를 낸 뒤 남는 돈을 나눕니다. 전략의 조합원 배당 ' + (s.mix.조합원배당 || 0) + '%를 ④배당으로, 나머지(마을연금·공동사업·조기상환·재투자)를 ③공동사업 몫으로 보면 ③ 몫은 <b>' + biz + '</b>입니다.</p>'
-    + '<button class="btn btn-outline btn-sm" onclick="distUseStrat(' + biz + ')">③공동사업 몫을 ' + biz + '로 넣고 다시 계산</button></div>';
+    + '<p class="text-mute" style="font-size:12.5px;margin:0 0 8px;">이 계획의 ③·④는 원리금·운영관리비를 낸 뒤 남는 돈을 나눕니다. 전략의 조합원 배당 ' + (s.mix.조합원배당 || 0) + '%를 ④배당으로, 나머지(마을연금·공동사업·조기상환·재투자)를 ③공동사업 몫으로 보면 ③ 몫은 <b>' + biz + '%</b>입니다.</p>'
+    + '<button class="btn btn-outline btn-sm" onclick="distUseStrat(' + biz + ')">③공동사업 몫을 ' + biz + '%로 넣고 다시 계산</button></div>';
 }
 function distUseStrat(v){
   const el = document.getElementById('dp-biz'); if(!el){ toast('아래 배분·융자 조건 칸을 찾지 못했습니다.'); return; }
@@ -7152,14 +7152,14 @@ function memDistBody(){
         <button class="btn btn-outline btn-sm" onclick="distSave()">저장하고 다시 계산</button></div>
       <div class="grid grid-3">
         <label class="fld"><span>정책융자 원금(원)</span><input id="dp-loan" type="number" value="${p.policy_loan}"></label>
-        <label class="fld"><span>약정 금리</span><input id="dp-rate" type="number" step="0.001" value="${p.policy_rate}"></label>
-        <label class="fld"><span>이차보전(%p, 0.025=2.5%p)</span><input id="dp-sub" type="number" step="0.001" value="${p.subsidy_rate}"></label>
+        <label class="fld"><span>약정 금리(%)</span><input id="dp-rate" type="number" step="0.01" value="${_pct(p.policy_rate)}"></label>
+        <label class="fld"><span>이차보전(%p)</span><input id="dp-sub" type="number" step="0.01" value="${_pct(p.subsidy_rate)}"></label>
         <label class="fld"><span>거치(년)</span><input id="dp-grace" type="number" value="${p.policy_grace}"></label>
         <label class="fld"><span>상환(년)</span><input id="dp-term" type="number" value="${p.policy_term}"></label>
         <label class="fld"><span>자부담 융자 원금(원)</span><input id="dp-loc" type="number" value="${p.local_loan}"></label>
-        <label class="fld"><span>수선충당 요율</span><input id="dp-rep" type="number" step="0.001" value="${p.repair_rate}"></label>
+        <label class="fld"><span>수선충당 요율(%)</span><input id="dp-rep" type="number" step="0.01" value="${_pct(p.repair_rate)}"></label>
         <label class="fld"><span>운전자금(개월)</span><input id="dp-wc" type="number" value="${p.work_cap_months}"></label>
-        <label class="fld"><span>③공동사업 몫(잔여 중)</span><input id="dp-biz" type="number" step="0.01" value="${p.biz_share}"></label>
+        <label class="fld"><span>③공동사업 몫(잔여 중, %)</span><input id="dp-biz" type="number" step="1" value="${_pct(p.biz_share)}"></label>
       </div>
       <p class="text-mute" style="font-size:12px;margin:0;">
         실부담 금리 = 약정 − 이차보전 = <b>${(P['실부담금리']*100).toFixed(2)}%</b> ·
@@ -7203,14 +7203,17 @@ function memDistBody(){
   `;
 }
 
+/* 12-03 이사장 「모두 %로」: 서버는 비율(0.75)로 받고 화면은 %(75)로 보인다 */
+function _pct(v){ return v === '' || v == null || isNaN(+v) ? '' : +(Number(v) * 100).toFixed(4); }
+function _unpct(v){ return v === '' || v == null || isNaN(+v) ? v : +(Number(v) / 100).toFixed(6); }
 async function distSave(){
   if(!REAL_API){ toast('체험 모드에서는 저장되지 않습니다.'); return; }
   const g = id => (document.getElementById(id) || {}).value;
   const p = _DIST.plan ? _DIST.plan.policy : {};
   const body = Object.assign({}, p, {
-    policy_loan:g('dp-loan'), policy_rate:g('dp-rate'), subsidy_rate:g('dp-sub'),
+    policy_loan:g('dp-loan'), policy_rate:_unpct(g('dp-rate')), subsidy_rate:_unpct(g('dp-sub')),
     policy_grace:g('dp-grace'), policy_term:g('dp-term'), local_loan:g('dp-loc'),
-    repair_rate:g('dp-rep'), work_cap_months:g('dp-wc'), biz_share:g('dp-biz'),
+    repair_rate:_unpct(g('dp-rep')), work_cap_months:g('dp-wc'), biz_share:_unpct(g('dp-biz')),
   });
   try{
     const j = await fetch('/api/my/distpolicy', {method:'POST', credentials:'same-origin',
