@@ -10610,29 +10610,21 @@ function memRevenueBody(){
         <div class="form-row">
           <label>설비 용량 (${term('kW') || 'kW'})</label>
           <input class="input" id="rv-cap" type="number" value="1000">
-        </div>        <div class="form-row">
-          <label>연간 ${term('이용률')} (%)</label>
-          <input class="input" id="rv-cf" type="number" value="15.4" step="0.1">
-          <div class="form-hint">하루 중 실제 발전한 비율 — 지상태양광 평균(전남광주 2025 실측 15.35%)</div>
         </div>
         <div class="form-row">
-          <label>전력 판매 단가 ${term('SMP')} (원/kWh)</label>
-          <input class="input" id="rv-price" type="number" value="170">
-          <div class="form-hint">${term('REC')} 수입은 넣지 않습니다 — REC 발급은 2026년 말까지만입니다</div>
+          <label>발전소 주소</label>
+          <input class="input" id="rv-addr" type="text" placeholder="예: 해남군 (시군까지만 넣어도 됩니다)">
+          <div class="form-hint"><b>시군까지만 넣으면 됩니다</b>(예: 해남군, 신안군). 근거 자료가 <b>전남 시군별</b> 실측 ${term('이용률')}(2025 발전량 ÷ 설비)이라 읍면·리·번지를 더 넣어도 결과는 같습니다. 비우거나 전남 밖이면 전남광주 평균을 씁니다.</div>
         </div>
         <div class="form-row">
-          <label>초기 투자비 (억원)</label>
-          <input class="input" id="rv-invest" type="number" value="15" step="0.1">
-        </div>
-        <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div><label>융자액 (억원)</label><input class="input" id="rv-loan" type="number" value="13.5" step="0.1"></div>
-          <div><label>융자 금리 (%)</label><input class="input" id="rv-rate" type="number" value="2.5" step="0.1"></div>
+          <label>발전소 유형</label>
+          <select class="input" id="rv-type"><option value="지상형">지상형</option><option value="수상형">수상형</option><option value="건물형">건물형(지붕)</option></select>
+          <div class="form-hint">유형에 따라 초기 투자비 단가가 달라집니다</div>
         </div>
         <div class="form-row">
           <label>조합원 수</label>
           <input class="input" id="rv-mem" type="number" value="17">
         </div>
-
         <button class="btn btn-primary" onclick="calcRevenue()">계산하기</button>
       </div>
 
@@ -10648,61 +10640,92 @@ function memRevenueBody(){
   `;
 }
 
-function calcRevenue(){
-  /* 12-03 이사장 지시: 이용률은 지상태양광 평균, REC 수입은 빼고(2026년 말 종료), 조합원 배당은 단순 균등이 아니라
-     운영비·이자·법인세를 빼고 법정적립·정관 적립(시설·공동기금·복지)까지 뺀 뒤 남는 「이용실적 배당 + 출자 배당」만 */
+/* 12-03 이사장 결정: 입력은 용량·주소·유형·조합원 수 네 칸. 나머지는 정해진 가정으로 산출한다.
+   이용률 = 주소의 시군 실측(공개 통계: 시군 2025 발전량 ÷ (설비 × 8,760h)), 못 찾으면 전남광주 2025 실측 평균.
+   투자비 = 1MW 지상형 15억(kW당 150만 원) 기준, 유형 비율은 「사업비 세부 구성」의 kW당 단가(지상 160 · 수상 195 · 건물 155) 비례.
+   REC 없음(발급 2026년 말까지), 판매 단가 SMP 170원. 조합원 배당은 적립 뒤 남는 이용실적·출자 배당만. */
+const RV_ASSUME = {price:170, opexPct:14, life:25, equityPct:10, loanRate:2.5, taxPct:10, baseUnit:150};
+let _rvSigun = null;
+async function rvSigunCf(addr){
+  const avg = {cf: (typeof JEONNAM_CF !== 'undefined' ? JEONNAM_CF.연간 : 15.35), where: '전남광주 평균(2025 실측)'};
+  const a = String(addr || '').replace(/\s+/g, '');
+  if(!a) return avg;
+  if(!_rvSigun){
+    try{ const r = await fetch('/api/hatsoja/dashboard'); const d = r.ok ? await r.json() : null;
+      _rvSigun = (d && d.시군 && d.시군.목록) ? d.시군 : {목록: []}; }catch(e){ _rvSigun = {목록: []}; }
+  }
+  const hit = (_rvSigun.목록 || []).find(g => g.시군 && (a.includes(g.시군) || a.includes(g.시군.replace(/[군시]$/, ''))));
+  if(hit && hit.설비_MW > 0 && hit.발전량_2025_MWh > 0){
+    return {cf: Math.round(hit.발전량_2025_MWh / (hit.설비_MW * 8760) * 1000) / 10,
+      where: hit.시군 + ' 실측(2025 발전량 ÷ ' + (_rvSigun.설비기준일 || '') + ' 설비)', sigun: hit.시군};
+  }
+  return Object.assign(avg, {where: avg.where + ' — 주소에서 전남 시군을 못 찾음'});
+}
+async function calcRevenue(){
   const num = id => { const v = +((document.getElementById(id) || {}).value); return isNaN(v) ? 0 : v; };
-  const cap = num('rv-cap'), cf = num('rv-cf') / 100, price = num('rv-price');
-  const invest = num('rv-invest') * 1e8, loan = num('rv-loan') * 1e8, rate = num('rv-rate') / 100;
-  const mem = num('rv-mem');
+  const A = RV_ASSUME;
+  const cap = num('rv-cap'), mem = num('rv-mem');
+  const addr = (document.getElementById('rv-addr') || {}).value || '';
+  const type = (document.getElementById('rv-type') || {}).value || '지상형';
+  const out = document.getElementById('rv-out');
+  if(!(cap > 0)){ out.innerHTML = '<p class="text-mute">설비 용량을 넣어 주세요.</p>'; return; }
+  out.innerHTML = '<p class="text-mute">지역 일조 자료를 찾는 중…</p>';
+  const loc = await rvSigunCf(addr);
+  const cf = loc.cf / 100, price = A.price;
+  const unitRatio = (COST_BASE[type] || COST_BASE['지상형']).unit / COST_BASE['지상형'].unit;
+  const unit = A.baseUnit * unitRatio;                    // 만 원/kW
+  const invest = cap * unit * 1e4;
+  const equity = invest * A.equityPct / 100, loan = invest - equity;
   const annualGen = cap * 24 * 365 * cf;                 // kWh/년
   const annualRev = annualGen * price;                   // 전력 판매만(REC 없음)
-  const opex = annualRev * 0.14;                         // 유지관리 6 + 보험 2 + 시설교체 적립 4 + 시스템 2
-  const dep = invest / 25;                               // 감가상각(25년 정액)
-  const interest = loan * rate;                          // 거치 기간 이자
+  const opex = annualRev * A.opexPct / 100;
+  const dep = invest / A.life;
+  const interest = loan * A.loanRate / 100;
   const preTax = annualRev - opex - dep - interest;
-  const tax = preTax > 0 ? preTax * 0.1 : 0;             // 법인세 어림 10%
-  const net = preTax - tax;                              // 연 당기순이익(어림)
-  // 처분: 「🧮 잉여금 처분 계산」 기본 비율 — 법정적립 10% → 시설 30 · 마을공동기금 20 · 복지·장학 20%
-  const d = SP_DEFAULT;
+  const tax = preTax > 0 ? preTax * A.taxPct / 100 : 0;
+  const net = preTax - tax;
+  const d = SP_DEFAULT;                                  // 「🧮 잉여금 처분 계산」 기본 비율
   const legal = net > 0 ? net * d.rate / 100 : 0;
   const after = Math.max(0, net - legal);
-  const reservePct = d.items.reduce((t, [, r]) => t + r, 0) + d.free;
-  const reserve = after * reservePct / 100;
-  const divPool = Math.max(0, after - reserve);          // 배당할 수 있는 돈(이용실적 + 출자)
+  const reserve = after * (d.items.reduce((t, [, r]) => t + r, 0) + d.free) / 100;
+  const divPool = Math.max(0, after - reserve);
   const perMember = mem > 0 ? divPool / mem : 0;
-  const payback = (annualRev - opex - interest) > 0 ? invest / (annualRev - opex - interest) : Infinity;
+  const cash = annualRev - opex - interest;
+  const payback = cash > 0 ? invest / cash : Infinity;
   const man = n => Math.round(n / 1e4).toLocaleString('ko-KR') + '만 원';
   const row = (k, v, note) => `<tr><td>${k}</td><td style="text-align:right;">${v}</td><td class="text-mute" style="font-size:12.5px;">${note}</td></tr>`;
-  document.getElementById('rv-out').innerHTML = `
+  out.innerHTML = `
     <div class="grid grid-2">
+      <div><div class="kpi-l">연간 이용률 (지역 일조)</div><div class="kpi-n" style="font-size:26px;">${loc.cf.toFixed(1)}%</div></div>
+      <div><div class="kpi-l">초기 투자비</div><div class="kpi-n" style="font-size:26px;">${(invest/1e8).toFixed(1)} 억원</div></div>
       <div><div class="kpi-l">연간 발전량</div><div class="kpi-n" style="font-size:26px;">${Math.round(annualGen/1000).toLocaleString()} MWh</div></div>
       <div><div class="kpi-l">연간 매출 (전력 판매)</div><div class="kpi-n" style="font-size:26px;">${(annualRev/1e8).toFixed(2)} 억원</div></div>
       <div><div class="kpi-l">연 당기순이익 (어림)</div><div class="kpi-n" style="font-size:26px;">${man(net)}</div></div>
       <div><div class="kpi-l">투자 회수 기간</div><div class="kpi-n" style="font-size:26px;">${isFinite(payback) ? payback.toFixed(1) + ' 년' : '회수 안 됨'}</div></div>
     </div>
     <table class="tbl" style="margin-top:12px;">
-      <thead><tr><th>한 해 돈의 흐름</th><th style="text-align:right;">금액</th><th>설명</th></tr></thead>
+      <thead><tr><th>한 해 돈의 흐름</th><th style="text-align:right;">금액</th><th>계산 근거</th></tr></thead>
       <tbody>
-        ${row('매출', man(annualRev), '발전량 × 판매 단가 (REC 없음)')}
-        ${row('− 운영비', man(opex), '매출의 14% (유지관리·보험·교체 적립·시스템)')}
-        ${row('− 감가상각', man(dep), '투자비 ÷ 25년')}
-        ${row('− 융자 이자', man(interest), '거치 기간 기준 — 원금 상환은 비용이 아니지만 통장에서 나갑니다')}
-        ${row('− 법인세 등', man(tax), '어림 10%')}
+        ${row('매출', man(annualRev), cap.toLocaleString() + 'kW × 8,760시간 × 이용률 ' + loc.cf.toFixed(1) + '% × ' + price + '원 (REC 없음)')}
+        ${row('− 운영비', man(opex), '매출의 ' + A.opexPct + '% (유지관리·보험·교체 적립·시스템)')}
+        ${row('− 감가상각', man(dep), '투자비 ÷ ' + A.life + '년')}
+        ${row('− 융자 이자', man(interest), '융자 ' + (loan/1e8).toFixed(2) + '억(투자비의 ' + (100 - A.equityPct) + '%) × ' + A.loanRate + '% · 거치 기간')}
+        ${row('− 법인세 등', man(tax), '어림 ' + A.taxPct + '%')}
         ${row('<b>= 당기순이익</b>', '<b>' + man(net) + '</b>', '')}
-        ${row('− 법정적립금', man(legal), '일반협동조합 10% 이상')}
+        ${row('− 법정적립금', man(legal), '일반협동조합 ' + d.rate + '%')}
         ${row('− 정관 적립', man(reserve), d.items.filter(([n]) => n).map(([n, r]) => n + ' ' + r + '%').join(' · '))}
-        ${row('<b>= 배당할 수 있는 돈</b>', '<b>' + man(divPool) + '</b>', '이용실적 배당(50% 이상) + 출자 배당(출자금의 10% 이하)')}
+        ${row('<b>= 배당할 수 있는 돈</b>', '<b>' + man(divPool) + '</b>', '이용실적 배당(50% 이상) + 출자 배당(출자금 ' + (equity/1e8).toFixed(2) + '억의 10% 이하)')}
       </tbody>
     </table>
     <div class="divider"></div>
     <div style="text-align:center;">
       <div class="kpi-l">조합원 1인 연 배당 (이용실적 + 출자, 평균)</div>
       <div class="kpi-n" style="font-size:36px;color:var(--gold-dark);">${net > 0 ? man(perMember) : '배당 없음'}</div>
-      <div class="text-small text-mute mt-20">
-        * 운영비·이자·법인세를 빼고, 법정적립과 정관 적립(시설·마을공동기금·복지)까지 뺀 뒤 남는 돈만 조합원 ${mem}명에게 나눈 평균입니다.<br>
-        * 적립 비율은 「🧮 잉여금 처분 계산」 기본값입니다. 우리 정관 비율이 다르면 그 화면에서 다시 계산하세요.<br>
-        * 원금 상환이 시작되면(거치 뒤) 통장에 남는 돈은 더 줄어듭니다. 개략적인 시뮬레이션입니다.
+      <div class="text-small text-mute mt-20" style="text-align:left;">
+        * 이용률: ${escapeHtml(loc.where)}.${loc.sigun ? ' 시군 단위 값이라 같은 시군 안에서는 읍면·리와 관계없이 같습니다. 올해 새로 생긴 설비가 분모에 들어가 실제보다 조금 낮게 나올 수 있습니다.' : ''} 번지 단위 일사량이 아닙니다.<br>
+        * 투자비: 1MW 지상형 15억 원(kW당 150만 원) 기준, ${escapeHtml(type)}은 kW당 ${Math.round(unit * 10) / 10}만 원(「사업비 세부 구성」 유형별 단가 비례).<br>
+        * 정해진 가정: 판매 단가 ${price}원/kWh(REC 발급은 2026년 말까지라 넣지 않음) · 출자 ${A.equityPct}% + 융자 ${100 - A.equityPct}%(연 ${A.loanRate}%, 거치 기간) · 적립 비율은 「🧮 잉여금 처분 계산」 기본값.<br>
+        * 배당은 운영비·이자·법인세와 법정적립·정관 적립(시설·마을공동기금·복지)을 뺀 뒤 남는 돈만 조합원 ${mem}명에게 나눈 평균입니다. 원금 상환이 시작되면 통장에 남는 돈은 더 줄어듭니다.
       </div>
     </div>
     ${REAL_API ? `
@@ -10713,7 +10736,7 @@ function calcRevenue(){
     </div>
     <div class="doc-preview" id="rvReport" style="display:none;white-space:pre-wrap;margin-top:12px;text-align:left;"></div>` : ''}
   `;
-  _lastCalc = {cap, cf, price, invest, loan, rate, mem, annualGen, annualRev, opex, interest, tax, net, legal, reserve, divPool, perMember, payback};
+  _lastCalc = {cap, cf, price, invest, loan, rate: A.loanRate / 100, mem, type, where: loc.where, annualGen, annualRev, opex, interest, tax, net, legal, reserve, divPool, perMember, payback};
 }
 
 let _lastCalc = null;
@@ -10725,7 +10748,7 @@ async function genRevenueReport(){
   out.style.display = ''; out.textContent = '리포트를 작성 중입니다...';
   if(btn) btn.disabled = true;
   const prompt = `다음 수익성 데이터를 바탕으로 마을 주민 설명회용 수익성 리포트를 작성해 주세요.
-설치 용량: ${c.cap}kW / 연간 이용률: ${(c.cf*100).toFixed(1)}%
+설치 용량: ${c.cap}kW (${c.type}) / 연간 이용률: ${(c.cf*100).toFixed(1)}% (${c.where})
 연간 발전량: ${Math.round(c.annualGen/1000).toLocaleString()}MWh / 연간 매출: ${(c.annualRev/1e8).toFixed(2)}억원
 초기 투자비: ${(c.invest/1e8).toFixed(1)}억원 / 투자 회수: ${c.payback.toFixed(1)}년
 전력 판매 단가: ${c.price}원/kWh (REC 수입 없음 — REC 발급은 2026년 말까지)
