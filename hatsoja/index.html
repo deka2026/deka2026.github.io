@@ -7827,7 +7827,7 @@ const INBOX_TO_REG = {contract:'contracts', board:'minutes', minutes:'minutes', 
 const REG_FIELD_MAP = {
   contracts: {'계약명':'title','상대방':'party','계약금액':'amount','시작일':'start','종료일':'end'},
   minutes:   {'개최일':'date','안건':'title','의결사항':'result','의결 결과':'result','참석/의결 정족수':'attend','출석/재적':'attend'},
-  expenses:  {'작성일':'date','거래처':'vendor','공급가액':'amount','세액':'memo'},
+  expenses:  {'작성일':'date','거래일':'date','거래처':'vendor','공급가액':'amount','합계':'amount','세액':'memo'},   // 12-03 영수증(거래일·합계)도 지출결의로
 };
 const _regWon = v => { const t = String(v == null ? '' : v).replace(/[,\s원]/g, ''); const n = parseFloat(t) || 0; return /억/.test(t) ? n * 1e8 : /만/.test(t) ? n * 1e4 : n; };
 function memRegister(k){
@@ -8016,7 +8016,8 @@ function regDelete(k, id){ if(!confirm('지울까요? (서버에 30판까지 이
   regSave(k, a.filter(x => x.id !== id)); navigate(); }
 function _inboxValues(name){
   const L = loadLedger(), v = {};
-  Object.entries(L.확정 || {}).forEach(([f, o]) => { if(o && o.출처 === name) v[f] = o.값; });
+  Object.entries((L.자료값 || {})[name] || {}).forEach(([f, x]) => { v[f] = x; });
+  Object.entries(L.확정 || {}).forEach(([f, o]) => { if(o && o.출처 === name && v[f] == null) v[f] = o.값; });
   (L.제안 || []).forEach(p => { if(p.src === name && v[p.field] == null) v[p.field] = p.value; });
   return v;
 }
@@ -10477,6 +10478,8 @@ function confirmProposal(pid){
   if(!p) return false;
   L.확정 = L.확정 || {};
   L.확정[p.field] = {값: p.value, 출처: p.src, 확정일: new Date().toISOString()};
+  // 12-03: 영수증·세금계산서처럼 같은 칸 이름(작성일·거래처)을 쓰는 자료가 서로 덮지 않게 파일마다 확정값을 따로 남긴다(「대장에 넣기」가 읽음)
+  if(p.src){ L.자료값 = L.자료값 || {}; (L.자료값[p.src] = L.자료값[p.src] || {})[p.field] = p.value; }
   L.제안 = L.제안.filter(x => x.id !== pid);
   L.갱신일 = new Date().toISOString();
   saveLedger(L);
