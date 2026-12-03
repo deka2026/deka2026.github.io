@@ -6502,7 +6502,8 @@ function mdToHtml(md){
       return;
     }
     if(ul){ out.push(ul.join('') + '</ul>'); ul = null; }
-    if(/^### /.test(t)) out.push('<h4 style="margin:14px 0 4px;">' + esc(t.slice(4)) + '</h4>');
+    if(/^(-{3,}|\*{3,})$/.test(t)) out.push('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0;">');
+    else if(/^### /.test(t)) out.push('<h4 style="margin:14px 0 4px;">' + esc(t.slice(4)) + '</h4>');
     else if(/^## /.test(t)) out.push('<h3 class="serif" style="margin:18px 0 6px;">' + esc(t.slice(3)) + '</h3>');
     else if(/^# /.test(t)) out.push('<h2 class="serif" style="margin:0 0 8px;">' + esc(t.slice(2)) + '</h2>');
     else if(/^> /.test(t)) out.push('<p class="text-mute" style="font-size:12.5px;border-left:3px solid var(--line);padding-left:10px;margin:8px 0;">' + esc(t.slice(2)) + '</p>');
@@ -13740,18 +13741,52 @@ const DOC_PROMPTS = {
   '조합 정관': v => '다음 정보로 햇빛소득마을 협동조합 정관 전문 초안을 협동조합기본법에 맞게 작성해 주세요. 공고문상 정관 5대 필수요건(재생에너지사업 명시, 수익배분, 의사결정, 투명성, 배분방식)을 반드시 반영하세요.\n조합명: ' + (v.coop_name||'') + '\n주 사무소: ' + (v.address||'') + '\n사업 목적: ' + (v.purpose||'') + '\n예상 조합원 수: ' + (v.members||'') + '명\n출자 1좌 금액: ' + (v.share||'') + '원',
   '창립총회 회의록': v => '다음 정보로 협동조합 창립총회 회의록을 협동조합기본법에 맞는 법정 형식(성원 확인, 안건별 의결, 서명·날인란)으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n장소: ' + (v.place||'') + '\n참석: ' + (v.attendees||'') + '명\n안건:\n' + (v.agenda||''),
   '사업계획서': v => '다음 정보를 바탕으로 2026년 햇빛소득마을 사업계획서(서식3) 초안을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n사업연도: ' + (v.year||'') + '\n발전설비 용량: ' + (v.capacity||'') + 'kW\n예상 사업비: ' + (v.budget||'') + '억원\n사업 요약: ' + (v.summary||'') + '\n\n서식3의 6개 항목(1.협동조합현황 2.마을공동체현황 3.협동조합세부현황(의사결정·운영·수익배분) 4.태양광발전사업추진계획(부지·설치비·기자재) 5.태양광발전사업관리계획 6.햇빛소득마을사업관리계획(수익활용·회계·관리자)) 순서로 실무에서 바로 활용 가능한 수준으로 작성해 주세요.',
-  '정기총회 회의록': v => '다음 정보로 협동조합 정기총회 회의록을 법정 형식으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n회계연도: ' + (v.year||'') + '\n안건:\n' + (v.agenda||'') + '\n서명란은 의장과 총회에서 선출한 조합원 3인 이상의 기명날인(협동조합 기본법 제30조②)으로 만드세요.',
+  '정기총회 회의록': v => '다음 정보로 협동조합 정기총회 회의록을 법정 형식으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date ? String(v.date).replace('T', ' ') : '(미정)') + '\n회계연도: ' + (v.year||'') + '\n안건:\n' + (v.agenda||'') + '\n서명란은 의장과 총회에서 선출한 조합원 3인 이상의 기명날인(협동조합 기본법 제30조②)으로 만드세요.' + GM_RULES,
   '결산 보고서': v => '다음 정보로 협동조합 회계연도 결산 보고서를 작성해 주세요. 수입·지출 총괄표, 유보금 적립, 감사 의견란을 포함하세요.\n조합명: ' + (v.coop_name||'') + '\n회계연도: ' + (v.year||'') + '\n매출: ' + (v.revenue||'') + '만원\n비용(법인세 등 포함): ' + (v.expense||'') + '만원\n조합 유형: ' + (v.coop_type||'일반') + '\n전기 이월 잉여금: ' + (v.prior||'0') + '만원\n법정적립 비율(정관): ' + (v.legal_rate||'') + '%\n정관 적립·임의적립: ' + (v.reserve||'') + '\n특이사항: ' + (v.note||'') + '\n잉여금 처분(안)은 협동조합 기본법 순서(손실 보전 → 법정적립금[일반 10% 이상·사회적 30% 이상] → 정관 적립 → 임의적립금 → 배당[이용실적 50% 이상·출자 배당 10% 이하, 사회적협동조합은 배당 불가] → 이월)로 쓰고, 정관 비율을 모르면 빈칸으로 두세요.',
   '이사회 회의록': v => '다음 정보로 협동조합 이사회 회의록을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n참석 이사: ' + (v.attendees||'') + '\n안건: ' + (v.agenda||''),
   '발전사업 허가 신청서': v => '다음 정보로 전기사업법상 발전사업 허가 신청서 초안과 필요 첨부서류 목록을 작성해 주세요.\n신청인(조합): ' + (v.coop_name||'') + '\n설비 용량: ' + (v.capacity||'') + 'kW\n설비 위치: ' + (v.location||'') + '\n설비 종류: ' + (v.kind||'') + '\n공사 예정일: ' + (v.start||''),
   '분양 계약서': v => '다음 정보로 햇빛소득마을 조합원 분양(출자) 계약서 초안을 작성해 주세요. 마을(조합원)에게 불리한 조항이 없도록 균형 있게 작성하세요.\n조합명: ' + (v.coop_name||'') + '\n총 분양 좌수: ' + (v.total_share||'') + '\n좌당 금액: ' + (v.unit_price||'') + '원\n분양 기간: ' + (v.term||''),
 };
+/* 12-03 해남 교육 시연: AI 초안이 비율을 다시 계산해 틀리고(16.7%→15%), 끝이 잘리고(엔진 답 3,500자 언저리),
+   끝난 시각을 지어내고(14:00~00:00), 서기 줄을 빼고, 배당 원칙을 거꾸로 적었다.
+   → 숫자·요건 판정은 화면이 계산한 값을 그대로 넘기고, 회의록 본문만 짧게 쓰게 한다. */
+const GM_RULES = '\n\n작성 규칙(꼭 지킬 것):'
+  + '\n1. 회의록 본문만 씁니다. 컨설턴트 체크포인트·공고문 안내·해설 문단은 쓰지 않습니다. 전체 2,500자 안쪽으로 씁니다.'
+  + '\n2. 금액은 아래 「처분안 숫자」를 그대로 옮기고 새로 계산하지 않습니다. 처분 표는 「구분 · 금액(만 원) · 근거」 세 칸으로 만들고 비율 칸을 따로 만들지 않습니다(항목 이름에 붙은 %만 씁니다).'
+  + '\n3. 일시는 받은 값 그대로 쓰고 끝난 시각은 「○○:○○」로 비워 둡니다. 일시가 미정이면 「20○○년 ○월 ○일 ○○:○○」로 씁니다.'
+  + '\n4. 사람 이름·인원수·장소·정관 조 번호처럼 받지 않은 값은 「○○」로 비워 둡니다. 의결 결과도 「찬성 ○○명 / 반대 ○○명 / 기권 ○○명」으로 비워 두고 「전원 찬성」처럼 지어 쓰지 않습니다.'
+  + '\n5. 서명란 표는 의장, 총회에서 선출한 조합원 1·2·3, 서기(회의록 작성) 다섯 줄로 만듭니다.'
+  + '\n6. 배당에 대한 설명은 아래 「배당 요건 확인」 문장만 씁니다.';
+function spDocFacts(p){
+  if(!p || !p.rows) return '';
+  const f = n => (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+  const rows = p.rows.filter(r => r[2] || r[0] !== '');
+  const 처분 = rows.filter(r => r[0] !== '');
+  const 합 = 처분.reduce((a, r) => a + (Number(r[2]) || 0), 0);
+  let t = '\n\n처분안 숫자(화면 계산값, 그대로 옮길 것 · 단위 만 원):\n'
+    + rows.map(r => '・ ' + r[1] + ': ' + f(r[2]) + (r[0] === '' && r !== rows[0] ? ' (소계, 처분 항목 아님)' : '') + (r[3] && r[0] !== '' ? ' — 근거 ' + r[3] : '')).join('\n')
+    + '\n・ 처분 합계: ' + f(합) + ' (처분 전 잉여금과 같아야 함)';
+  const i = p.input || {};
+  if(i.type === '사회적') t += '\n배당 요건 확인: 사회적협동조합이라 조합원에게 배당하지 않습니다(법 제98조②).';
+  else {
+    const du = Number(i.divUse) || 0, de = Number(i.divEq) || 0, eq = Number(i.equity) || 0, d = du + de;
+    if(d > 0){
+      const 이용비 = Math.round(du / d * 1000) / 10, 출자율 = eq > 0 ? Math.round(de / eq * 1000) / 10 : null;
+      const 충족 = du >= d * 0.5 - 0.05 && (출자율 === null || de <= eq * 0.1 + 0.05);
+      t += '\n배당 요건 확인: 이용실적 배당 ' + f(du) + '만 원은 배당 총액 ' + f(d) + '만 원의 ' + 이용비 + '%로 50% 이상이어야 하는 요건' + (du >= d * 0.5 - 0.05 ? '을 충족하고' : '에 못 미치고')
+        + (출자율 === null ? '' : ', 출자 배당 ' + f(de) + '만 원은 납입출자금 ' + f(eq) + '만 원의 ' + 출자율 + '%로 10% 이하여야 하는 요건' + (de <= eq * 0.1 + 0.05 ? '을 충족합니다' : '을 넘습니다'))
+        + '(법 제51조③). ' + (충족 ? '' : '요건을 다시 확인해야 합니다.');
+    } else t += '\n배당 요건 확인: 이번 처분안에는 배당이 없습니다.';
+  }
+  return t;
+}
 function buildDocPrompt(name, v){
   const f = DOC_PROMPTS[name];
   /* 11-26: 조합이 정한 배분 전략을 정기총회 회의록 안건에 넣는다 */
-  if(f && name === '정기총회 회의록' && _MY_STRAT) return f(v) + '\n안건에 「수익 배분 원칙」을 넣으세요: 우리 조합 배분 전략은 「' + _MY_STRAT.name + '」(' + pwMixText(_MY_STRAT.mix) + ')'
+  const 처분숫자 = (name === '정기총회 회의록' && v && v.year && typeof spPlans === 'function') ? spDocFacts(spPlans().plans[String(v.year).trim()]) : '';
+  if(f && name === '정기총회 회의록' && _MY_STRAT) return f(v) + 처분숫자 + '\n안건에 「수익 배분 원칙」을 넣으세요: 우리 조합 배분 전략은 「' + _MY_STRAT.name + '」(' + pwMixText(_MY_STRAT.mix) + ')'
     + (_MY_STRAT.resolved_on ? ', ' + _MY_STRAT.resolved_on + ' 총회 의결.' : ' — 이번 총회에서 의결할 안건으로 쓰세요.');
-  if(f) return f(v);
+  if(f) return f(v) + 처분숫자;
   const lines = (DOC_FIELDS[name]||[]).map(x => x.label + ': ' + (v[x.k]||'')).join('\n');
   return '다음 정보를 바탕으로 "' + name + '" 문서를 공식 서식으로 작성해 주세요.\n' + lines;
 }
@@ -14029,7 +14064,7 @@ function _showAiDocResult(){
   const d = _lastGenDoc;
   showDyn({title: d.name + ' 생성', sub:'', size:'lg',
     body: `<p class="text-mute text-small" style="margin-bottom:12px;">✓ AI가 초안을 작성했습니다. 아래 내용을 확인하고 필요 시 편집·다운로드하세요. <strong>초안은 검토 후 사용</strong>을 권장합니다 — 아래 [AI 검토받기]로 바로 이어집니다.</p>
-      <div class="doc-preview" id="aiDocOut" style="white-space:pre-wrap;">${escapeHtml(d.raw)}</div>`,
+      <div class="doc-preview" id="aiDocOut">${mdToHtml(d.raw)}</div>`,
     foot: _docResultFoot(d.name)});
 }
 /* 「방금 만든 문서 다시 열기」 — 작성 중이면 진행 화면을, 끝났으면 결과를 다시 띄운다 */
