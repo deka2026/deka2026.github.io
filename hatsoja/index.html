@@ -454,6 +454,23 @@ input,select,textarea{font-family:inherit;font-size:14px;}
   text-align:center;margin-bottom:16px;
   padding-bottom:12px;border-bottom:2px solid var(--primary);
 }
+.doc-preview .md-doc{white-space:normal;}
+.md-doc .doc-h2{font-size:21px;text-align:center;margin:0 0 14px;}
+.md-doc .doc-h5{font-size:14.5px;margin:12px 0 4px;}
+.md-doc .doc-p{margin:4px 0;font-size:14px;}
+.md-doc .doc-strong{margin:14px 0 6px;font-size:15px;}
+.md-doc .doc-note{margin:6px 0;font-size:12.5px;color:var(--ink-soft);}
+.md-doc .doc-quote{font-size:12.5px;color:var(--ink-soft);border-left:3px solid var(--line);padding-left:10px;margin:8px 0;}
+.md-doc .doc-hr{border:0;border-top:1px solid var(--line);margin:14px 0;}
+.md-doc .doc-list{margin:6px 0 10px 22px;padding:0;font-size:14px;}
+.md-doc .doc-list li{margin:3px 0;}
+.md-doc .doc-tbl-wrap{overflow-x:auto;margin:8px 0 14px;}
+.md-doc .doc-tbl{width:100%;border-collapse:collapse;background:#fff;font-family:var(--font-sans,inherit);font-size:13.5px;line-height:1.5;}
+.md-doc .doc-tbl th,.md-doc .doc-tbl td{border:1px solid #c9ccd1;padding:7px 10px;text-align:left;vertical-align:middle;}
+.md-doc .doc-tbl th{background:#DFE6F7;font-weight:700;text-align:center;color:var(--ink);}
+.md-doc .doc-tbl td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.md-doc .doc-tbl td:first-child{white-space:nowrap;}
+.md-doc .doc-tbl tr.sum td{background:#f3f5f9;font-weight:700;}
 .doc-preview h4{
   font-family:var(--font-serif);font-size:16px;
   margin:16px 0 6px;color:var(--primary-dark);
@@ -6541,36 +6558,53 @@ async function consultOpen(id){
   }catch(e){ toast('서버에 닿지 못했습니다.'); }
 }
 
-/* 마크다운 보고서를 화면에 — 표·제목·목록만 다룬다(보고서가 그 셋으로 돼 있다) */
+/* 마크다운 보고서·AI 초안을 화면에 — 표·제목·목록·굵게를 그린다.
+   12-03 이사장 「산출물이 기호(| ** ##)째 나오게 하지 말고 표 형태의 정확한 UI로」: 서식 표(테두리·머리 음영·숫자 오른쪽),
+   번호 목록은 번호 유지, 쓰는 도중의 닫히지 않은 ** 와 표 구분선(|---|)도 감춘다. */
 function mdToHtml(md){
-  const esc = t => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>');
-  const out = []; let tbl = null, ul = null;
-  String(md || '').split('\n').forEach(function(ln){
+  const inl = t => escapeHtml(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\*\*/g, '').replace(/(^|[^\w])_(\S.*?\S|\S)_(?!\w)/g, '$1<i>$2</i>');
+  const 숫자칸 = t => /^[-−+]?[\d,]+(\.\d+)?\s*(%|원|만\s?원|만원|억\s?원|억원|천\s?원|명|건|kW|kWh|MWh|MW|좌|개월|년)?\*?$/.test(t.replace(/\*\*/g, '').trim()) || /^[-−]$/.test(t.replace(/\*\*/g, '').trim());
+  const out = []; let tbl = null, list = null, listTag = '';
+  const 표닫기 = () => { if(tbl){ out.push(tbl.join('') + '</tbody></table></div>'); tbl = null; } };
+  const 목록닫기 = () => { if(list){ out.push(list.join('') + '</' + listTag + '>'); list = null; } };
+  String(md || '').replace(/\r/g, '').split('\n').forEach(function(ln){
     const t = ln.trim();
+    if(/^```/.test(t)) return;                                       // 코드 상자 표시는 버린다
     if(/^\|/.test(t)){
-      const cells = t.replace(/^\||\|$/g, '').split('|').map(x => x.trim());
-      if(/^[-: ]+$/.test(cells.join(''))) return;                  // 구분선
-      if(!tbl){ tbl = ['<table class="tbl"><thead><tr>' + cells.map(c => '<th>' + esc(c) + '</th>').join('') + '</tr></thead><tbody>']; }
-      else tbl.push('<tr>' + cells.map(c => '<td>' + esc(c) + '</td>').join('') + '</tr>');
+      목록닫기();
+      const cells = t.replace(/^\|/, '').replace(/\|$/, '').split('|').map(x => x.trim());
+      if(/^[-:\s]*$/.test(cells.join(''))) return;                   // 구분선 |---|
+      const td = (c, tag) => '<' + tag + (tag === 'td' && 숫자칸(c) ? ' class="num"' : '') + '>' + inl(c) + '</' + tag + '>';
+      if(!tbl){ tbl = ['<div class="doc-tbl-wrap"><table class="doc-tbl"><thead><tr>' + cells.map(c => td(c, 'th')).join('') + '</tr></thead><tbody>']; }
+      else {
+        const 합계 = /^\**\s*(합계|계|총계|소계)\s*\**$/.test(cells[0] || '');
+        tbl.push('<tr' + (합계 ? ' class="sum"' : '') + '>' + cells.map(c => td(c, 'td')).join('') + '</tr>');
+      }
       return;
     }
-    if(tbl){ out.push(tbl.join('') + '</tbody></table>'); tbl = null; }
-    if(/^\d+\.\s/.test(t) || /^[-*]\s/.test(t)){
-      if(!ul) ul = ['<ul style="margin:6px 0 10px 18px;">'];
-      ul.push('<li>' + esc(t.replace(/^(\d+\.|[-*])\s/, '')) + '</li>');
+    표닫기();
+    const 번호 = /^(\d+)[.)]\s+/.exec(t), 점 = /^[-*•·]\s+/.test(t);
+    if(번호 || 점){
+      const tag = 번호 ? 'ol' : 'ul';
+      if(list && listTag !== tag) 목록닫기();
+      if(!list){ listTag = tag; list = ['<' + tag + ' class="doc-list"' + (번호 ? ' start="' + 번호[1] + '"' : '') + '>']; }
+      list.push('<li>' + inl(t.replace(/^(\d+[.)]|[-*•·])\s+/, '')) + '</li>');
       return;
     }
-    if(ul){ out.push(ul.join('') + '</ul>'); ul = null; }
-    if(/^(-{3,}|\*{3,})$/.test(t)) out.push('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0;">');
-    else if(/^### /.test(t)) out.push('<h4 style="margin:14px 0 4px;">' + esc(t.slice(4)) + '</h4>');
-    else if(/^## /.test(t)) out.push('<h3 class="serif" style="margin:18px 0 6px;">' + esc(t.slice(3)) + '</h3>');
-    else if(/^# /.test(t)) out.push('<h2 class="serif" style="margin:0 0 8px;">' + esc(t.slice(2)) + '</h2>');
-    else if(/^> /.test(t)) out.push('<p class="text-mute" style="font-size:12.5px;border-left:3px solid var(--line);padding-left:10px;margin:8px 0;">' + esc(t.slice(2)) + '</p>');
-    else if(t) out.push('<p style="margin:4px 0;font-size:13.5px;">' + esc(t) + '</p>');
+    if(!t) return;
+    목록닫기();
+    if(/^(-{3,}|\*{3,}|_{3,})$/.test(t)) out.push('<hr class="doc-hr">');
+    else if(/^#{4,6} /.test(t)) out.push('<h5 class="doc-h5">' + inl(t.replace(/^#+ /, '')) + '</h5>');
+    else if(/^### /.test(t)) out.push('<h4>' + inl(t.slice(4)) + '</h4>');
+    else if(/^## /.test(t)) out.push('<h3 class="serif">' + inl(t.slice(3)) + '</h3>');
+    else if(/^# /.test(t)) out.push('<h2 class="serif doc-h2">' + inl(t.slice(2)) + '</h2>');
+    else if(/^> /.test(t)) out.push('<p class="doc-quote">' + inl(t.slice(2)) + '</p>');
+    else if(/^\*\*[^*]+\*\*$/.test(t)) out.push('<p class="doc-strong">' + inl(t) + '</p>');
+    else if(/^[※＊*]/.test(t)) out.push('<p class="doc-note">' + inl(t) + '</p>');
+    else out.push('<p class="doc-p">' + inl(t) + '</p>');
   });
-  if(tbl) out.push(tbl.join('') + '</tbody></table>');
-  if(ul) out.push(ul.join('') + '</ul>');
-  return out.join('');
+  표닫기(); 목록닫기();
+  return '<div class="md-doc">' + out.join('') + '</div>';
 }
 let _lastConsult = null;
 function consultShow(md, title, meta){
@@ -13952,7 +13986,12 @@ async function callAIDoc(userContent, opts){
             full += j.delta.text;
             if(o.onText) o.onText(full);
             const el = 칸();
-            if(el){ el.textContent = (o.prefix || '') + full; el.scrollTop = el.scrollHeight; }
+            if(el){
+              if(o.md){   // 12-03: 쓰는 도중에도 기호째가 아니라 표·제목으로 — 0.3초에 한 번만 다시 그린다
+                const now = Date.now();
+                if(!o._t || now - o._t > 300){ o._t = now; el.innerHTML = mdToHtml((o.prefix || '') + full); el.scrollTop = el.scrollHeight; }
+              } else { el.textContent = (o.prefix || '') + full; el.scrollTop = el.scrollHeight; }
+            }
           }
           if(j.type === 'message_delta' && j.delta && j.delta.stop_reason) stop = j.delta.stop_reason;   // 12-03: max_tokens 면 끝이 잘린 것
           if(j.type === 'error' && j.error){
@@ -14281,7 +14320,7 @@ function _docGenRunningHtml(name){
       <span class="spinner"></span> AI가 <strong>${escapeHtml(name)}</strong> 초안을 작성하고 있습니다. 내용이 아래에 실시간으로 표시됩니다.
       <br>창을 닫아도 작성은 계속됩니다 — 「문서 자동 생성」 화면에서 다시 열 수 있습니다.
     </p>
-    <div class="doc-preview" id="aiDocOut" style="white-space:pre-wrap;min-height:120px;">${escapeHtml(_docGen.text)}</div>`;
+    <div class="doc-preview" id="aiDocOut" style="min-height:120px;">${mdToHtml(_docGen.text)}</div>`;
 }
 function _docResultFoot(name){
   return `
@@ -14321,14 +14360,14 @@ async function generateDocAI(name, values){
   let r;
   try{
     const 지시 = buildDocPrompt(name, values);
-    r = await callAIDoc(지시, {maxTokens:4000, targetId:'aiDocOut',
+    r = await callAIDoc(지시, {maxTokens:4000, targetId:'aiDocOut', md:true,
       onText: t => { if(차례 === _docGen.seq) _docGen.text = t; }});
     /* 12-03 이사장 「감사 의…는 오타?」: 결산 보고서가 답 길이 한도(3,000)에 걸려 감사 의견란을 쓰다 끊겼고, 화면은 잘린 줄 몰랐다.
        한도에 걸리면 이미 쓴 끝부분을 주고 바로 다음부터 한 번 더 이어 쓰게 한다. */
     if(r.ok && r.stop === 'max_tokens' && 차례 === _docGen.seq){
       const 앞 = r.text;
       const r2 = await callAIDoc(지시 + '\n\n[이미 쓴 초안의 끝부분]\n' + 앞.slice(-1500) + '\n\n위 초안이 길이 한도로 중간에 끊겼습니다. 끊긴 바로 다음 글자부터 이어서 끝까지 써 주세요. 이미 쓴 내용을 되풀이하거나 머리말을 붙이지 마세요.',
-        {maxTokens:2500, targetId:'aiDocOut', prefix: 앞, onText: t => { if(차례 === _docGen.seq) _docGen.text = 앞 + t; }});
+        {maxTokens:2500, targetId:'aiDocOut', md:true, prefix: 앞, onText: t => { if(차례 === _docGen.seq) _docGen.text = 앞 + t; }});
       r = r2.ok ? {ok:true, text: 앞 + r2.text, stop: r2.stop} : Object.assign(r, {stop:'max_tokens'});
     }
     if(r.ok){
