@@ -8798,7 +8798,125 @@ function ledgerPrefillForm(){
     const v = ledgerGet(f);
     if(v){ el.value = v; n++; }
   });
+  const cn = form.querySelector('[data-k="coop_name"]');               // 12-03 정관에서 확정한 조합 이름 > 배정 마을 이름 > 계정 마을 기본값
+  if(cn){
+    const 정관이름 = ledgerGet('조합명');
+    if(정관이름 && (!cn.value || / 햇빛소득협동조합$/.test(cn.value)) && cn.value !== 정관이름){ cn.value = 정관이름; n++; }
+    else if(!cn.value && _mvName()){ cn.value = _mvName(); n++; }
+  }
+  if(form.querySelector('[data-k="revenue"]')) n += settlePrefill(form);
   return n;
+}
+
+/* 2026-12-03 「업무 시작 세 창」 — 결산 보고서의 매출·비용을 자료함에 올린 통장에서 채운다.
+   매출 = 그 해 통장 입금 합, 비용 = 그 해 출금 합(대출 원금 상환 제외) + 감가상각비(통장에 안 나온다).
+   감가상각비는 재무제표 기초값(설비 취득원가 ÷ 내용연수)이 있으면 그 값, 없으면 칸을 비워 두고 넣게 한다. */
+const _원금줄 = /원금|차입금\s*상환|대출\s*상환|원리금\s*중\s*원금/;
+function bankYearSums(year){
+  const rows = ((MOCK.tax && MOCK.tax.bank) || []).filter(function(t){ return String(t.date || '').slice(0, 4) === String(year); });
+  let 입금 = 0, 출금 = 0, 원금 = 0, 잔액 = 0, 마지막 = '';
+  rows.forEach(function(t){
+    입금 += Number(t.inn) || 0;
+    const o = Number(t.out) || 0;
+    if(_원금줄.test(t.desc || '')) 원금 += o; else 출금 += o;
+    if(t.date >= 마지막){ 마지막 = t.date; 잔액 = Number(t.bal) || 잔액; }
+  });
+  return {건수: rows.length, 입금: 입금, 출금: 출금, 원금: 원금, 잔액: 잔액};
+}
+function bankYears(){
+  const c = {};
+  ((MOCK.tax && MOCK.tax.bank) || []).forEach(function(t){ const y = String(t.date || '').slice(0, 4); if(/^\d{4}$/.test(y)) c[y] = (c[y] || 0) + 1; });
+  return Object.keys(c).sort();
+}
+function _settleDepMan(){
+  try{
+    const b = _FIN && _FIN.실데이터 && _FIN.base;
+    if(b && Number(b.asset_cost) > 0 && Number(b.useful_life) > 0) return Math.round(Number(b.asset_cost) / Number(b.useful_life) / 10000);
+  }catch(e){}
+  return null;
+}
+function settlePrefill(form){
+  const ys = bankYears();
+  if(!ys.length) return 0;
+  const yEl = form.querySelector('[data-k="year"]'), rEl = form.querySelector('[data-k="revenue"]'), eEl = form.querySelector('[data-k="expense"]');
+  let n = 0;
+  if(yEl && !yEl.value){ yEl.value = ys[ys.length - 1]; n++; }
+  const dep0 = _settleDepMan();
+  if(!document.getElementById('dfBankNote')){
+    form.insertAdjacentHTML('afterbegin', '<div id="dfBankNote" class="callout" style="margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--bg-soft,#f3f6fb);font-size:13.5px;line-height:1.6;"></div>');
+  }
+  const note = document.getElementById('dfBankNote');
+  const draw = function(){
+    const y = (yEl && yEl.value) || ys[ys.length - 1];
+    const S = bankYearSums(y);
+    const 만 = function(v){ return Math.round(v / 10000).toLocaleString(); };
+    if(!S.건수){
+      note.innerHTML = '🏦 자료함에 올린 통장에 ' + escapeHtml(String(y)) + '년 거래가 없습니다. 통장이 있는 해: ' + ys.map(escapeHtml).join(', ');
+      return;
+    }
+    const depEl = document.getElementById('dfDep');
+    const dep = depEl && depEl.value !== '' ? (Number(depEl.value) || 0) : (dep0 || 0);
+    if(rEl && (!rEl.value || rEl.dataset.auto === '1')){ rEl.value = String(Math.round(S.입금 / 10000)); rEl.dataset.auto = '1'; }
+    if(eEl && (!eEl.value || eEl.dataset.auto === '1')){ eEl.value = String(Math.round(S.출금 / 10000) + dep); eEl.dataset.auto = '1'; }
+    note.innerHTML = '🏦 <b>자료함에 올린 통장</b>(' + escapeHtml(String(y)) + '년 ' + S.건수 + '건)에서 채웠습니다 — '
+      + '매출 = 입금 ' + 만(S.입금) + '만, 비용 = 출금 ' + 만(S.출금) + '만'
+      + (S.원금 ? '(대출 원금 상환 ' + 만(S.원금) + '만은 비용이 아니라 뺌)' : '')
+      + ' + 감가상각비 <input id="dfDep" class="input" type="number" style="width:96px;display:inline-block;padding:2px 6px;height:auto;" placeholder="만원" value="' + (depEl ? escapeHtml(depEl.value) : (dep0 !== null ? dep0 : '')) + '">만'
+      + '<br><span class="text-mute" style="font-size:12.5px;">감가상각비는 통장에서 나가지 않아 따로 넣습니다(설비 취득원가 ÷ 내용연수, 예: 15억 ÷ 20년 = 7,500만)'
+      + (dep0 !== null ? ' — 재무제표 기초값에서 채웠습니다' : '') + '. 손으로 고친 칸은 그대로 둡니다.</span>';
+    const d2 = document.getElementById('dfDep');
+    if(d2) d2.addEventListener('input', function(){
+      if(eEl && eEl.dataset.auto === '1'){ eEl.value = String(Math.round(bankYearSums((yEl && yEl.value) || y).출금 / 10000) + (Number(d2.value) || 0)); }
+    });
+  };
+  draw();
+  if(rEl && rEl.value) n++;
+  if(eEl && eEl.value) n++;
+  [rEl, eEl].forEach(function(el){ if(el) el.addEventListener('input', function(){ el.dataset.auto = '0'; }); });
+  if(yEl) yEl.addEventListener('change', draw);
+  return n;
+}
+
+/* 2026-12-03 상담이 「화면에 올린 우리 조합 자료」를 읽게 — 원본이 아니라 요약만 보낸다.
+   사람 이름은 넣지 않는다: 통장은 적요 대신 확정·추천 거래처 이름(업체)으로 묶고, 명부는 인원·출자 합만. 서버가 한 번 더 가린다. */
+function coopScreenSummary(){
+  const out = [];
+  try{
+    const L = loadLedger(), c = L.확정 || {};
+    const 확정 = Object.keys(c).map(function(k){ return k + ': ' + String(c[k].값).slice(0, 160); });
+    if(확정.length) out.push('[조합 원장(확정)] ' + 확정.join(' / '));
+    const 대기 = (L.제안 || []).slice(0, 10).map(function(p){ return p.field + ': ' + String(p.value).slice(0, 80); });
+    if(대기.length) out.push('[확인 대기(아직 미확정)] ' + 대기.join(' / '));
+  }catch(e){}
+  try{
+    bankYears().forEach(function(y){
+      const S = bankYearSums(y), 만 = function(v){ return Math.round(v / 10000).toLocaleString() + '만'; };
+      const 묶 = {입: {}, 출: {}};
+      MOCK.tax.bank.filter(function(t){ return String(t.date).slice(0, 4) === y; }).forEach(function(t){
+        const v = t.vendorId && taxVendor(t.vendorId);
+        const 이름 = v ? v.name : '거래처 미확정';
+        if(t.inn) 묶.입[이름] = (묶.입[이름] || 0) + Number(t.inn);
+        if(t.out) 묶.출[이름] = (묶.출[이름] || 0) + Number(t.out);
+      });
+      const 줄 = function(o){ return Object.keys(o).sort(function(a, b){ return o[b] - o[a]; }).slice(0, 10).map(function(k){ return k + ' ' + 만(o[k]); }).join(', '); };
+      out.push('[통장 ' + y + '년] ' + S.건수 + '건, 입금 ' + 만(S.입금) + ', 출금 ' + 만(S.출금 + S.원금)
+        + (S.원금 ? '(그중 대출 원금 ' + 만(S.원금) + ')' : '') + ', 마지막 잔액 ' + 만(S.잔액)
+        + ' · 입금 거래처별: ' + 줄(묶.입) + ' · 출금 거래처별: ' + 줄(묶.출));
+    });
+  }catch(e){}
+  try{
+    const P = loadPower(), byY = {};
+    (P.settle || []).forEach(function(r){ const y = String(r.ym).slice(0, 4); byY[y] = byY[y] || {m: 0, kwh: 0, amt: 0}; byY[y].m++; byY[y].kwh += Number(r.kwh) || 0; byY[y].amt += Number(r.amount) || 0; });
+    Object.keys(byY).sort().forEach(function(y){ const b = byY[y]; out.push('[한전 정산 ' + y + '년] ' + b.m + '개월, ' + b.kwh.toLocaleString() + ' kWh, 정산금 ' + Math.round(b.amt / 10000).toLocaleString() + '만'); });
+  }catch(e){}
+  try{
+    const ms = MOCK.members || [];
+    if(ms.length && ms.some(function(m){ return m.share; })){
+      const 합 = ms.reduce(function(a, m){ return a + (parseInt(m.share) || 0); }, 0);
+      out.push('[조합원 명부] ' + ms.length + '명, 총 출자금 ' + 합.toLocaleString() + '만');
+    }
+  }catch(e){}
+  return out.join('\n').slice(0, 2500);
 }
 
 /* ==================== 자료함 화면 (2026-09-28, 2단계) ==================== */
@@ -12091,6 +12209,7 @@ async function sendChat(){
       const payload = JSON.stringify({prompt: q, history: _chatHistory.slice(-10),
           context: '햇소자(햇빛소득마을 통합 운영 플랫폼) 이용자 상담 — 마을협동조합 설립·운영·발전사업'
             + (_screenName ? ` (사용자가 직전에 보던 화면: ${_screenName})` : ''),
+          coop_data: (location.hash.indexOf('#/mem/') === 0 || lab) ? coopScreenSummary() : '',   // 12-03 화면에 올린 우리 조합 자료 요약
           role_hint: lab && roleSel ? roleSel.value : '',
           config: lab ? labConfig() : undefined});   // 2026-10-27 구성(엔진·프롬프트) — 실험실에서만
       // 2026-10-31 진행 단계 스트림 먼저(분류 → 근거 → 답 쓰는 중). 서버에 스트림 길이 없거나 끊기면 예전 한 번 받기로.
