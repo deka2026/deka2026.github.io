@@ -5433,13 +5433,41 @@ function pwAutoVal(k){
   if(typeof _lastCalc === 'undefined' || !_lastCalc) return '';
   if(k === 'rev') return Math.round(_lastCalc.annualRev / 1e4);
   if(k === 'mem') return _lastCalc.mem > 0 ? _lastCalc.mem : '';
+  if(k === 'loan') return _lastCalc.loan > 0 ? Math.round(_lastCalc.loan / 1e4) : '';
+  if(k === 'rate') return _lastCalc.rate > 0 ? +(_lastCalc.rate * 100).toFixed(2) : '';
   return '';
 }
 function pwAutoFill(){   // 사람이 고친 칸(data-auto=0)은 덮지 않는다
-  ['rev', 'mem'].forEach(function(k){
+  ['rev', 'mem', 'loan', 'rate'].forEach(function(k){
     const el = document.getElementById('pw-' + k); const v = pwAutoVal(k);
     if(el && v !== '' && (el.value === '' || el.dataset.auto === '1')){ el.value = v; el.dataset.auto = '1'; }
   });
+  pwRepayCalc();
+}
+/* 12-04 이사장 지시: 원리금은 상환 방식 두 가지(5년 거치 10년 상환 · 1년 거치 19년 상환) 가운데 골라 계산한다.
+   대출금·금리는 수익 시뮬레이션 값이 저절로 들어오고, 원금은 균등 상환으로 본다. 연 원리금 칸은 계산값이 들어가되 직접 고칠 수 있다. */
+function pwRepayPlan(){
+  const r = document.querySelector('input[name="pw-repay"]:checked'); const a = (r ? r.value : '5-10').split('-');
+  return {grace: Number(a[0]), term: Number(a[1]), label: a[0] + '년 거치 ' + a[1] + '년 상환'};
+}
+function pwRepayAt(P, rate, grace, term, y){   // y년차에 내는 원금·이자(원금 균등 상환)
+  if(y <= grace) return {prin: 0, int: P * rate};
+  if(y > grace + term) return {prin: 0, int: 0};
+  const prin = P / term; return {prin: prin, int: (P - prin * (y - grace - 1)) * rate};
+}
+function pwRepayCalc(force){
+  const g = function(id){ return document.getElementById(id); };
+  const L = g('pw-loan'), R = g('pw-rate'), Y = g('pw-yr'), D = g('pw-debt'), N = g('pw-repay-note'); if(!L || !D || !N) return;
+  const P = Math.max(0, Number(L.value) || 0) * 1e4, rate = Math.max(0, Number(R.value) || 0) / 100, pl = pwRepayPlan();
+  const y = Math.min(pl.grace + pl.term, Math.max(1, Math.round(Number(Y.value) || 1)));
+  if(!P){ N.innerHTML = '대출금을 넣으면 고른 상환 방식으로 연 원리금을 계산합니다. 대출 상환표의 금액을 알면 「연 원리금」 칸에 직접 넣어도 됩니다.'; return; }
+  const sum = function(a){ return a.prin + a.int; };
+  const a = pwRepayAt(P, rate, pl.grace, pl.term, y);
+  if(force || D.value === '' || D.dataset.auto === '1'){ D.value = Math.round(sum(a) / 1e4); D.dataset.auto = '1'; }
+  const first = pwRepayAt(P, rate, pl.grace, pl.term, pl.grace + 1), last = pwRepayAt(P, rate, pl.grace, pl.term, pl.grace + pl.term);
+  N.innerHTML = '<b>' + pl.label + '</b> · ' + y + '년차 연 원리금 <b>' + fmtWon(sum(a)) + '</b>(원금 ' + fmtWon(a.prin) + ' + 이자 ' + fmtWon(a.int) + '). '
+    + '거치 ' + (pl.grace > 1 ? '1~' + pl.grace : '1') + '년차는 이자만 연 ' + fmtWon(P * rate) + ', 원금을 갚기 시작하는 ' + (pl.grace + 1) + '년차 ' + fmtWon(sum(first)) + ' → 마지막 ' + (pl.grace + pl.term) + '년차 ' + fmtWon(sum(last)) + '.'
+    + (D.dataset.auto === '0' ? ' <span style="color:#9c6a00;">「연 원리금」 칸을 직접 고쳐 그 값을 씁니다 — <a href="#" onclick="pwRepayCalc(true);return false;">계산값으로 되돌리기</a></span>' : '');
 }
 function pwStrategyCard(){
   return `
@@ -5454,11 +5482,24 @@ function pwStrategyCard(){
       <div style="display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
         <label style="display:flex;align-items:center;gap:6px;" title="「① 수익 시뮬레이션」에서 계산한 연 매출이 저절로 들어옵니다. 고칠 수 있습니다">연 매출
           <input class="input" id="pw-rev" type="number" min="0" step="100" value="${pwAutoVal('rev')}" data-auto="${pwAutoVal('rev') === '' ? '' : '1'}" oninput="this.dataset.auto='0'" placeholder="시뮬레이션 계산 뒤 자동" style="width:11em;"> 만 원</label>
-        <label style="display:flex;align-items:center;gap:6px;">연 원리금
-          <input class="input" id="pw-debt" type="number" min="0" step="100" placeholder="직접 입력" style="width:7.5em;"> 만 원</label>
         <label style="display:flex;align-items:center;gap:6px;" title="「① 수익 시뮬레이션」의 조합원 수가 저절로 들어옵니다. 고칠 수 있습니다">조합원
           <input class="input" id="pw-mem" type="number" min="1" value="${pwAutoVal('mem')}" data-auto="${pwAutoVal('mem') === '' ? '' : '1'}" oninput="this.dataset.auto='0'" placeholder="자동" style="width:5.5em;"> 명</label>
         <span class="text-mute" style="font-size:12.5px;flex-basis:100%;margin-top:-4px;">연 매출·조합원은 「① 수익 시뮬레이션」 값이 저절로 들어옵니다(고칠 수 있음). 나머지 칸은 우리 조합 값을 넣으세요.</span>
+        <div id="pw-repay-box" style="flex-basis:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px;">
+          <b style="font-size:13.5px;">차입금 원리금 — 상환 방식 고르기</b>
+          <span class="text-mute" style="font-size:12.5px;"> — 대출금·금리는 「① 수익 시뮬레이션」 값이 저절로 들어옵니다(고칠 수 있음). 원금은 해마다 똑같이 갚는 것으로 계산합니다.</span>
+          <div style="display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;">
+            <label style="display:flex;align-items:center;gap:5px;"><input type="radio" name="pw-repay" value="5-10" checked onchange="pwRepayCalc(true)"> 5년 거치 10년 상환</label>
+            <label style="display:flex;align-items:center;gap:5px;"><input type="radio" name="pw-repay" value="1-19" onchange="pwRepayCalc(true)"> 1년 거치 19년 상환</label>
+          </div>
+          <div style="display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;">
+            <label style="display:flex;align-items:center;gap:6px;">대출금 <input class="input" id="pw-loan" type="number" min="0" step="100" value="${pwAutoVal('loan')}" data-auto="${pwAutoVal('loan') === '' ? '' : '1'}" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="시뮬레이션 계산 뒤 자동" style="width:10em;"> 만 원</label>
+            <label style="display:flex;align-items:center;gap:6px;">금리 연 <input class="input" id="pw-rate" type="number" min="0" step="0.1" value="${pwAutoVal('rate')}" data-auto="${pwAutoVal('rate') === '' ? '' : '1'}" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="자동" style="width:5.5em;"> %</label>
+            <label style="display:flex;align-items:center;gap:6px;"><input class="input" id="pw-yr" type="number" min="1" max="20" step="1" value="1" oninput="pwRepayCalc()" style="width:4.5em;"> 년차 기준</label>
+            <label style="display:flex;align-items:center;gap:6px;">→ 연 원리금 <input class="input" id="pw-debt" type="number" min="0" step="100" data-auto="1" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="자동 계산" style="width:7.5em;"> 만 원</label>
+          </div>
+          <div id="pw-repay-note" class="text-mute" style="font-size:12.5px;margin-top:6px;"></div>
+        </div>
       <label style="display:flex;align-items:center;gap:6px;">운영비 <input class="input" id="pw-opex" type="number" min="0" step="10" placeholder="비우면 매출의 14%" title="비우면 매출의 14%로 어림합니다" style="width:12.5em;max-width:100%;"> 만 원</label>
       <label style="display:flex;align-items:center;gap:6px;" title="비우면 법정 세율로 어림합니다 — (매출−운영비−원리금) 2억 이하 10%·넘는 부분 20%, 지방소득세(법인세의 10%) 포함">법인세 등 <input class="input" id="pw-tax" type="number" min="0" step="10" placeholder="비우면 법정 세율로 계산" style="width:14em;max-width:100%;"> 만 원</label>
       <label style="display:flex;align-items:center;gap:6px;" title="비우면 세후 잉여의 10%(일반 협동조합 법정 최저, 법 제50조)로 계산합니다. 사회적협동조합은 30% 이상(법 제97조)이니 「🧮 잉여금 처분 계산」에서 구한 값을 넣으세요">법정적립금 <input class="input" id="pw-legal" type="number" min="0" step="10" placeholder="비우면 법정 비율(10%)로 계산" style="width:15em;max-width:100%;"> 만 원</label>
@@ -5496,6 +5537,7 @@ async function pwStratLoad(){
     if(inp.age1 == null && inp.eld1 == null && (inp.eld != null || inp.age != null)){ inp.age1 = inp.age; inp.eld1 = inp.eld; }   // 옛 저장값(연령 하나·인원 하나)
     Object.keys(m).forEach(function(k){ const el = document.getElementById(m[k]); if(el && inp[k] != null){ el.value = inp[k]; if(el.dataset.auto !== undefined) el.dataset.auto = '0'; } });
   }
+  pwRepayCalc();
   if(document.getElementById('distStratBox')) distStratRender();
   rvTabLabel();
 }
@@ -5673,7 +5715,7 @@ function pwStrategy(){
         <tr><td>− 운영비 ${opexGuess ? '(매출의 14% 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">−${fmtWon(opex)}</td>
           <td class="text-mute" style="font-size:12.5px;">${opexGuess ? '유지관리·보험료·시설교체 적립·시스템비용 적립 어림값 — 우리 결산서의 현금 비용(부지 임차료·세무 수수료 등 포함)을 「운영비」 칸에 넣으면 정확해집니다' : '감가상각비처럼 통장에서 나가지 않는 비용은 빼고 넣은 값'}</td></tr>
         <tr><td>− 차입금 원리금 <b>(의무)</b></td><td style="text-align:right;color:var(--danger);">−${fmtWon(debt)}</td>
-          <td class="text-mute" style="font-size:12.5px;">${debtBlank ? '<b style="color:#9c6a00;">칸이 비어 0으로 계산했습니다 — 대출 상환표의 연 원리금을 넣으세요.</b> ' : ''}정책융자 + 자부담 융자 — 배분보다 먼저 확보</td></tr>
+          <td class="text-mute" style="font-size:12.5px;">${debtBlank ? '<b style="color:#9c6a00;">칸이 비어 0으로 계산했습니다 — 대출금을 넣고 상환 방식을 고르거나 대출 상환표의 연 원리금을 넣으세요.</b> ' : ''}${document.getElementById('pw-debt').dataset.auto === '1' ? pwRepayPlan().label + ' · ' + (document.getElementById('pw-yr').value || 1) + '년차 계산값 · ' : ''}정책융자 + 자부담 융자 — 배분보다 먼저 확보</td></tr>
         <tr><td>− 법인세 등 ${taxGuess ? '(법정 세율 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${tax ? '−' + fmtWon(tax) : '—'}</td>
           <td class="text-mute" style="font-size:12.5px;">${taxGuess ? '과세표준 어림 ' + fmtWon(과표) + '(매출−운영비−원리금) × 2억 이하 10%·넘는 부분 20% + 지방소득세 10% — 실제 세액은 세무조정 뒤 달라집니다. 결산서의 법인세비용을 넣으면 그 값을 씁니다' : '결산서의 법인세비용'}</td></tr>
         <tr><td>− 법정적립금 <b>(의무)</b> ${legalGuess ? '(10% 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${legal ? '−' + fmtWon(legal) : '—'}</td>
