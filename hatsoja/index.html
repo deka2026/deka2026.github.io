@@ -6964,8 +6964,8 @@ function distRefresh(){ _DIST.때 = null; distLoad(true); toast('다시 계산�
 /* 2026-11-25 🧮 잉여금 처분 계산 — 결산상 잉여금(장부)을 법 순서대로 나눈다. 브라우저 안 계산만, 저장·서버 호출 없음(체험 모드에서도 됨).
    근거: 협동조합 기본법 제50조(법정적립 10% 이상, 출자금 납입총액 3배까지, 손실 보전·해산 외 사용 금지)·제51조(손실 보전 순서, 배당 한도)
          제97조(사회적 30% 이상)·제98조(사회적 배당 불가, 남은 잉여금 임의적립) · 행안부 정관 예시문 제27조의3·제28조·제72조 */
-const SP_DEFAULT = {net:6000, prior:0, type:'일반', equity:20000, legalSum:0, rate:10,   // 2026-12-02 해남 교육(12. 10.) 가상 조합 값 — 이사장 지시 · 12-04 햇살마을 조합원 20명 × 1,000만 원 = 출자 2억
-  items:[['시설 유지보수·교체 적립',30],['마을공동기금',20],['마을복지·장학 적립',20],['',0]], free:0, divUse:900, divEq:720};
+const SP_DEFAULT = {net:7325, prior:0, type:'일반', equity:20000, legalSum:0, rate:10,   // 2026-12-02 해남 교육(12. 10.) 가상 조합 값 — 이사장 지시 · 12-04 햇살마을 조합원 20명 × 1,000만 원 = 출자 2억 · 12-04 밤 감가상각 25년·법인세 11% → 당기순이익 7325, 적립 10/30/30, 배당 1000/900
+  items:[['시설 유지보수·교체 적립',10],['마을공동기금',30],['마을복지·장학 적립',30],['',0]], free:0, divUse:1000, divEq:900};
 function memSurplus(){
   const d = SP_DEFAULT;
   const inp = (id, v, w, extra) => `<input class="input" id="${id}" type="number" value="${v}" style="width:${w||110}px;" oninput="spCalc()" ${extra||''}>`;
@@ -9002,7 +9002,7 @@ function settlePrefill(form){
       + '매출 = 입금 ' + 만(S.입금) + '만, 비용 = 출금 ' + 만(S.출금) + '만'
       + (S.원금 ? '(대출 원금 상환 ' + 만(S.원금) + '만은 비용이 아니라 뺌)' : '')
       + ' + 감가상각비 <input id="dfDep" class="input" type="number" style="width:96px;display:inline-block;padding:2px 6px;height:auto;" placeholder="만원" value="' + (depEl ? escapeHtml(depEl.value) : (dep0 !== null ? dep0 : '')) + '">만'
-      + '<br><span class="text-mute" style="font-size:12.5px;">감가상각비는 통장에서 나가지 않아 따로 넣습니다(설비 취득원가 ÷ 내용연수, 예: 15억 ÷ 20년 = 7,500만)'
+      + '<br><span class="text-mute" style="font-size:12.5px;">감가상각비는 통장에서 나가지 않아 따로 넣습니다(설비 취득원가 ÷ 내용연수, 예: 15억 ÷ 25년 = 6,000만)'
       + (dep0 !== null ? ' — 재무제표 기초값에서 채웠습니다' : '') + '. 손으로 고친 칸은 그대로 둡니다.</span>';
     const d2 = document.getElementById('dfDep');
     if(d2) d2.addEventListener('input', function(){
