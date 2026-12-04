@@ -2574,7 +2574,7 @@ const MENU_DESC = {
   feddues:['회비 부과·수납','회원조합 정산금을 기준으로 회비를 산정해 부과하고 수납을 기록합니다'],
   fedbiz:['공동사업','공동 REC 판매·공동 O&M 등 연합회 공동사업의 성과를 회비와 대비해 봅니다'],
   fedbooks:['연합회 회계·결산','연합회 자체 수입(회비·공동사업)과 지출만 담은 회계입니다'],
-  surplus:['잉여금 처분 계산','결산상 잉여금을 손실 보전 → 법정적립금 → 정관 적립 → 임의적립 → 배당 → 이월 순서로 나누고 법정 한도를 점검합니다(협동조합 기본법 제50·51·97·98조)'],
+  surplus:['잉여금 처분 계산','결산상 잉여금을 손실 보전 → 법정적립금 → 임의적립금(운영·제세, 시설, 장기 내부유보) → 배당·마을공동기금 → 이월금(복지·장학) 순서로 나누고 법정 한도를 점검합니다(협동조합 기본법 제50·51·97·98조)'],
   dist:['수익 배분 계획','발전수익을 ①원리금 ②운영관리비 ③공동사업 ④배당 순위로 배분하고, 사업기간 20년을 버티는지 따집니다'],
   finstat:['재무제표·컨설팅','올린 실적과 기초값으로 손익계산서·재무상태표를 만들고, GPU 엔진 근거로 재무건전성 컨설팅 보고서를 받습니다'],
   fedfinstat:['재무제표·컨설팅','연합회 법인 자신의 손익과 재무건전성 진단입니다'],
@@ -5708,6 +5708,8 @@ function pwStrategy(){
   const label = {조합원배당:'조합원 배당', 마을연금:'주민 마을연금', 공동사업:'공동사업 기금', 조기상환:'차입금 조기상환', 재투자:'재투자 기금'};
   const order = ['조합원배당','마을연금','공동사업','조기상환','재투자'];
   box.innerHTML = `
+    <div style="margin:0 0 10px;padding:9px 13px;border-radius:8px;background:#FFF6DD;border-left:4px solid #E0A800;font-size:13.5px;">
+      <b>배분 대상은 「원금 상환 뒤 통장」 기준입니다.</b> 장부 순이익이 아니라, 운영비·원리금·법인세·법정적립을 다 낸 뒤 통장에 남는 돈만 나눕니다. 거치 기간(원금 0)에 많이 나누면 원금 상환이 시작되는 해에 통장이 빕니다 — 아래 「연 원리금」 칸에 상환 시작 뒤 값을 넣어 보세요.</div>
     <table class="tbl">
       <tbody>
         <tr><td style="width:190px;"><b>연 매출</b></td><td style="text-align:right;width:120px;">${fmtWon(rev)}</td>
@@ -6756,6 +6758,7 @@ function memFinStat(){
         ${c['대차차액'] === 0 ? '<span style="color:var(--primary);"> (일치 ✓)</span>'
           : '<span style="color:var(--danger);"> — 기초값(설비·차입금·출자금·기초현금)을 다시 확인하세요</span>'}</p>
     </div>
+    ${finPlCompareCard()}
 
     `)}
     ${dtPane('finstat', 'consult', `
@@ -6964,8 +6967,12 @@ function distRefresh(){ _DIST.때 = null; distLoad(true); toast('다시 계산�
 /* 2026-11-25 🧮 잉여금 처분 계산 — 결산상 잉여금(장부)을 법 순서대로 나눈다. 브라우저 안 계산만, 저장·서버 호출 없음(체험 모드에서도 됨).
    근거: 협동조합 기본법 제50조(법정적립 10% 이상, 출자금 납입총액 3배까지, 손실 보전·해산 외 사용 금지)·제51조(손실 보전 순서, 배당 한도)
          제97조(사회적 30% 이상)·제98조(사회적 배당 불가, 남은 잉여금 임의적립) · 행안부 정관 예시문 제27조의3·제28조·제72조 */
-const SP_DEFAULT = {net:7325, prior:0, type:'일반', equity:20000, legalSum:0, rate:10,   // 2026-12-02 해남 교육(12. 10.) 가상 조합 값 — 이사장 지시 · 12-04 햇살마을 조합원 20명 × 1,000만 원 = 출자 2억 · 12-04 밤 감가상각 25년·법인세 11% → 당기순이익 7325, 적립 10/30/30, 배당 1000/900
-  items:[['시설 유지보수·교체 적립',10],['마을공동기금',30],['마을복지·장학 적립',30],['',0]], free:0, divUse:1000, divEq:900};
+const SP_DEFAULT = {net:7325, prior:0, type:'일반', equity:20000, legalSum:0, rate:10,   // 2026-12-02 해남 교육(12. 10.) 가상 조합 값 · 12-04 햇살마을 조합원 20명 × 1,000만 원 = 출자 2억 · 감가상각 25년·법인세 11% → 당기순이익 7325
+  /* 12-04 이사장 결정: 기본 비율은 도림햇빛마을협동조합 정관 제27조의3(법정적립 뒤 잔액의 10·30·10·50). 갈래: 임의적립 / 배분(배당·마을공동기금) / 이월(복지·장학).
+     장기 내부유보(원금 상환 대비)는 임의적립 — 1호 「필수 운영비·제세공과금」의 용도에 시설자금 원리금 상환금이 들어 있다(제27조의4①1). */
+  items:[['필수 운영비·제세공과금 적립',10,'임의적립'],['시설 유지보수·교체 적립',30,'임의적립'],['조합원 배당·마을공동기금',10,'배분'],['돌봄 등 마을복지·장학',50,'이월']],
+  keep:0, dep:6000, divUse:0, divEq:0, free:0};
+const SP_KINDS = ['임의적립', '배분', '이월'];
 function memSurplus(){
   const d = SP_DEFAULT;
   const inp = (id, v, w, extra) => `<input class="input" id="${id}" type="number" value="${v}" style="width:${w||110}px;" oninput="spCalc()" ${extra||''}>`;
@@ -6973,7 +6980,7 @@ function memSurplus(){
     <div class="sec-head">
       <h1>🧮 잉여금 처분 계산</h1>
       <p class="sec-desc">결산이 끝나 <b>처분 전 잉여금</b>이 나오면, 법과 정관이 정한 <b>순서</b>대로 나눕니다.
-        손실 보전 → 법정적립금 → 정관 적립 → 임의적립금 → 배당 → 이월. 숫자는 이 화면 안에서만 계산하고 저장하지 않습니다.</p>
+        손실 보전 → ① 법정적립금 → ② 임의적립금(운영·제세, 시설, 장기 내부유보) → ③ 배당·마을공동기금 → ④ 이월금(복지·장학·마을연금 재원). 숫자는 이 화면 안에서만 계산하고, 「저장」을 누를 때만 남습니다.</p>
     </div>
     <div class="card">
       <div class="card-title"><h3 class="serif">⚙️ 넣을 값 (만 원)</h3><span class="badge badge-mute">기본값 = 해남 교육 가상 조합</span></div>
@@ -6986,16 +6993,21 @@ function memSurplus(){
         <label style="display:flex;gap:6px;align-items:center;">지금까지 쌓은 법정적립금 ${inp('sp-lsum', d.legalSum, 100)}</label>
         <label style="display:flex;gap:6px;align-items:center;">법정적립 비율(정관) ${inp('sp-rate', d.rate, 70, 'min="0" max="100"')} %</label>
       </div>
-      <div class="text-mute" style="font-size:12.5px;margin:10px 0 6px;">정관 적립 — 우리 정관 제27조의3(예시문 「100분의 OO」) 비율. 법정적립을 뺀 나머지에 곱합니다.</div>
-      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;">
-        ${d.items.map(([n, r], i) => `<label style="display:flex;gap:6px;align-items:center;">
-          <input class="input" id="sp-in${i}" value="${n}" placeholder="항목 이름" style="width:170px;" oninput="spCalc()">
-          ${inp('sp-ir' + i, r, 64, 'min="0" max="100"')} %</label>`).join('')}
+      <div class="text-mute" style="font-size:12.5px;margin:10px 0 6px;">수익금 적립 — 우리 정관 제27조의3 비율. 법정적립을 뺀 나머지에 곱합니다. 기본값은 <b>도림햇빛마을협동조합 정관</b>(10·30·10·50)이고, 항목마다 <b>갈래</b>(임의적립 · 배분 · 이월)를 고릅니다.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${d.items.map(([n, r, k], i) => `<label style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <input class="input" id="sp-in${i}" value="${n}" placeholder="항목 이름" style="width:220px;" oninput="spCalc()">
+          ${inp('sp-ir' + i, r, 64, 'min="0" max="100"')} %
+          <select class="input" id="sp-ik${i}" style="width:110px;" onchange="spCalc()">${SP_KINDS.map(x => `<option${x === k ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`).join('')}
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;">
-        <label style="display:flex;gap:6px;align-items:center;">임의적립(총회 결정) ${inp('sp-free', d.free, 64, 'min="0" max="100"')} %</label>
-        <label style="display:flex;gap:6px;align-items:center;">이용실적 배당 ${inp('sp-du', d.divUse, 90)}</label>
-        <label style="display:flex;gap:6px;align-items:center;">출자 배당 ${inp('sp-de', d.divEq, 90)}</label>
+        <label style="display:flex;gap:6px;align-items:center;" title="필수 운영비·제세공과금 적립 가운데 원금 상환에 쓰려고 묶어 두는 몫입니다(정관 제27조의4①1 — 시설자금 원리금 상환금). 총회가 정합니다">그중 장기 내부유보(원금 상환 대비) ${inp('sp-keep', d.keep, 90)}</label>
+        <label style="display:flex;gap:6px;align-items:center;" title="통장에는 남지만 잉여금 처분 대상이 아닌 돈입니다. 설비 취득원가 ÷ 내용연수">한 해 감가상각비 ${inp('sp-dep', d.dep, 90)}</label>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;">
+        <span class="text-mute" style="font-size:12.5px;flex-basis:100%;">배분 갈래 가운데 조합원 배당으로 줄 금액(나머지는 마을공동기금). 사회적협동조합은 배당할 수 없습니다.</span>
+        <label style="display:flex;gap:6px;align-items:center;">그중 이용실적 배당 ${inp('sp-du', d.divUse, 90)}</label>
+        <label style="display:flex;gap:6px;align-items:center;">그중 출자 배당 ${inp('sp-de', d.divEq, 90)}</label>
       </div>
     </div>
     <div id="sp-out" class="mt-20">${spResultHtml(spRead(true))}</div>
@@ -7031,8 +7043,8 @@ function spRead(useDefault){
   const gs = (id, dv) => { const el = document.getElementById(id); return (!el || useDefault) ? dv : el.value.trim(); };
   return {net:g('sp-net', d.net), prior:g('sp-prior', d.prior), type:gs('sp-type', d.type), equity:g('sp-eq', d.equity),
     legalSum:g('sp-lsum', d.legalSum), rate:g('sp-rate', d.rate),
-    items:d.items.map(([n, r], i) => [gs('sp-in' + i, n), g('sp-ir' + i, r)]).filter(([n, r]) => n || r),
-    free:g('sp-free', d.free), divUse:g('sp-du', d.divUse), divEq:g('sp-de', d.divEq)};
+    items:d.items.map(([n, r, k], i) => [gs('sp-in' + i, n), g('sp-ir' + i, r), gs('sp-ik' + i, k) || k]).filter(([n, r]) => n || r),
+    keep:g('sp-keep', d.keep), dep:g('sp-dep', d.dep), free:0, divUse:g('sp-du', d.divUse), divEq:g('sp-de', d.divEq)};
 }
 function spCalc(){ const o = document.getElementById('sp-out'); if(o) o.innerHTML = spResultHtml(spRead(false)); }
 function spResultHtml(v){
@@ -7055,30 +7067,52 @@ function spResultHtml(v){
   if(v.equity > 0 && legal > room){ legal = room; ok.push('법정적립금이 출자금 납입총액의 3배(' + f(v.equity * 3) + ')에 닿아 남은 ' + f(room) + '만 적립합니다(법 제50조①).'); }
   rows.push(['1', '법정적립금 (' + v.rate + '%)', legal, social ? '사회적 30% 이상 · 법 제97조①' : '일반 10% 이상 · 법 제50조①']);
   const avail = Math.max(0, before - legal);
-  rows.push(['', '법정적립 뒤 남은 금액', avail, '정관 적립·임의적립의 기준액']);
+  rows.push(['', '법정적립 뒤 남은 금액', avail, '수익금 적립(정관 제27조의3)의 기준액']);
+  /* 12-04 갈래별: 임의적립(2) → 배분(3 마을공동기금 · 4 배당) → 이월(5). 옛 저장본(갈래 없음)은 임의적립으로 읽는다 */
+  const items = v.items.map(([n, r, k]) => [n, r, SP_KINDS.includes(k) ? k : '임의적립']);
+  if(v.free) items.push(['임의적립(총회 결정)', v.free, '임의적립']);
+  const pct = items.reduce((a, [, r]) => a + r, 0);
+  if(pct > 100) warn.push('수익금 적립 비율의 합이 ' + pct + '%로 100%를 넘습니다.');
   let used = 0;
-  const pct = v.items.reduce((a, [, r]) => a + r, 0) + v.free;
-  if(pct > 100) warn.push('정관 적립과 임의적립 비율의 합이 ' + pct + '%로 100%를 넘습니다.');
-  v.items.forEach(([n, r]) => { const a = avail * r / 100; used += a; rows.push(['2', (n || '정관 적립') + ' (' + r + '%)', a, '정관 제27조의3']); });
-  const free = avail * v.free / 100; used += free;
-  if(v.free) rows.push(['3', '임의적립금 (' + v.free + '%)', free, '법 제50조② · 정관 제28조 — 적립 목적을 함께 정합니다']);
-  let rest = avail - used;
+  rows.push(['', '② 임의적립금', 0, '정관 제27조의3·제28조 — 목적 밖에 쓰려면 총회 의결(제27조의4③)']);
+  const iHead = rows.length - 1;
+  let iSum = 0, firstAmt = null;
+  items.filter(x => x[2] === '임의적립').forEach(([n, r]) => {
+    const a = avail * r / 100; used += a; iSum += a; if(firstAmt === null) firstAmt = a;
+    rows.push(['2', (n || '적립') + ' (' + r + '%)', a, '정관 제27조의3']);
+  });
+  if(v.keep > 0){
+    rows.push(['', '　└ 그중 장기 내부유보(원금 상환 대비)', v.keep, '필수 운영비 적립 안에서 묶어 둠 · 제27조의4①1(원리금 상환금)']);
+    if(firstAmt !== null && v.keep > firstAmt + 0.05) warn.push('장기 내부유보(' + f(v.keep) + ')가 첫 임의적립 칸(' + f(firstAmt) + ')보다 많습니다. 더 쌓으려면 적립 비율을 바꿔야 하고, 그러려면 정관 변경과 마을총회 의견수렴(제12조 3호)이 필요합니다.');
+  }
+  rows[iHead][2] = iSum;
+  let bSum = 0;
+  items.filter(x => x[2] === '배분').forEach(([n, r]) => { const a = avail * r / 100; used += a; bSum += a; });
   const div = v.divUse + v.divEq;
+  const bName = items.filter(x => x[2] === '배분').map(([n, r]) => (n || '배분') + ' ' + r + '%').join(' · ');
+  if(bSum > 0 || div > 0) rows.push(['', '③ 배당·마을공동기금', bSum, (bName || '') + ' · 정관 제27조의3 3호, 제72조']);
   if(social){
-    if(div > 0) warn.push('사회적협동조합은 조합원에게 배당할 수 없습니다(법 제98조②). 남은 금액은 임의적립금으로 적립합니다. 주민 환원은 복지사업으로 하세요.');
-    rows.push(['3', '남은 잉여금 → 임의적립금', Math.max(rest, 0), '사회적협동조합 · 법 제98조②']);
-    rest = 0;
+    if(div > 0) warn.push('사회적협동조합은 조합원에게 배당할 수 없습니다(법 제98조②). 배분 몫은 마을공동기금(공익 목적)으로 적립하고, 주민 환원은 복지사업으로 하세요.');
+    if(bSum > 0) rows.push(['3', '마을공동기금', bSum, '공익 목적 적립 · 정관 제27조의4①3']);
   } else {
-    rows.push(['4', '이용실적 배당', v.divUse, '배당 총액의 50% 이상 · 법 제51조③']);
-    rows.push(['4', '출자 배당', v.divEq, '납입출자금의 10% 이하 · 법 제51조③']);
-    if(div > rest + 0.05) warn.push('배당 합계 ' + f(div) + '가 적립 뒤 남은 금액 ' + f(Math.max(rest, 0)) + '보다 많습니다.');
+    const fund = bSum - div;
+    if(div > bSum + 0.05) warn.push('배당 합계(' + f(div) + ')가 배분 몫(' + f(bSum) + ')보다 많습니다.');
+    if(fund > 0.05) rows.push(['3', '마을공동기금', fund, '정관 제27조의4①3 — 공용 시설·주거 환경 등']);
+    if(v.divUse) rows.push(['4', '이용실적 배당', v.divUse, '배당 총액의 50% 이상 · 법 제51조③, 정관 제72조②1']);
+    if(v.divEq) rows.push(['4', '출자 배당', v.divEq, '납입출자금의 10% 이하 · 법 제51조③, 정관 제72조②2']);
     if(div > 0 && v.divUse < div * 0.5 - 0.05) warn.push('이용실적 배당(' + f(v.divUse) + ')이 배당 총액의 50%(' + f(div * 0.5) + ')보다 적습니다(법 제51조③).');
     if(v.equity > 0 && v.divEq > v.equity * 0.1 + 0.05) warn.push('출자 배당(' + f(v.divEq) + ')이 납입출자금의 10%(' + f(v.equity * 0.1) + ')를 넘습니다(법 제51조③).');
-    if(div > 0) ok.push('배당은 맨 마지막입니다 — 법정적립·정관 적립을 먼저 채웠는지 확인하세요. 무엇을 「이용실적」으로 볼지는 규약으로 정합니다(정관 예시 제72조③).');
-    rest -= div;
+    if(div > 0) ok.push('배당은 적립 뒤입니다. 무엇을 「이용실적」으로 볼지는 규약으로 정합니다(정관 제72조③).');
   }
-  rows.push(['5', '다음 회계연도로 이월', Math.max(rest, 0), '총회 결의 · 정관 예시 제72조④']);
-  if(rest < -0.05) warn.push('나눈 금액이 처분 전 잉여금보다 ' + f(-rest) + ' 많습니다. 비율이나 배당을 줄이세요.');
+  let carry = 0;
+  const cName = [];
+  items.filter(x => x[2] === '이월').forEach(([n, r]) => { const a = avail * r / 100; used += a; carry += a; cName.push((n || '이월') + ' ' + r + '%'); });
+  const rest = avail - used;
+  if(rest > 0.05){ carry += rest; cName.push('비율 밖 남은 금액'); }
+  if(rest < -0.05) warn.push('나눈 금액이 처분 전 잉여금보다 ' + f(-rest) + ' 많습니다. 비율을 줄이세요.');
+  if(social) rows.push(['2', '④ 남은 잉여금 → 임의적립(복지·장학 목적)', carry, cName.join(' · ') + ' · 사회적협동조합 법 제98조②']);
+  else rows.push(['5', '④ 다음 회계연도로 이월(복지·장학·마을연금 재원)', carry, cName.join(' · ') + ' · 총회 결의, 정관 제72조④']);
+  if(v.dep > 0) ok.push('통장에는 장부 잉여금보다 감가상각비 ' + f(v.dep) + '만큼 더 남습니다. 이 돈은 처분 대상이 아니라 원금 상환·설비 교체에 쓸 몫이니 「원금 상환 대비 통장 유보」로 두고 나누지 마세요(🔮 수익 시뮬레이션의 「통장 세 줄」 참조).');
   return spTable(rows, warn, ok);
 }
 const SURPLUS_KEY = 'hsj_surplus';
@@ -7120,6 +7154,30 @@ function spToDoc(y, name){
     }
   }, 120);
 }
+/* 12-04 이사장 지시: 1차년도·2차년도 손익계산서 비교 예시(해남 교육 햇살마을 1MW·15억 — 대출 13.5억 2.5% 거치, 감가상각 25년, 법인세 등 11%).
+   2차년도는 발전량 0.5% 감소·운영비 2% 상승만 넣는다. 단위 만 원 */
+const FIN_PL_EX = {power:21000, intInc:50, dep:6000, intExp:3375, land:1500, opex:1945, taxPct:11, degrade:0.5, infl:2};
+function finPlYear(y){
+  const E = FIN_PL_EX, k = y - 1, r = n => Math.round(n);
+  const power = r(E.power * Math.pow(1 - E.degrade / 100, k)), land = r(E.land * Math.pow(1 + E.infl / 100, k)), opex = r(E.opex * Math.pow(1 + E.infl / 100, k));
+  const sales = power + E.intInc, cost = E.dep + E.intExp + land + opex, pre = sales - cost, tax = r(Math.max(0, pre) * E.taxPct / 100);
+  return {power, intInc: E.intInc, sales, dep: E.dep, intExp: E.intExp, land, opex, cost, pre, tax, net: pre - tax, cash: pre - tax + E.dep};
+}
+function finPlCompareCard(){
+  const a = finPlYear(1), b = finPlYear(2), f = n => Math.round(n).toLocaleString('ko-KR');
+  const d = (x, y) => { const v = y - x; return v === 0 ? '0' : (v > 0 ? '+' : '−') + f(Math.abs(v)); };
+  const rows = [['전력 판매', 'power', '모듈 효율 해마다 ' + FIN_PL_EX.degrade + '% 감소'], ['이자수익', 'intInc', ''], ['<b>매출 합계</b>', 'sales', ''],
+    ['감가상각비', 'dep', '정액법 25년(15억 ÷ 25)'], ['대출이자', 'intExp', '13.5억 × 2.5% · 거치 기간'], ['공공부지 사용료', 'land', '물가 ' + FIN_PL_EX.infl + '% 가정'],
+    ['운영비(유지·수선·보험·통신·회계·회의)', 'opex', '물가 ' + FIN_PL_EX.infl + '% 가정'], ['<b>비용 합계</b>', 'cost', ''], ['세전이익', 'pre', ''],
+    ['법인세 등(약 ' + FIN_PL_EX.taxPct + '%)', 'tax', '법인세 + 지방소득세 어림'], ['<b>당기순이익</b>', 'net', '총회가 나누는 잉여금'],
+    ['참고: 원금 갚기 전 통장', 'cash', '당기순이익 + 감가상각(통장에서 안 나감)']];
+  return `<div class="card mt-20"><div class="card-title"><h3 class="serif">📘 1차년도·2차년도 손익계산서 비교 (예시)</h3><span class="badge badge-mute">햇살마을 1MW · 단위 만 원</span></div>
+    <div style="overflow-x:auto;"><table class="tbl" style="font-size:13px;"><thead><tr><th>항목</th><th class="num">1차년도</th><th class="num">2차년도</th><th class="num">차이</th><th>까닭</th></tr></thead><tbody>
+    ${rows.map(([t, k, why]) => `<tr${k === 'net' || k === 'sales' || k === 'cost' ? ' style="background:var(--paper-soft);"' : ''}><td>${t}</td><td class="num">${f(a[k])}</td><td class="num">${f(b[k])}</td><td class="num">${d(a[k], b[k])}</td><td class="text-mute" style="font-size:12.5px;">${why}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">2차년도는 발전량 감소와 운영비 상승만 넣은 예시입니다. 실제로는 날씨(이용률)·전력 판매 단가·수선비에 따라 해마다 달라지므로, 배당·복지는 금액이 아니라 <b>비율</b>(정관 제27조의3)로 약속합니다. 6년 차부터는 원금(해마다 1억 3,500만 원)을 갚기 시작해 통장에 남는 돈이 크게 줄어듭니다(🔮 수익 시뮬레이션 「세 줄로 보기」).</p></div>`;
+}
+
 /* 재무제표에 붙는 두 칸 — ① 자본 나눔(저장한 처분안 반영) ② 이익 대 통장 */
 function finCapitalSplitCard(S){
   const p = spLatest();
@@ -10947,10 +11005,15 @@ async function calcRevenue(){
   const d = SP_DEFAULT;                                  // 「🧮 잉여금 처분 계산」 기본 비율
   const legal = net > 0 ? net * d.rate / 100 : 0;
   const after = Math.max(0, net - legal);
-  const reserve = after * (d.items.reduce((t, [, r]) => t + r, 0) + d.free) / 100;
-  const divPool = Math.max(0, after - reserve);
+  /* 12-04 도림 정관 비율: 임의적립(운영·제세·시설) / 배분(배당·마을공동기금) / 이월(복지·장학) */
+  const kSum = k => after * d.items.filter(x => x[2] === k).reduce((t, x) => t + x[1], 0) / 100;
+  const reserve = kSum('임의적립'), divPool = kSum('배분'), carry = Math.max(0, after - reserve - divPool);
   const perMember = mem > 0 ? divPool / mem : 0;
   const cash = annualRev - opex - interest;
+  /* 통장 세 줄 — 장부 순이익 / 원금 갚기 전 통장 / 원금 갚은 뒤 통장. 상환은 5년 거치 10년 균등(배분 전략 기본), 이자는 거치 이자로 어림 */
+  const preCash = net + dep, principal = loan / 10;
+  const tax16 = Math.max(0, (annualRev - opex - dep) * A.taxPct / 100);
+  const cash16 = annualRev - opex - tax16;
   const payback = cash > 0 ? invest / cash : Infinity;
   const man = n => Math.round(n / 1e4).toLocaleString('ko-KR') + '만 원';
   const row = (k, v, note) => `<tr><td>${k}</td><td style="text-align:right;">${v}</td><td class="text-mute" style="font-size:12.5px;">${note}</td></tr>`;
@@ -10973,19 +11036,32 @@ async function calcRevenue(){
         ${row('− 법인세 등', man(tax), '어림 ' + A.taxPct + '%')}
         ${row('<b>= 당기순이익</b>', '<b>' + man(net) + '</b>', '')}
         ${row('− 법정적립금', man(legal), '일반협동조합 ' + d.rate + '%')}
-        ${row('− 정관 적립', man(reserve), d.items.filter(([n]) => n).map(([n, r]) => n + ' ' + r + '%').join(' · '))}
-        ${row('<b>= 배당할 수 있는 돈</b>', '<b>' + man(divPool) + '</b>', '이용실적 배당(50% 이상) + 출자 배당(출자금 ' + (equity/1e8).toFixed(2) + '억의 10% 이하)')}
+        ${row('− 임의적립', man(reserve), d.items.filter(x => x[2] === '임의적립').map(([n, r]) => n + ' ' + r + '%').join(' · '))}
+        ${row('<b>= 배당·마을공동기금</b>', '<b>' + man(divPool) + '</b>', d.items.filter(x => x[2] === '배분').map(([n, r]) => n + ' ' + r + '%').join(' · ') + ' — 배당은 이용실적 50% 이상, 출자 배당은 출자금 ' + (equity/1e8).toFixed(2) + '억의 10% 이하')}
+        ${row('이월금(복지·장학·마을연금 재원)', man(carry), d.items.filter(x => x[2] === '이월').map(([n, r]) => n + ' ' + r + '%').join(' · ') + ' · 다음 해로 넘김')}
       </tbody>
     </table>
+    <div class="card" style="margin-top:12px;background:var(--paper-soft);box-shadow:none;">
+      <h4 style="margin:0 0 6px;">💡 장부 이익과 통장은 다릅니다 — 세 줄로 보기</h4>
+      <table class="tbl" style="font-size:13px;">
+        <thead><tr><th></th><th style="text-align:right;">1~5년 차 (거치)</th><th style="text-align:right;">6~15년 차 (원금 상환)</th><th style="text-align:right;">16년 차부터 (빚 없음)</th></tr></thead>
+        <tbody>
+          <tr><td>① 장부 순이익 <span class="text-mute" style="font-size:12px;">(총회가 나누는 잉여금)</span></td><td style="text-align:right;">${man(net)}</td><td style="text-align:right;">약 ${man(net)}</td><td style="text-align:right;">약 ${man(annualRev - opex - dep - tax16)}</td></tr>
+          <tr><td>② 원금 갚기 전 통장 <span class="text-mute" style="font-size:12px;">(① + 감가상각 ${man(dep)})</span></td><td style="text-align:right;">${man(preCash)}</td><td style="text-align:right;">약 ${man(preCash)}</td><td style="text-align:right;">약 ${man(cash16)}</td></tr>
+          <tr style="font-weight:700;"><td>③ 원금 갚은 뒤 통장 <span class="text-mute" style="font-size:12px;font-weight:400;">(② − 원금 ${man(principal)}/년)</span></td><td style="text-align:right;">${man(preCash)}</td><td style="text-align:right;color:${preCash - principal < 0 ? 'var(--danger)' : 'inherit'};">약 ${man(preCash - principal)}</td><td style="text-align:right;">약 ${man(cash16)}</td></tr>
+        </tbody>
+      </table>
+      <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">「순이익 1억 원이 넘는다」는 말은 보통 ②(감가상각 빼기 전·원금 갚기 전 통장)를 가리킵니다. 실제로 배당·복지로 나눌 수 있는 잉여금은 ①이고, 6년 차부터는 ③이 크게 줄어듭니다. 그래서 1~5년 차에 감가상각만큼 남는 돈(해마다 ${man(dep)})은 나누지 말고 <b>원금 상환 대비 통장 유보</b>로 쌓아 두어야 합니다. 상환은 5년 거치·10년 균등으로, 6~15년 차 이자 감소는 빼고 어림했습니다.</p>
+    </div>
     <div class="divider"></div>
     <div style="text-align:center;">
-      <div class="kpi-l">조합원 1인 연 배당 (이용실적 + 출자, 평균)</div>
+      <div class="kpi-l">조합원 1인당 배당·마을공동기금 몫 (평균, 최대)</div>
       <div class="kpi-n" style="font-size:36px;color:var(--gold-dark);">${net > 0 ? man(perMember) : '배당 없음'}</div>
       <div class="text-small text-mute mt-20" style="text-align:left;">
         * 이용률: ${escapeHtml(loc.where)}.${loc.sigun ? ' 시군 단위 값이라 같은 시군 안에서는 읍면·리와 관계없이 같습니다. 올해 새로 생긴 설비가 분모에 들어가 실제보다 조금 낮게 나올 수 있습니다.' : ''} 번지 단위 일사량이 아닙니다.<br>
         * 투자비: 1MW 지상형 15억 원(kW당 150만 원) 기준, ${escapeHtml(type)}은 kW당 ${Math.round(unit * 10) / 10}만 원(「사업비 세부 구성」 유형별 단가 비례).<br>
-        * 정해진 가정: 판매 단가 ${price}원/kWh(REC 발급은 2026년 말까지라 넣지 않음) · 출자 ${A.equityPct}% + 융자 ${100 - A.equityPct}%(연 ${A.loanRate}%, 거치 기간) · 적립 비율은 「🧮 잉여금 처분 계산」 기본값.<br>
-        * 배당은 운영비·이자·법인세와 법정적립·정관 적립(시설·마을공동기금·복지)을 뺀 뒤 남는 돈만 조합원 ${mem}명에게 나눈 평균입니다. 원금 상환이 시작되면 통장에 남는 돈은 더 줄어듭니다.
+        * 정해진 가정: 판매 단가 ${price}원/kWh(REC 발급은 2026년 말까지라 넣지 않음) · 출자 ${A.equityPct}% + 융자 ${100 - A.equityPct}%(연 ${A.loanRate}%, 거치 기간) · 적립 비율은 「🧮 잉여금 처분 계산」 기본값(도림 정관 10·30·10·50).<br>
+        * 위 금액은 배당·마을공동기금 몫(정관 제27조의3 3호 10%)을 조합원 ${mem}명으로 나눈 평균입니다. 실제로는 이 가운데 일부를 마을공동기금으로 두므로 배당은 이보다 적습니다. 원금 상환이 시작되면 통장에 남는 돈은 더 줄어듭니다(위 「세 줄로 보기」).
       </div>
     </div>
     ${REAL_API ? `
@@ -10996,7 +11072,7 @@ async function calcRevenue(){
     </div>
     <div class="doc-preview" id="rvReport" style="display:none;white-space:pre-wrap;margin-top:12px;text-align:left;"></div>` : ''}
   `;
-  _lastCalc = {cap, cf, price, invest, loan, rate: A.loanRate / 100, mem, type, where: loc.where, annualGen, annualRev, opex, interest, tax, net, legal, reserve, divPool, perMember, payback};
+  _lastCalc = {cap, cf, price, invest, loan, rate: A.loanRate / 100, mem, type, where: loc.where, annualGen, annualRev, opex, interest, tax, net, legal, reserve, divPool, carry, perMember, payback, dep, preCash, afterPrincipal: preCash - principal};
   pwAutoFill();
 }
 
@@ -11014,8 +11090,9 @@ async function genRevenueReport(){
 초기 투자비: ${(c.invest/1e8).toFixed(1)}억원 / 투자 회수: ${c.payback.toFixed(1)}년
 전력 판매 단가: ${c.price}원/kWh (REC 수입 없음 — REC 발급은 2026년 말까지)
 운영비(매출의 14%): ${(c.opex/1e4).toFixed(0)}만원 / 융자 ${(c.loan/1e8).toFixed(1)}억원 이자 ${(c.interest/1e4).toFixed(0)}만원 / 법인세 등 ${(c.tax/1e4).toFixed(0)}만원
-연 당기순이익(어림): ${(c.net/1e4).toFixed(0)}만원 / 법정적립 ${(c.legal/1e4).toFixed(0)}만원 · 정관 적립(시설·마을공동기금·복지) ${(c.reserve/1e4).toFixed(0)}만원
-배당할 수 있는 돈(이용실적 + 출자 배당): 연 ${(c.divPool/1e4).toFixed(0)}만원 / 조합원 ${c.mem}명 평균 1인 연 약 ${(c.perMember/1e4).toFixed(0)}만원
+연 당기순이익(어림): ${(c.net/1e4).toFixed(0)}만원 / 법정적립 ${(c.legal/1e4).toFixed(0)}만원 · 임의적립(운영·제세·시설) ${(c.reserve/1e4).toFixed(0)}만원
+배당·마을공동기금: 연 ${(c.divPool/1e4).toFixed(0)}만원(조합원 ${c.mem}명 평균 1인 최대 약 ${(c.perMember/1e4).toFixed(0)}만원) / 이월금(복지·장학·마을연금 재원) ${((c.carry||0)/1e4).toFixed(0)}만원
+통장 기준: 원금 갚기 전 약 ${((c.preCash||0)/1e4).toFixed(0)}만원(순이익 + 감가상각), 원금 상환이 시작되는 6~15년 차에는 원금을 갚은 뒤 약 ${((c.afterPrincipal||0)/1e4).toFixed(0)}만원
 투자 회수: ${isFinite(c.payback) ? c.payback.toFixed(1) + '년' : '회수 안 됨'}
 
 주민이 이해하기 쉬운 언어로, 생활에 와닿는 비유와 구체적 금액을 들어 설명해 주세요. 과장 없이, 변동 가능성(발전량·단가·운영비)도 정직하게 짚어주세요.`;
@@ -14054,7 +14131,7 @@ async function callAIDoc(userContent, opts){
 
 // 문서 유형별 생성 프롬프트 (없는 유형은 buildDocPrompt가 항목 나열로 생성)
 const DOC_PROMPTS = {
-  '조합 정관': v => '다음 정보로 햇빛소득마을 협동조합 정관 전문 초안을 협동조합기본법에 맞게 작성해 주세요. 공고문상 정관 5대 필수요건(재생에너지사업 명시, 수익배분, 의사결정, 투명성, 배분방식)을 반드시 반영하세요.\n조합명: ' + (v.coop_name||'') + '\n주 사무소: ' + (v.address||'') + '\n사업 목적: ' + (v.purpose||'') + '\n예상 조합원 수: ' + (v.members||'') + '명\n출자 1좌 금액: ' + (v.share||'') + '원',
+  '조합 정관': v => '다음 정보로 햇빛소득마을 협동조합 정관 전문 초안을 협동조합기본법에 맞게 작성해 주세요. 공고문상 정관 5대 필수요건(재생에너지사업 명시, 수익배분, 의사결정, 투명성, 배분방식)을 반드시 반영하세요. 수익금 적립은 도림햇빛마을협동조합 정관을 기준으로 — 법정적립금(잉여금의 10% 이상, 출자금 3배까지)을 뺀 잔액의 필수 운영비·제세공과금 100분의 10, 태양광 시설 유지보수·교체 100분의 30, 조합원 배당·마을공동기금 100분의 10, 돌봄 등 마을복지·장학 100분의 50 적립 조항, 각 적립금의 용도와 목적 외 사용 금지(전용은 총회 의결) 조항, 적립 뒤 잔여의 마을주민 배분(이용실적 50% 이상, 출자 배분 10% 이하)과 다음 회계연도 이월 조항, 수익 배분 구조·적립 비율 변경 때 마을총회 의견수렴 조항을 넣으세요.\n조합명: ' + (v.coop_name||'') + '\n주 사무소: ' + (v.address||'') + '\n사업 목적: ' + (v.purpose||'') + '\n예상 조합원 수: ' + (v.members||'') + '명\n출자 1좌 금액: ' + (v.share||'') + '원',
   '창립총회 회의록': v => '다음 정보로 협동조합 창립총회 회의록을 협동조합기본법에 맞는 법정 형식(성원 확인, 안건별 의결, 서명·날인란)으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n장소: ' + (v.place||'') + '\n참석: ' + (v.attendees||'') + '명\n안건:\n' + (v.agenda||''),
   '사업계획서': v => '다음 정보를 바탕으로 2026년 햇빛소득마을 사업계획서(서식3) 초안을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n사업연도: ' + (v.year||'') + '\n발전설비 용량: ' + (v.capacity||'') + 'kW\n예상 사업비: ' + (v.budget||'') + '억원\n사업 요약: ' + (v.summary||'') + '\n\n서식3의 6개 항목(1.협동조합현황 2.마을공동체현황 3.협동조합세부현황(의사결정·운영·수익배분) 4.태양광발전사업추진계획(부지·설치비·기자재) 5.태양광발전사업관리계획 6.햇빛소득마을사업관리계획(수익활용·회계·관리자)) 순서로 실무에서 바로 활용 가능한 수준으로 작성해 주세요.',
   '정기총회 회의록': v => '다음 정보로 협동조합 정기총회 회의록을 법정 형식으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date ? String(v.date).replace('T', ' ') : '(미정)') + '\n회계연도: ' + (v.year||'') + '\n안건:\n' + (v.agenda||'') + '\n서명란은 의장과 총회에서 선출한 조합원 3인 이상의 기명날인(협동조합 기본법 제30조②)으로 만드세요.' + GM_RULES,
@@ -14927,6 +15004,30 @@ ${today}
       <h4>제4장 임원</h4>
 제8조(임원) ① 조합에는 이사장 1인·이사 2인 이상·감사 1인을 둔다.
 ② 임원의 임기는 4년으로 한다.
+
+      <h4>제5장 수익금의 적립과 배분</h4>
+제9조(법정적립금) ① 조합은 매 회계연도 결산의 결과 잉여금이 있는 때에는 해당 회계연도 말 출자금 납입총액의 3배가 될 때까지 잉여금의 100분의 10 이상을 적립하여야 한다.
+② 법정적립금은 손실금의 보전에 충당하거나 해산하는 경우 외에는 사용하여서는 아니 된다.
+제10조(재생에너지 발전사업 수익금의 적립) ① 조합은 매 회계연도의 수익금에서 제9조에 따른 법정적립금을 공제한 금액을 다음 각 호의 비율로 적립한다.
+   1. 필수 운영비 및 제세공과금 : 잔여 금액의 100분의 10
+   2. 태양광 시설 유지보수 및 교체 적립금(금융기관 약정 포함) : 잔여 금액의 100분의 30
+   3. 조합원 배당 및 마을 공동기금 : 잔여 금액의 100분의 10
+   4. 돌봄 등 마을복지 및 장학사업 : 잔여 금액의 100분의 50
+② 조합은 제1항에 따라 적립된 적립금을 공제한 금액을 마을주민들에게 수익 배분을 위해 사용할 수 있다.
+제11조(수익금의 용도) ① 제10조의 적립금은 다음 각 호의 목적에 쓴다.
+   1. 필수 운영비 및 제세공과금 : 전기요금, 통신요금, 회계용역비, 안전관리비, 시설자금 원리금 상환금 등
+   2. 시설 유지보수 및 교체 적립금 : 주요 설비 교체·점검, 유지보수 용역, 안전관리, 철거·원상복구 비용 등
+   3. 마을공동기금 : 공용 시설 확충, 노후 주거 환경 개선 등 마을 전체의 공익적 목적
+   4. 돌봄 등 마을복지 및 장학사업 : 문화, 교육, 의료, 교통, 아동 복지, 청소년 장학 등
+② 각 적립금은 그 목적 외의 용도로 사용할 수 없으며, 불가피하게 전용이 필요하면 총회의 의결을 거쳐야 한다.
+제12조(잉여금의 배분과 이월) ① 조합은 손실금의 보전과 제9조·제10조의 적립을 한 뒤 잔여가 있을 때에는 총회의 결의로 마을주민에게 잉여금을 배분할 수 있다.
+② 배분 가운데 이용실적에 대한 배분은 전체 배당액의 100분의 50 이상이어야 하고, 납입출자액에 대한 배분은 납입출자금의 100분의 10을 넘지 못한다.
+③ 배분 뒤에도 잔여가 있을 때에는 총회의 결의로 다음 회계연도에 이월할 수 있다.
+제13조(마을총회 의견수렴) 다음 각 호의 사항은 마을총회의 의견을 수렴하여야 한다.
+   1. 재생에너지 발전사업의 추진 승인 및 사업 부지의 사용 승낙
+   2. 발전소 및 주요 자산의 매각·양도·담보 제공
+   3. 수익 배분 기본 구조 및 적립금 비율의 변경
+   4. 조합의 해산 또는 합병
 
       <h4>부칙</h4>
 ① 본 정관은 조합 설립등기일부터 시행한다.
