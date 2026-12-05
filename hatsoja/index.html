@@ -15898,6 +15898,17 @@ async function _storePush(kind, key){
       toast('충돌: 서버 판으로 맞춤 · 내 수정은 보관됨', 6000);
     } else if(j.ok){
       _storeSync.ver[kind] = j.ver;
+    } else if(r.status === 403 && j.need_approval){
+      // 26-12-05 이사·사무국은 장부를 결재로만 바꾼다 — 이 기기의 고친 값을 서버 판으로 되돌리고 알린다
+      try{
+        const s = await fetch('/api/my/store', {credentials:'same-origin'}).then(x => x.json());
+        const it = (s.items || {})[kind];
+        localStorage.setItem(key, JSON.stringify(it ? it.data : []));
+        if(it) _storeSync.ver[kind] = it.ver;
+        _storeReloadMemory(); navigate();
+      }catch(e){}
+      try{ alert(j.error); }catch(e){}
+      toast('결재가 필요한 장부입니다 — 화면을 서버 값으로 되돌렸습니다', 6000);
     } else {
       toast(j.error === 'too_large' ? '서버 저장 한도를 넘었습니다(' + kind + '). 다시 눌러도 같습니다 — 지난 해 통장·카드 내역을 내려받아 보관하고 지운 뒤 저장하거나 사교원에 한도를 문의하세요.'
         : j.error && j.error.length > 20 ? j.error : '서버 저장에 실패했습니다(' + (j.error || r.status) + '). 잠시 뒤 다시 저장해 주세요.');
