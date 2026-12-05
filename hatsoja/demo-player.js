@@ -1,0 +1,238 @@
+/* 햇소자 화면 안 시연 재생기 — 2026-12-05 데카 (이사장 지시: 아카데미 「AI 강의 공방」 1단계).
+   강사가 번호를 누르면 「강의 묶음」 번호표대로 화면에 글자가 쳐지고 저장된다. AI 호출 없음.
+
+   켜는 법: https://sakyowon.co.kr/hatsoja/?player=<묶음 id>  (이 탭에서만 켜진다 — sessionStorage)
+   끄는 법: 판의 ✕ 또는 ?player=off
+   묶음:    /hatsoja/demo-packs/<id>/pack.json  {title, allow:[아이디…], steps:[{no,title,route,say,actions:[…]}]}
+   파일:    /hatsoja/demo-packs/<id>/files/<이름>
+   안전:    로그인한 아이디가 pack.allow 에 있을 때만 실행(실제 조합 화면에 예시 자료가 들어가지 않게).
+
+   action:  {do:'goto', value:'#/mem/home'} · {do:'click', selector} · {do:'type', selector, value, slow}
+            {do:'select', selector, value(값 또는 글자)} · {do:'upload', selector, file} · {do:'wait', ms | selector [gone]} · {do:'check', value:JS식}
+            덧칸: ms(뒤 기다림) · optional(없으면 넘어감) · all(같은 단추 없어질 때까지) · dialog(확인 창 답 목록) · timeout
+            번호표 정본: ~/workspace/tools/hatsoja_live_demo/steps.json (머리 없는 실행기 rehearse.js 와 같은 해석)
+   selector 꼴(셋만): CSS · CSS:has-text("글자") · text=글자
+*/
+(function(){
+  'use strict';
+  var KEY = 'hsj_player';
+  var qs = new URLSearchParams(location.search);
+  var q = qs.get('player');
+  try{
+    if(q === 'off'){ sessionStorage.removeItem(KEY); }
+    else if(q && /^[a-z0-9\-]{3,40}$/.test(q)){ sessionStorage.setItem(KEY, q); }
+  }catch(e){}
+  var id = null;
+  try{ id = sessionStorage.getItem(KEY); }catch(e){}
+  if(!id) return;
+
+  var BASE = '/hatsoja/demo-packs/' + id + '/';
+  var pack = null, running = false, last = 0, speed = 1;
+
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms / speed); }); }
+  function visible(el){ return !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length)); }
+
+  function find(sel){
+    if(!sel) return null;
+    var m = /^text=(.+)$/.exec(sel);
+    if(m){
+      var t = m[1].trim(), best = null;
+      var all = document.querySelectorAll('button,a,label,summary,[role=button],h1,h2,h3,h4,span,div,td,th,li,p,option');
+      for(var i = 0; i < all.length; i++){
+        var el = all[i];
+        if(!visible(el) || (el.textContent || '').indexOf(t) < 0) continue;
+        if(!best || best.contains(el)) best = el;   // 가장 안쪽
+      }
+      return best;
+    }
+    m = /^(.*):has-text\((["'])(.*)\2\)\s*$/.exec(sel);
+    if(m){
+      var list = document.querySelectorAll(m[1] || '*');
+      for(var j = 0; j < list.length; j++){
+        if(visible(list[j]) && (list[j].textContent || '').indexOf(m[3]) >= 0) return list[j];
+      }
+      return null;
+    }
+    var els = document.querySelectorAll(sel);
+    for(var k = 0; k < els.length; k++){ if(visible(els[k]) || els[k].type === 'file') return els[k]; }
+    return els[0] || null;
+  }
+  async function waitFor(sel, ms){
+    var end = Date.now() + (ms || 10000);
+    while(Date.now() < end){
+      var el = find(sel);
+      if(el) return el;
+      await new Promise(function(r){ setTimeout(r, 150); });
+    }
+    throw new Error('칸을 찾지 못함: ' + sel);
+  }
+  function mark(el){
+    try{
+      el.scrollIntoView({block:'center', behavior:'smooth'});
+      var o = el.style.outline, s = el.style.outlineOffset;
+      el.style.outline = '3px solid #f59e0b'; el.style.outlineOffset = '2px';
+      setTimeout(function(){ el.style.outline = o; el.style.outlineOffset = s; }, 1600);
+    }catch(e){}
+  }
+  function setVal(el, v){
+    var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
+    var d = Object.getOwnPropertyDescriptor(proto, 'value');
+    if(d && d.set) d.set.call(el, v); else el.value = v;
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+  }
+  async function storeIdle(){
+    var end = Date.now() + 8000;
+    await sleep(900);
+    while(Date.now() < end){
+      try{ if(!window._storeSync || !_storeSync.busy) return; }catch(e){ return; }
+      await new Promise(function(r){ setTimeout(r, 200); });
+    }
+  }
+
+  var dq = [];   // 확인 창 답(번호표 dialog) — 'accept'·'dismiss'·prompt 글자
+  function pickOption(el, v){
+    for(var i = 0; i < el.options.length; i++){
+      var o = el.options[i];
+      if(o.value === v || (o.textContent || '').trim() === v){ return o.value; }
+    }
+    return v;
+  }
+  async function act(a){
+    var el, w = function(d){ return sleep(a.ms != null ? +a.ms : d); };
+    if(a.dialog) dq = [].concat(a.dialog);
+    var tmo = a.timeout || 15000;
+    try{
+      switch(a.do){
+        case 'goto':
+          var h = a.route || a.value;
+          if(location.hash !== h) location.hash = h;
+          return w(1500);
+        case 'click':
+          if(a.all){
+            for(var n = 0; n < (a.max || 30); n++){
+              var x = find(a.selector);
+              if(!x) break;
+              mark(x); x.click(); await sleep(a.gap || 500);
+            }
+            return w(700);
+          }
+          el = await waitFor(a.selector, a.optional ? 2000 : tmo); mark(el); await sleep(300);
+          el.click(); return w(700);
+        case 'type':
+          el = await waitFor(a.selector, tmo); mark(el); el.focus();
+          var v = String(a.value == null ? '' : a.value);
+          if(a.slow){
+            setVal(el, '');
+            for(var i = 1; i <= v.length; i++){ setVal(el, v.slice(0, i)); await sleep(80); }
+          } else setVal(el, v);
+          el.dispatchEvent(new Event('change', {bubbles:true}));
+          return w(250);
+        case 'select':
+          el = await waitFor(a.selector, tmo); mark(el);
+          setVal(el, pickOption(el, String(a.value))); el.dispatchEvent(new Event('change', {bubbles:true}));
+          return w(400);
+        case 'upload':
+          el = await waitFor(a.selector, tmo);
+          var dt = new DataTransfer(), files = [].concat(a.file);
+          for(var k = 0; k < files.length; k++){
+            var r = await fetch(BASE + 'files/' + encodeURIComponent(files[k]), {credentials:'same-origin'});
+            if(!r.ok) throw new Error('예시 파일을 못 받음: ' + files[k]);
+            var bl = await r.blob();
+            dt.items.add(new File([bl], files[k], {type: bl.type || 'application/octet-stream'}));
+          }
+          el.files = dt.files;
+          el.dispatchEvent(new Event('change', {bubbles:true}));
+          return w(1500);
+        case 'wait':
+          if(a.selector && a.gone){
+            var end = Date.now() + (a.timeout || 120000);
+            while(find(a.selector) && Date.now() < end) await new Promise(function(r){ setTimeout(r, 800); });
+            return;
+          }
+          if(a.selector){ await waitFor(a.selector, a.timeout || 30000); return; }
+          return sleep(+a.ms || 1000);
+        case 'check':
+          try{ await (new Function('return (' + a.value + ')'))(); }catch(e){}
+          return;
+      }
+    }catch(e){
+      if(a.optional) return;
+      throw e;
+    }
+  }
+
+  function who(){ try{ var u = currentUser() || {}; return u.unified ? (u.email || u.username || '') : ''; }catch(e){ return ''; } }   // 통합 로그인은 아이디를 email 칸에 둔다(applyUnifiedUser). 체험 모드(unified 아님)는 막는다
+
+  async function run(no){
+    if(running) return;
+    var st = (pack.steps || []).find(function(s){ return s.no === no; });
+    if(!st) return;
+    if((pack.allow || []).indexOf(who()) < 0){ say('🔒 이 묶음은 「' + (pack.allow || []).join(', ') + '」 계정에서만 돌아갑니다. 지금: ' + (who() || '로그인 안 됨')); return; }
+    // 묶음의 alert/confirm 처리: 「예전에 저장된 자료」 확인은 취소, 나머지는 확인
+    var oc = window.confirm, oa = window.alert;
+    var op = window.prompt;
+    window.confirm = function(m){ if(String(m).indexOf('예전에 저장된 자료') >= 0) return false; var x = dq.length ? dq.shift() : 'accept'; return x !== 'dismiss'; };
+    window.prompt = function(m, d){ var x = dq.shift(); return x === undefined || x === 'dismiss' ? null : String(x); };
+    window.alert = function(m){ say('ℹ ' + String(m).slice(0, 120)); };
+    running = true; draw(); say('▶ ' + no + '번 ' + st.title + ' — 입력 중');
+    var t0 = Date.now();
+    try{
+      if(st.route && !(st.actions[0] && st.actions[0].do === 'goto')) await act({do:'goto', route: st.route});
+      for(var i = 0; i < st.actions.length; i++) await act(st.actions[i]);
+      await storeIdle();
+      last = no;
+      say('✅ ' + no + '번 끝 (' + Math.round((Date.now() - t0) / 1000) + '초)' + (st.say ? ' · ' + st.say : ''));
+    }catch(e){
+      say('⚠ ' + no + '번 멈춤: ' + e.message + ' — 이 칸은 손으로 눌러 주세요');
+    }finally{
+      window.confirm = oc; window.alert = oa; window.prompt = op; dq = []; running = false; draw();
+    }
+  }
+
+  var box, msg;
+  function say(t){ if(msg) msg.textContent = t; }
+  function draw(){
+    if(!box) return;
+    var list = box.querySelector('.dp-steps');
+    list.innerHTML = '';
+    (pack.steps || []).forEach(function(s){
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = s.no; b.title = s.no + '. ' + s.title;
+      b.disabled = running;
+      b.style.cssText = 'min-width:30px;height:30px;margin:2px;border-radius:6px;border:1px solid #cbd5e1;cursor:pointer;font-weight:600;'
+        + (s.no <= last ? 'background:#dcfce7;' : 'background:#fff;');
+      b.onclick = function(){ run(s.no); };
+      list.appendChild(b);
+    });
+  }
+  function ui(){
+    box = document.createElement('div');
+    box.id = 'demoPlayer';
+    box.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99999;width:min(360px,calc(100vw - 24px));background:#0f172a;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.3);font:14px/1.4 system-ui,sans-serif';
+    box.innerHTML = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><b style="flex:1">🎓 ' + (pack.title || '강의 시연') + '</b>'
+      + '<button type="button" class="dp-next" style="border:0;border-radius:6px;padding:4px 10px;background:#f59e0b;color:#111;font-weight:700;cursor:pointer">다음 ▶</button>'
+      + '<button type="button" class="dp-side" title="왼쪽·오른쪽으로 옮기기" style="border:0;background:none;color:#fff;cursor:pointer">⇄</button>'
+      + '<button type="button" class="dp-fold" title="접기" style="border:0;background:none;color:#fff;cursor:pointer">▁</button>'
+      + '<button type="button" class="dp-x" title="재생기 끄기" style="border:0;background:none;color:#fff;cursor:pointer">✕</button></div>'
+      + '<div class="dp-steps" style="display:flex;flex-wrap:wrap"></div>'
+      + '<div class="dp-msg" style="margin-top:6px;color:#cbd5e1;font-size:13px">번호를 누르면 그 기능을 입력합니다.</div>';
+    document.body.appendChild(box);
+    msg = box.querySelector('.dp-msg');
+    box.querySelector('.dp-next').onclick = function(){ run(last + 1); };
+    box.querySelector('.dp-side').onclick = function(){ var r = box.style.left === 'auto'; box.style.left = r ? '12px' : 'auto'; box.style.right = r ? 'auto' : '84px'; };
+    box.querySelector('.dp-fold').onclick = function(){ var s = box.querySelector('.dp-steps'); s.style.display = s.style.display === 'none' ? 'flex' : 'none'; };
+    box.querySelector('.dp-x').onclick = function(){ try{ sessionStorage.removeItem(KEY); }catch(e){} box.remove(); };
+    draw();
+  }
+
+  async function boot(){
+    try{
+      var r = await fetch(BASE + 'pack.json', {credentials:'same-origin', cache:'no-store'});
+      if(!r.ok) throw 0;
+      pack = await r.json();
+    }catch(e){ return; }
+    window.hsjPlayer = {run: run, pack: pack, speed: function(x){ speed = x || 1; }};   // 「N번 진행해」(내 AI 갈래)도 hsjPlayer.run(N) 로 같은 번호표를 돌릴 수 있다
+    ui();
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

@@ -1,0 +1,1142 @@
+{
+ "id": "haenam-20261210",
+ "title": "해남 2일차 · 햇살마을협동조합",
+ "allow": [
+  "haenam-gangsa",
+  "haenam-gangsa-full"
+ ],
+ "_설명": "번호표 정본은 서버 ~/workspace/tools/hatsoja_live_demo/steps.json — 고치면 이 파일로 다시 옮긴다. 가상 자료만.",
+ "steps": [
+  {
+   "no": 1,
+   "title": "내 페이지 → 조합 원장(조합 기본정보)",
+   "route": "#/mem/state",
+   "say": "조합 원장 표 — 조합 이름·해남군·지상형·1000kW·20명, 「💾 저장」 뒤 갱신일",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/mypage",
+     "note": "내 페이지는 읽기 전용(계정·소속 마을만 보임)"
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/state",
+     "note": "조합 기본정보 입력 칸은 「조합 원장(확정 값)」에 있다"
+    },
+    {
+     "do": "type",
+     "selector": "[data-st='조합명']",
+     "value": "햇살마을협동조합",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "select[data-st='사업주체']",
+     "value": "협동조합"
+    },
+    {
+     "do": "type",
+     "selector": "[data-st='소재지시군']",
+     "value": "해남군",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "[data-st='지목']",
+     "value": "공공부지(지상)"
+    },
+    {
+     "do": "select",
+     "selector": "select[data-st='설치형태']",
+     "value": "지상형"
+    },
+    {
+     "do": "type",
+     "selector": "[data-st='설비용량kW']",
+     "value": "1000",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "[data-st='조합원수']",
+     "value": "20"
+    },
+    {
+     "do": "click",
+     "selector": "#stSaveBtn"
+    }
+   ]
+  },
+  {
+   "no": 2,
+   "title": "조합원 관리 — 명부 csv 올리기",
+   "route": "#/mem/members",
+   "say": "조합원 관리 표 20줄, 출자금 각 1,000만원(합계 2억)",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/members"
+    },
+    {
+     "do": "upload",
+     "selector": "input[type=file][onchange*='memRosterUpload']",
+     "file": "조합원명부_햇살마을협동조합(가상).csv"
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button:has-text(\"명부에 넣기\")"
+    }
+   ]
+  },
+  {
+   "no": 3,
+   "title": "업무 시작 → 자료 입력(정관 pdf)",
+   "route": "#/mem/inbox",
+   "say": "자료함 맨 윗줄 정관 「완료」, 「확인 기다리는 값」이 비고 원장에 확정",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/home"
+    },
+    {
+     "do": "upload",
+     "selector": "#homeFile",
+     "file": "정관_햇살마을협동조합_발췌(가상).pdf",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-primary",
+     "ms": 1500,
+     "note": "맨 윗줄(방금 올린 파일)의 「처리」"
+    },
+    {
+     "do": "wait",
+     "selector": "#inboxList tbody tr:first-child .badge-success",
+     "timeout": 90000,
+     "optional": true
+    },
+    {
+     "do": "click",
+     "selector": "#inboxProps button.btn-primary",
+     "all": true,
+     "note": "확인 기다리는 값 「확정」 전부"
+    }
+   ]
+  },
+  {
+   "no": 4,
+   "title": "자료 입력(한전 csv)",
+   "route": "#/mem/inbox",
+   "say": "자료함 한전 줄 「완료 — 12개월치, 정산금 21,000만」",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/inbox"
+    },
+    {
+     "do": "upload",
+     "selector": "#inboxFile",
+     "file": "한전_전력거래명세_햇살마을협동조합_2026(가상).csv",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-primary",
+     "ms": 1500,
+     "note": "맨 윗줄(방금 올린 파일)의 「처리」"
+    },
+    {
+     "do": "wait",
+     "selector": "#inboxList tbody tr:first-child .badge-success",
+     "timeout": 90000,
+     "optional": true
+    }
+   ]
+  },
+  {
+   "no": 5,
+   "title": "자료 입력(통장 csv)",
+   "route": "#/mem/inbox",
+   "say": "자료함 통장 줄 「62건 · 입금 21,050만」",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/inbox"
+    },
+    {
+     "do": "upload",
+     "selector": "#inboxFile",
+     "file": "통장_거래내역_햇살마을협동조합_2026(가상).csv",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-primary",
+     "ms": 1500,
+     "note": "맨 윗줄(방금 올린 파일)의 「처리」"
+    },
+    {
+     "do": "wait",
+     "selector": "#inboxList tbody tr:first-child .badge-success",
+     "timeout": 90000,
+     "optional": true
+    }
+   ]
+  },
+  {
+   "no": 6,
+   "title": "자료 입력 → 지출결의(세금계산서·영수증 pdf)",
+   "route": "#/mem/inbox",
+   "say": "지출결의 화면 두 줄 — 안전관리 375,000 / 회의 다과 70,000",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/inbox"
+    },
+    {
+     "do": "upload",
+     "selector": "#inboxFile",
+     "file": "세금계산서_안전관리용역_2026-11(가상).pdf",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-primary",
+     "ms": 1500,
+     "note": "맨 윗줄(방금 올린 파일)의 「처리」"
+    },
+    {
+     "do": "wait",
+     "selector": "#inboxList tbody tr:first-child .badge-success",
+     "timeout": 90000,
+     "optional": true
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-outline:has-text(\"대장에 넣기\")"
+    },
+    {
+     "do": "type",
+     "selector": "#rg-item",
+     "value": "태양광 발전설비 전기안전관리 용역(2026년 11월)",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#rg-amount",
+     "value": "375000",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#rg-biz",
+     "value": "운영"
+    },
+    {
+     "do": "select",
+     "selector": "#rg-acct",
+     "value": "발전설비유지관리비"
+    },
+    {
+     "do": "select",
+     "selector": "#rg-pay",
+     "value": "통장 이체"
+    },
+    {
+     "do": "select",
+     "selector": "#rg-evKind",
+     "value": "세금계산서"
+    },
+    {
+     "do": "type",
+     "selector": "#rg-memo",
+     "value": "공급가액 340,909 + 세액 34,091",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary",
+     "ms": 1500
+    },
+    {
+     "do": "upload",
+     "selector": "#inboxFile",
+     "file": "영수증_회의다과_2026-11-20(가상).pdf",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-primary",
+     "ms": 1500
+    },
+    {
+     "do": "wait",
+     "selector": "#inboxList tbody tr:first-child .badge-success",
+     "timeout": 90000,
+     "optional": true
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-outline:has-text(\"대장에 넣기\")"
+    },
+    {
+     "do": "type",
+     "selector": "#rg-item",
+     "value": "이사회 다과(떡·음료)·복사용지",
+     "slow": false
+    },
+    {
+     "do": "select",
+     "selector": "#rg-biz",
+     "value": "운영"
+    },
+    {
+     "do": "select",
+     "selector": "#rg-acct",
+     "value": "회의비"
+    },
+    {
+     "do": "select",
+     "selector": "#rg-pay",
+     "value": "카드"
+    },
+    {
+     "do": "select",
+     "selector": "#rg-evKind",
+     "value": "신용카드 매출전표"
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary",
+     "ms": 1500
+    }
+   ]
+  },
+  {
+   "no": 7,
+   "title": "거래처·표준장부, 계약서 대장(안전관리 업체·용역 계약)",
+   "route": "#/mem/ledgers",
+   "say": "계약서 대장 — 전기안전관리 용역 4,500,000원 2026-01-01~12-31",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/ledgers"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"거래처 추가\")"
+    },
+    {
+     "do": "type",
+     "selector": "#vd-name",
+     "value": "(주)가상전기안전",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#vd-type",
+     "value": "매입처"
+    },
+    {
+     "do": "type",
+     "selector": "#vd-acct",
+     "value": "발전설비유지관리비",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#vd-bizno",
+     "value": "000-00-00001",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#vd-kw",
+     "value": "가상전기안전|안전관리",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary",
+     "ms": 1200
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/contracts"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"직접 넣기\")"
+    },
+    {
+     "do": "type",
+     "selector": "#rg-title",
+     "value": "태양광 발전설비 전기안전관리 용역",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#rg-party",
+     "value": "(주)가상전기안전",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#rg-kind",
+     "value": "유지관리",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#rg-amount",
+     "value": "4500000",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#rg-start",
+     "value": "2026-01-01",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#rg-end",
+     "value": "2026-12-31",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#rg-memo",
+     "value": "월 375,000원(부가세 포함) × 12개월",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary",
+     "ms": 1500
+    }
+   ]
+  },
+  {
+   "no": 8,
+   "title": "발전·정산·배당 확인",
+   "route": "#/mem/power",
+   "say": "발전·정산·배당 → 정산·배당 탭의 달별 정산금",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/power"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"확인 대기·월마감\")",
+     "ms": 2000
+    },
+    {
+     "do": "click",
+     "selector": "button[onclick=\"powerSubmitAll()\"]",
+     "ms": 4000,
+     "note": "월 실적 12개월 「전체 제출」 — 서버 coop_monthly 에 들어가야 10번 재무제표가 채워진다"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"발전 실적\")",
+     "ms": 1500
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"정산·배당\")",
+     "ms": 1500
+    }
+   ]
+  },
+  {
+   "no": 9,
+   "title": "수익 시뮬레이션 네 칸",
+   "route": "#/mem/revenue",
+   "say": "오른쪽 예상 수익 — 이용률 14.1%·1,235MWh·연 매출 2.10억",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/revenue"
+    },
+    {
+     "do": "type",
+     "selector": "#rv-cap",
+     "value": "1000",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#rv-addr",
+     "value": "해남군",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#rv-type",
+     "value": "지상형"
+    },
+    {
+     "do": "type",
+     "selector": "#rv-mem",
+     "value": "20",
+     "slow": true
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"계산하기\")",
+     "ms": 4000
+    }
+   ]
+  },
+  {
+   "no": 10,
+   "title": "재무제표·컨설팅(재무상태표)",
+   "route": "#/mem/finstat",
+   "say": "손익·재무상태표 탭 — 월별 손익·재무상태표",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/finstat"
+    },
+    {
+     "do": "type",
+     "selector": "#fb-asset",
+     "value": "1500000000",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#fb-life",
+     "value": "25",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#fb-loan",
+     "value": "1300000000",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#fb-rate",
+     "value": "0.025",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#fb-equity",
+     "value": "200000000",
+     "slow": true
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"저장하고 다시 계산\")",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"손익·재무상태표\")",
+     "ms": 2000
+    }
+   ]
+  },
+  {
+   "no": 11,
+   "title": "월마감·보고서(결산 보고서 자동 채움, 감가상각 6,000)",
+   "route": "#/mem/closing",
+   "say": "결산 보고서 창 — 매출 21050·비용 13725·감가상각비 6000이 저절로/입력",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/closing",
+     "note": "월마감·보고서 화면을 보여 준 뒤 결산 보고서 칸으로"
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/docs"
+    },
+    {
+     "do": "click",
+     "selector": "div[onclick=\"startDoc('결산 보고서')\"]",
+     "ms": 2000,
+     "note": "조합 이름·회계연도·매출 21050·비용(통장)은 저절로 채워진다"
+    },
+    {
+     "do": "type",
+     "selector": "#dfDep",
+     "value": "6000",
+     "slow": true,
+     "note": "감가상각비 = 15억 ÷ 25년"
+    },
+    {
+     "do": "type",
+     "selector": "#dfForm [data-k=\"coop_type\"]",
+     "value": "일반",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#dfForm [data-k=\"legal_rate\"]",
+     "value": "10",
+     "slow": true
+    },
+    {
+     "do": "wait",
+     "ms": 2000,
+     "note": "AI 초안 생성은 누르지 않는다(14·18번만 AI). 창은 닫는다"
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-outline",
+     "note": "취소"
+    }
+   ]
+  },
+  {
+   "no": 12,
+   "title": "배분 계획(배분 전략 비교 칸)",
+   "route": "#/mem/revenue",
+   "say": "배분 비교 표 — 배분 가능 잉여 1.3억, 네 전략별 금액",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/revenue"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"배분 전략 선택\")",
+     "ms": 2500,
+     "note": "연 매출·조합원·대출금·금리는 9번 시뮬레이션 값이 저절로"
+    },
+    {
+     "do": "type",
+     "selector": "#pw-rev",
+     "value": "21050",
+     "slow": false,
+     "note": "9번 계산 뒤엔 저절로 들어오지만 새로고침하면 비므로 직접 넣는다"
+    },
+    {
+     "do": "type",
+     "selector": "#pw-mem",
+     "value": "20",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "input[name=\"pw-repay\"][value=\"5-10\"]",
+     "note": "상환 방식 5년 거치 10년 상환"
+    },
+    {
+     "do": "type",
+     "selector": "#pw-loan",
+     "value": "127500",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-rate",
+     "value": "2.5",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-opex",
+     "value": "3445",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#pw-tax",
+     "value": "905",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#pw-legal",
+     "value": "733",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#pw-age1",
+     "value": "85",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-eld1",
+     "value": "9",
+     "slow": true
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"배분 비교\")",
+     "ms": 2500
+    }
+   ]
+  },
+  {
+   "no": 13,
+   "title": "잉여금 처분 계산 → 우리 조합 전략으로 정하기",
+   "route": "#/mem/surplus",
+   "say": "배분 전략 위 초록 테두리 「✅ 우리 조합 전략: 상환 가속형」",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/surplus"
+    },
+    {
+     "do": "type",
+     "selector": "#sp-net",
+     "value": "7325",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#sp-eq",
+     "value": "20000",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#sp-rate",
+     "value": "10",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#sp-ir0",
+     "value": "10",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#sp-ir1",
+     "value": "30",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#sp-ir2",
+     "value": "30",
+     "slow": true,
+     "note": "배당·마을공동기금(배분) 30% — 실습자료집 10/30/30. 사이트 기본값은 10·30·10·50"
+    },
+    {
+     "do": "type",
+     "selector": "#sp-ir3",
+     "value": "30",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#sp-du",
+     "value": "1000",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#sp-de",
+     "value": "900",
+     "slow": true
+    },
+    {
+     "do": "click",
+     "selector": "button[onclick=\"spSavePlan()\"]",
+     "ms": 1500
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/revenue"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"배분 전략 선택\")",
+     "ms": 2500
+    },
+    {
+     "do": "type",
+     "selector": "#pw-rev",
+     "value": "21050",
+     "slow": false,
+     "note": "9번 계산 뒤엔 저절로 들어오지만 새로고침하면 비므로 직접 넣는다"
+    },
+    {
+     "do": "type",
+     "selector": "#pw-mem",
+     "value": "20",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "input[name=\"pw-repay\"][value=\"5-10\"]",
+     "note": "상환 방식 5년 거치 10년 상환"
+    },
+    {
+     "do": "type",
+     "selector": "#pw-loan",
+     "value": "127500",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-rate",
+     "value": "2.5",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-opex",
+     "value": "3445",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-tax",
+     "value": "905",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-legal",
+     "value": "733",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-age1",
+     "value": "85",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#pw-eld1",
+     "value": "9",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"배분 비교\")",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"우리 조합 전략으로 정하기\")",
+     "ms": 1500,
+     "note": "첫 모델 「상환 가속형」(융자 비중 높은 조합)"
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary",
+     "ms": 2000,
+     "note": "✅ 우리 조합 전략으로 저장"
+    }
+   ]
+  },
+  {
+   "no": 14,
+   "title": "업무 시작 → 문서 생성(정기총회 회의록 AI 초안)",
+   "route": "#/mem/home",
+   "say": "문서 생성 칸 「방금 만든 초안이 있습니다」, 생성한 문서 목록",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/home"
+    },
+    {
+     "do": "click",
+     "selector": "button[onclick=\"startDoc('정기총회 회의록')\"]",
+     "ms": 1500
+    },
+    {
+     "do": "type",
+     "selector": "#dfForm [data-k=\"coop_name\"]",
+     "value": "햇살마을협동조합",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#dfForm [data-k=\"date\"]",
+     "value": "2027-02-25T14:00",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#dfForm [data-k=\"year\"]",
+     "value": "2026",
+     "slow": false
+    },
+    {
+     "do": "type",
+     "selector": "#dfForm [data-k=\"agenda\"]",
+     "value": "1. 2026 회계연도 결산 승인의 건\n2. 2026 회계연도 잉여금 처분(안) 승인의 건 — 당기순이익 7,325만 원, 법정적립 733만 원, 이용실적 배당 1,000만 원·출자 배당 900만 원\n3. 2027년 사업계획·예산 승인의 건",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary",
+     "note": "✨ AI로 초안 생성(고성능컴퓨팅, 1~2분)"
+    },
+    {
+     "do": "wait",
+     "selector": "#dynFoot button:has-text(\"저장\")",
+     "timeout": 180000
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button:has-text(\"저장\")",
+     "ms": 2500
+    }
+   ]
+  },
+  {
+   "no": 15,
+   "title": "회의록 대장에 저장(이사회 회의록 pdf → 대장)",
+   "route": "#/mem/minutes",
+   "say": "회의록 대장 — 2026-11-20 이사회, 안건 2건",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/inbox"
+    },
+    {
+     "do": "upload",
+     "selector": "#inboxFile",
+     "file": "이사회_회의록_2026-11-20(가상).pdf",
+     "ms": 2500
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-primary",
+     "ms": 1500
+    },
+    {
+     "do": "wait",
+     "selector": "#inboxList tbody tr:first-child .badge-success",
+     "timeout": 90000,
+     "optional": true
+    },
+    {
+     "do": "click",
+     "selector": "#inboxList tbody tr:first-child button.btn-outline:has-text(\"대장에 넣기\")"
+    },
+    {
+     "do": "type",
+     "selector": "#rg-signed",
+     "value": "예",
+     "slow": false,
+     "optional": true
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary",
+     "ms": 1500
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/minutes"
+    }
+   ]
+  },
+  {
+   "no": 16,
+   "title": "회계·세무 자진신고, 지급·원천징수(화면 보기)",
+   "route": "#/mem/accounting",
+   "say": "지급·원천징수 판별 결과 — 배당 45만 원 → 원천징수 69,300원",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/accounting"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"신고하기\")",
+     "ms": 2000
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/taxpay"
+    },
+    {
+     "do": "select",
+     "selector": "#pc-target",
+     "value": "member"
+    },
+    {
+     "do": "type",
+     "selector": "#pc-nature",
+     "value": "출자 배당",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#pc-amount",
+     "value": "450000",
+     "slow": true
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"판별\")",
+     "ms": 1500
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"원천징수 대장에 기록\")",
+     "ms": 1200,
+     "note": "배당 1인 45만 원 → 원천징수 15.4% 69,300원 기록"
+    }
+   ]
+  },
+  {
+   "no": 17,
+   "title": "업무 달력·일정·마감(1월 부가세, 3월 결산·총회·법인세)",
+   "route": "#/mem/schedule",
+   "say": "일정·마감 목록 — 1-25 부가세, 3-15 결산·총회, 3-31 법인세",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/cycle",
+     "ms": 2500
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/schedule"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"일정 추가\")"
+    },
+    {
+     "do": "type",
+     "selector": "#ae-title",
+     "value": "부가가치세 확정신고(2026년 2기)",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#ae-kind",
+     "value": "마감"
+    },
+    {
+     "do": "type",
+     "selector": "#ae-date",
+     "value": "2027-01-25",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"일정 추가\")"
+    },
+    {
+     "do": "type",
+     "selector": "#ae-title",
+     "value": "결산 이사회·정기총회",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#ae-kind",
+     "value": "총회"
+    },
+    {
+     "do": "type",
+     "selector": "#ae-date",
+     "value": "2027-03-15",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary"
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"일정 추가\")"
+    },
+    {
+     "do": "type",
+     "selector": "#ae-title",
+     "value": "법인세 신고·납부(12월 결산)",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#ae-kind",
+     "value": "마감"
+    },
+    {
+     "do": "type",
+     "selector": "#ae-date",
+     "value": "2027-03-31",
+     "slow": false
+    },
+    {
+     "do": "click",
+     "selector": "#dynFoot button.btn-primary"
+    }
+   ]
+  },
+  {
+   "no": 18,
+   "title": "업무 시작 → 상담「올해 배당은 얼마이고 근거는 뭐야?」",
+   "route": "#/mem/home",
+   "say": "업무 시작 상담창의 답",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/home"
+    },
+    {
+     "do": "type",
+     "selector": "#chatIn",
+     "value": "우리 조합 올해 배당은 얼마이고 근거는 뭐야?",
+     "slow": true
+    },
+    {
+     "do": "click",
+     "selector": "button[onclick=\"sendChat()\"]",
+     "ms": 2000
+    },
+    {
+     "do": "wait",
+     "selector": "#chat-pending",
+     "gone": true,
+     "timeout": 150000
+    },
+    {
+     "do": "wait",
+     "ms": 1500
+    }
+   ]
+  },
+  {
+   "no": 19,
+   "title": "20년 성공 조건·현황 대시보드·조합 원장 확인",
+   "route": "#/mem/dashboard",
+   "say": "현황 대시보드 — 조합원·출자금·재무 요약·다가오는 일정",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/success",
+     "ms": 3000
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/state",
+     "ms": 3000
+    },
+    {
+     "do": "goto",
+     "value": "#/mem/dashboard",
+     "ms": 3000
+    }
+   ]
+  }
+ ]
+}
