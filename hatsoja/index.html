@@ -18305,7 +18305,7 @@ function labPlanField(c){
       + (원칸 ? '<option value="__직접">직접 입력…</option>' : '') + '</select>'
       + (원칸 ? `<input class="input" id="${id}_x" type="number" min="0" placeholder="원" style="display:none;margin-top:4px;">` : '');
   } else if(c.type === 'multi'){
-    칸 = (c.options || []).map(o => `<label style="margin-right:12px;font-size:13px;white-space:nowrap;"><input type="checkbox" name="${id}" value="${escapeHtml(String(o[0]))}"> ${escapeHtml(o[1])}</label>`).join('');
+    칸 = (c.options || []).map(o => `<label style="margin-right:12px;font-size:13px;white-space:nowrap;"><input type="checkbox" name="${id}" value="${escapeHtml(String(o[0]))}"${(Array.isArray(c.value) ? c.value.map(String) : []).includes(String(o[0])) ? ' checked' : ''}> ${escapeHtml(o[1])}</label>`).join('');
   } else {
     칸 = `<input class="input" id="${id}" type="${c.type === 'number' ? 'number' : 'text'}" ${c.type === 'number' ? 'min="0"' : 'maxlength="60"'} value="${escapeHtml(v)}" placeholder="${escapeHtml(c.unit || '')}">`;
   }
