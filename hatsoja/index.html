@@ -8348,7 +8348,7 @@ function gwDocs(me){
 const GW_FIELDS = {
   expense: [['item','지출 내용'], ['amount','금액(원)'], ['date','지출일(YYYY-MM-DD)'], ['vendor','거래처'], ['acct','계정'], ['budget','예산 항목'], ['memo','메모']],
   contract: [['title','계약 이름'], ['party','상대방'], ['kind','종류'], ['amount','금액(원)'], ['start','시작일'], ['end','끝나는 날'], ['memo','메모']],
-  ledger: [['field','원장 항목(예: 출자금 총액)'], ['value','값'], ['note','근거·메모']],
+  ledger: [['field','원장 항목(예: 출자금 총액)'], ['value','값(금액이면 그 금액으로 결재선이 정해집니다)'], ['amount','기준 금액(원, 값이 금액이 아닐 때만)'], ['note','근거·메모']],
   general: [['text','내용']],
 };
 function gwNewDoc(){
@@ -8396,6 +8396,7 @@ function gwDoc(me, id){
   const 할수 = [];
   if(x.my_turn) 할수.push(`<button class="btn btn-primary btn-sm" onclick="gwAct(${x.id},'approve')">승인</button>`, `<button class="btn btn-outline btn-sm" onclick="gwAct(${x.id},'reject')">반려</button>`);
   if(x.status === '진행' && (x.drafter_id === me.user_id || me.role === '대표')) 할수.push(`<button class="btn btn-ghost btn-sm" onclick="gwAct(${x.id},'withdraw')">회수</button>`);
+  if(x.status === '승인' && /적지 못함|^다시 적는 중$/.test(x.apply_note || '') && ['대표','이사','사무국'].includes(me.role)) 할수.push(`<button class="btn btn-primary btn-sm" onclick="gwReapply(${Number(x.id)})">📒 대장에 다시 적기</button>`);
   if(me.role !== '조합원') 할수.push(`<button class="btn btn-ghost btn-sm" onclick="gwAct(${x.id},'comment')">${me.role === '감사' ? '감사 의견' : '의견'}</button>`);
   return `<div class="card"><div class="card-title"><h3 class="serif">#${x.id} [${gwE(x.kind_name)}] ${gwE(x.title)}</h3>${gwBadge(x.status)}</div>
     <p class="text-small text-mute" style="margin-top:0;">기안 ${gwE(x.drafter_label)} · ${gwDt(x.created_at)}${x.src === 'AI' ? ' · <strong>조합 AI 가 올린 문서</strong> — 내용을 꼭 확인하세요' : ''}${x.amount != null ? ' · 금액 ' + gwWon(x.amount) : ''}</p>
@@ -8404,6 +8405,12 @@ function gwDoc(me, id){
     <div style="display:flex;gap:6px;margin-top:14px;">${할수.join('')}</div>
     <h4 style="margin:16px 0 8px;">기록</h4><table class="tbl" style="font-size:12.5px;"><tbody>${(d.log || []).map(l => `<tr><td style="white-space:nowrap;">${gwDt(l.at)}</td><td>${gwE(l.who_label)}</td><td>${gwE(l.action)}</td><td style="white-space:pre-wrap;">${gwE(l.comment || '')}</td></tr>`).join('')}</tbody></table>
     <p style="margin:12px 0 0;"><a href="#/mem/gw/docs">← 결재 목록</a></p></div>`;
+}
+async function gwReapply(id){
+  if(!confirm('결재는 끝났는데 대장에 적지 못한 문서입니다. 지금 다시 적을까요?')) return;
+  const j = await gwApi('/api/gw/docs/' + Number(id) + '/reapply', 'POST', {});
+  if(j.ok && j.failed){ toast('아직 적지 못했습니다 — ' + j.applied); gwAfter({ok: true}, ''); return; }
+  gwAfter(j, j.applied ? '다시 적었습니다 — ' + j.applied : '처리했습니다.');
 }
 async function gwAct(id, action){
   let comment = '';
@@ -15891,6 +15898,17 @@ async function _storePush(kind, key){
       toast('충돌: 서버 판으로 맞춤 · 내 수정은 보관됨', 6000);
     } else if(j.ok){
       _storeSync.ver[kind] = j.ver;
+    } else if(r.status === 403 && j.need_approval){
+      // 26-12-05 이사·사무국은 장부를 결재로만 바꾼다 — 이 기기의 고친 값을 서버 판으로 되돌리고 알린다
+      try{
+        const s = await fetch('/api/my/store', {credentials:'same-origin'}).then(x => x.json());
+        const it = (s.items || {})[kind];
+        localStorage.setItem(key, JSON.stringify(it ? it.data : []));
+        if(it) _storeSync.ver[kind] = it.ver;
+        _storeReloadMemory(); navigate();
+      }catch(e){}
+      try{ alert(j.error); }catch(e){}
+      toast('결재가 필요한 장부입니다 — 화면을 서버 값으로 되돌렸습니다', 6000);
     } else {
       toast(j.error === 'too_large' ? '서버 저장 한도를 넘었습니다(' + kind + '). 다시 눌러도 같습니다 — 지난 해 통장·카드 내역을 내려받아 보관하고 지운 뒤 저장하거나 사교원에 한도를 문의하세요.'
         : j.error && j.error.length > 20 ? j.error : '서버 저장에 실패했습니다(' + (j.error || r.status) + '). 잠시 뒤 다시 저장해 주세요.');
