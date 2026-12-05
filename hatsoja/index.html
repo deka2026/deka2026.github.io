@@ -8238,6 +8238,7 @@ async function gwApi(path, method, body){
     const r = await fetch(path, {method: method || 'GET', credentials:'same-origin', headers: body ? {'content-type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined});
     const j = await r.json().catch(() => ({}));
     if(!r.ok && j.ok === undefined) j.ok = false;
+    if(!j.error && typeof j.detail === 'string') j.error = j.detail;   /* 서버 422(주민번호 등) 문구 */
     j._status = r.status; return j;
   }catch(e){ return {ok:false, error:'연결이 끊겼습니다', _status:0}; }
 }
