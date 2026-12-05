@@ -135,7 +135,7 @@
           el = await waitFor(a.selector, tmo);
           var dt = new DataTransfer(), files = [].concat(a.file);
           for(var k = 0; k < files.length; k++){
-            var r = await fetch(BASE + 'files/' + encodeURIComponent(files[k]), {credentials:'same-origin'});
+            var r = await fetch(BASE + 'files/' + encodeURIComponent(files[k]) + (/\.csv$/i.test(files[k]) ? '.txt' : ''), {credentials:'same-origin'});   // 서버 공개 확장자에 csv 가 없어(관리자 CSV 유출 사고 뒤 막음) 묶음엔 .csv.txt 로 둔다
             if(!r.ok) throw new Error('예시 파일을 못 받음: ' + files[k]);
             var bl = await r.blob();
             dt.items.add(new File([bl], files[k], {type: bl.type || 'application/octet-stream'}));
