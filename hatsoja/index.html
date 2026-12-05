@@ -8316,9 +8316,18 @@ function gwHome(me){
         묶음('30일 안에 끝나는 계약', t.계약_만료_30일, x => `<li>${gwE(x.title)} — ${gwE(x.end)}</li>`) +
         묶음('이번 달 우리 조합 업무', t.이번달_업무, x => `<li>${gwE(x.title)} ${gwE(x.day || '')} ${x.owner ? '· ' + gwE(x.owner) : ''}</li>`)}</div>`;
   }
+  const tg = gwGet('tg', '/api/gw/tg');
+  const 텔레 = !tg ? gwLoading() : !tg.ok ? gwErr(tg) : tg.linked
+    ? `<p style="margin:0 0 8px;">✅ 텔레그램에 연결돼 있습니다${tg.linked_at ? ' (' + gwE(String(tg.linked_at).slice(0, 10)) + ')' : ''}. 결재 차례·총회 소집·공지가 생기면 알림 종류만 짧게 보냅니다(내용은 여기서).</p>
+       <button class="btn btn-ghost btn-sm" onclick="gwTgUnlink()">연결 끊기</button>`
+    : `<p style="margin:0 0 8px;">결재 차례·총회 소집·공지가 생기면 텔레그램으로도 알려 드립니다. 이름·금액 같은 내용은 보내지 않고 「결재할 문서가 있습니다」처럼 종류만 보냅니다.</p>
+       <a class="btn btn-primary btn-sm" href="${gwE(tg.link)}" target="_blank" rel="noopener">텔레그램 연결</a>
+       <p class="text-small text-mute" style="margin:8px 0 0;">눌러서 열린 데카봇(@${gwE(tg.bot)}) 대화에서 「시작」을 누르면 연결됩니다. 이미 데카봇과 대화가 있어 코드가 안 붙으면 그 대화에 <strong>${gwE(tg.start_text)}</strong> 를 그대로 보내 주세요. 연결한 뒤 이 화면을 새로 고치면 「연결돼 있습니다」로 바뀝니다.</p>`;
   return `<div class="grid grid-2" style="align-items:start;">${할}
-    <div class="card"><div class="card-title"><h3 class="serif">🔔 내 알림</h3>${me.unread ? `<button class="btn btn-ghost btn-sm" onclick="gwReadAll()">모두 읽음</button>` : ''}</div>${알림}</div></div>`;
+    <div><div class="card"><div class="card-title"><h3 class="serif">🔔 내 알림</h3>${me.unread ? `<button class="btn btn-ghost btn-sm" onclick="gwReadAll()">모두 읽음</button>` : ''}</div>${알림}</div>
+    <div class="card mt-20"><div class="card-title"><h3 class="serif">📨 텔레그램 알림</h3></div>${텔레}</div></div></div>`;
 }
+async function gwTgUnlink(){ if(confirm('텔레그램 알림 연결을 끊을까요?')){ gwAfter(await gwApi('/api/gw/tg/unlink', 'POST', {}), '연결을 끊었습니다.'); gwDrop('tg'); } }
 async function gwReadAll(){ gwAfter(await gwApi('/api/gw/alerts/read', 'POST', {})); }
 
 /* ── 전자결재 ── */
