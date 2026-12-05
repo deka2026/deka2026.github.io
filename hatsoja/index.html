@@ -18323,9 +18323,14 @@ async function labPlanWrite(){
       + `<button class="btn btn-outline" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(LAB_PLAN.md).then(()=>toast('마크다운을 복사했습니다'))">마크다운 복사</button>`
       + `<span class="text-mute" style="font-size:12px;align-self:center;">${(Number(d.ms) / 1000).toFixed(0)}초 · 근거 사례 ${(d.근거 || []).length}건</span></div>`
       + `<p class="text-mute" style="font-size:12.5px;margin:0 0 8px;">${escapeHtml(d.주의 || '')}</p>`
-      + `<div class="card" style="background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.7;">${mdToHtml(d.markdown)}</div>`;
+      + `<div class="card" style="background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.7;">${labPlanHtml(d.markdown)}</div>`;
   }catch(e){ doc.innerHTML = '<p>⚠️ 쓰지 못했습니다(연결 오류).</p>'; }
   finally{ if(btn) btn.disabled = false; }
+}
+function labPlanHtml(md){   // 화면용: 가운데 줄 표시(-> )를 떼고, 주소는 밑줄이 기울임으로 바뀌지 않게 따로 링크로
+  const 주소 = [];
+  const t = String(md || '').replace(/^->\s*/gm, '').replace(/https?:\/\/[^\s)]+/g, u => { 주소.push(u); return '\u0000' + (주소.length - 1) + '\u0000'; });
+  return mdToHtml(t).replace(/\u0000(\d+)\u0000/g, (m, i) => `<a href="${escapeHtml(주소[+i])}" target="_blank" rel="noopener">위키에서 보기</a>`);
 }
 async function labPlanHwpx(){
   if(!LAB_PLAN || !LAB_PLAN.md) return;
