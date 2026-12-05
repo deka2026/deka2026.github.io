@@ -12552,6 +12552,10 @@ function chatMetaHtml(d){
       + (d.구성 && d.구성.엔진 ? ` · 구성 ${labConfigLabel(d.구성)}` : '');   // 2026-10-27 구성 교체 표시
     if(d.insufficient !== true) note = 'AI 답변은 참고용입니다. 출처·기준일을 확인하세요.';
   }
+  else if(be.startsWith('rule')){   // 12-05 화면 메뉴 안내 같은 규칙 답 — 엔진을 부르지 않았으니 GPU 엔진이라 적지 않는다
+    badge = be === 'rule-menu' ? '화면 메뉴 안내 · 정해 둔 답' : '정해 둔 답';
+    note = '메뉴 이름·위치는 출처에 적힌 기준일 화면 기준입니다.';
+  }
   else if(be.startsWith('poome')) badge = d.engine_status != null ? `엔진 일시 불가 (${d.engine_status})` : '';
   else if(be){
     badge = `GPU 엔진 · 근거 ${srcs.length}건`;
