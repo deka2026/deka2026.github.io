@@ -8643,7 +8643,7 @@ function memAi(){
       <li>Claude Code 라면 한 줄: <code>claude mcp add --transport http hatsoja ${MCP_URL} --header "Authorization: Bearer 열쇠"</code></li>
       <li>AI 에게 말로 시킵니다 — 예: 「우리 조합 계약서 대장 보고 6개월 안에 끝나는 것 알려 줘」, 「매달 25일 경로당 난방비 지급 확인을 업무 달력에 넣어 줘」, 「올해 지출을 계정별로 보는 칸을 현황에 만들어 줘」.</li>
     </ol>
-    <p class="text-mute" style="font-size:12.5px;margin:10px 0 0;">AI 가 할 수 있는 것: 우리 조합 일정·대장·업무·처분안·재무 요약 읽기, 대장·업무 더하기, 원장에 값 「제안」(확정은 사람), 「내 기능」 칸 만들기. <b>할 수 없는 것</b>: 사이트 기본 기능 바꾸기, 다른 조합 자료 보기, 조합원 명부 보기(개인정보 — 인원수만). AI 회사로 우리 조합 자료가 넘어가므로 개인정보는 넣지 마세요. ChatGPT 의 로그인형(OAuth) 연결은 다음 판에 붙습니다.</p></div>`;
+    <p class="text-mute" style="font-size:12.5px;margin:10px 0 0;">AI 가 할 수 있는 것: 우리 조합 일정·대장·업무·처분안·재무 요약·결재 문서·회의·공지 읽기, 일정·업무·임원 알림 더하기, 지출결의·계약·회의록·원장 값·배당 명세를 <b>결재 문서로 올리기</b>(조합 사람이 결재해야 반영), 회의·공지 초안, 「내 기능」 칸 만들기. <b>할 수 없는 것</b>: 결재 없이 돈·장부 확정하기, 사이트 기본 기능 바꾸기, 다른 조합 자료 보기, 조합원 명부 보기(아래 「조합원 명부 읽기」를 고른 열쇠만 — 개인정보라 꼭 필요한 AI 에만 여세요). AI 회사로 우리 조합 자료가 넘어가므로 개인정보는 넣지 마세요. ChatGPT 의 로그인형(OAuth) 연결은 다음 판에 붙습니다.</p></div>`;
   const 열쇠 = !real ? `<div class="card mt-20"><p style="margin:0;">🌱 체험 모드에서는 열쇠를 만들 수 없습니다. 가입한 조합 계정으로 로그인하면 우리 조합 AI 를 연결할 수 있습니다.</p></div>`
     : `<div class="card mt-20"><div class="card-title"><h3 class="serif">🔑 열쇠</h3><span class="badge badge-mute">조합마다 5개까지</span></div>
       ${nk ? `<div style="background:var(--paper-soft);border-radius:8px;padding:12px;margin-bottom:12px;"><b>새 열쇠 「${escapeHtml(nk.name)}」 — 지금만 보입니다. 복사해 AI 에 넣으세요.</b>
