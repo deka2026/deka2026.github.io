@@ -18519,8 +18519,93 @@ async function labPlanHwpx(){
     setTimeout(() => URL.revokeObjectURL(u), 5000);
   }catch(e){ toast('한글 파일로 바꾸지 못했습니다(연결 오류)'); }
 }
+/* ── 2026-12-06 사업 캔버스 계획서(실험실만) — 비즈니스 모델 캔버스 9칸(+사회적 가치)을 쓰고, 서버 코드 점검·AI 총평으로 고칠 곳을 알려 준다. 규칙은 서버 한 곳(hatsoja_bmc.py) ── */
+const BMC_F = [
+  ['cs','고객 군','누구를 위한 사업인가요? 가장 중요한 한 집단','예: 혼자 사는 70세 이상 마을 어르신 30명'],
+  ['vp','가치 제안','그 고객의 어떤 문제를 어떻게 풀어 주나요?','예: 주 3회 따뜻한 점심과 안부 확인으로 끼니와 고립을 함께 해결'],
+  ['ch','채널','고객이 어떻게 알고, 신청하고, 받나요?','예: 마을회관 배식, 이장 방송, 경로당 안내문'],
+  ['cr','고객 관계','어떤 관계를 맺나요?','예: 담당 봉사자가 매주 같은 어르신을 맡아 안부 확인'],
+  ['rv','수익원','누가 무엇에 얼마를 내나요? 단가와 횟수','예: 어르신 식사비 1,000원, 주 3회, 연 48주'],
+  ['kr','핵심 자원','꼭 필요한 사람·공간·설비·돈','예: 마을회관 주방, 봉사자 8명, 조리 설비'],
+  ['ka','핵심 활동','꼭 해야 하는 일','예: 장보기, 조리, 배식, 방문 안부'],
+  ['kp','핵심 파트너','누구와 손잡고 무엇을 맡기나요?','예: 부녀회(조리), 보건소(건강 확인), 농협(식재료)'],
+  ['co','비용 구조','가장 큰 비용 3가지와 금액','예: 식재료비 연 1,800만 원, 봉사 활동비, 가스·전기'],
+  ['sv','사회적 가치','풀려는 사회문제, 대상, 측정 지표(숫자)','예: 어르신 고립 감소 — 주 1회 이상 대화 어르신 비율 40%에서 80%로']
+];
+const BMC_SAMPLE = {title:'마을 어르신 점심 나눔 식당', cs:'마을 어르신 전체', vp:'따뜻한 점심', ch:'마을회관, 이장 방송, 경로당 안내문', cr:'식사 후 안부 확인, 담당 봉사자 지정', rv:'보조금 지원, 식사비', kr:'마을회관 주방, 봉사자 8명', ka:'장보기, 조리, 배식, 방문 안부', kp:'부녀회, 보건소', co:'식재료비 연 1,800만 원, 활동비 연 600만 원', sv:'어르신 고립 감소'};
+const LAB_BMC = {type:'profit', title:'', cells:{}, stage:1, sel:null, res:null, busy:false, msg:''};
+function bmcFields(){ return BMC_F.filter(f => f[0] !== 'sv' || LAB_BMC.type === 'social'); }
+function bmcSync(){
+  const t = document.getElementById('bmcTitle'); if(t) LAB_BMC.title = t.value;
+  document.querySelectorAll('#labBmcBox textarea[data-k]').forEach(e => { LAB_BMC.cells[e.getAttribute('data-k')] = e.value; });
+}
+function bmcRender(){
+  const box = document.getElementById('labBmcBox'); if(!box) return;
+  const S = LAB_BMC, e = escapeHtml;
+  const tab = (n, t) => `<button class="btn ${S.stage === n ? 'btn-primary' : 'btn-outline'}" type="button" onclick="bmcGo(${n})" style="flex:1;">${t}</button>`;
+  let h = `<style>.lbm-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.lbm-cv{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:0 0 10px}.lbm-c{border-radius:6px;padding:6px 7px;font-size:12px;line-height:1.45;cursor:pointer;min-height:84px;border:1px solid #0001;overflow:hidden;word-break:keep-all}.lbm-c b{display:block;font-size:11px;font-weight:600;margin:0 0 3px;opacity:.7}.lbm-c.ok{background:#e6f4ea}.lbm-c.warning{background:#fff4d6}.lbm-c.danger{background:#fde8e8}.lbm-c.sel{outline:2px solid #2563eb}.lbm-a{display:flex;gap:8px;align-items:flex-start;border:1px solid #0002;border-radius:8px;padding:8px 10px;margin:0 0 6px;font-size:13px}.lbm-a .t{flex:1}.lbm-bd{font-size:11px;padding:1px 7px;border-radius:6px;white-space:nowrap}.lbm-bd.danger{background:#fde8e8;color:#a32d2d}.lbm-bd.warning{background:#fff4d6;color:#854f0b}@media(max-width:640px){.lbm-g{grid-template-columns:1fr}.lbm-cv{grid-template-columns:1fr 1fr}.lbm-cv .lbm-c{grid-column:span 1!important;grid-row:auto!important}}</style>`;
+  h += `<div style="display:flex;gap:8px;margin:0 0 12px;">${tab(1, '1 입력')}${tab(2, '2 캔버스와 분석')}</div>`;
+  if(S.stage === 1){
+    h += `<div style="font-size:13px;font-weight:600;margin:0 0 6px;">사업 유형</div><div style="display:flex;gap:8px;margin:0 0 12px;">`
+      + [['profit','수익성 사업','번 돈으로 이어 가는 사업'],['social','사회적 가치성 사업','사회적 가치 칸이 더해집니다']].map(o =>
+        `<label style="flex:1;border:${S.type === o[0] ? '2px solid #2563eb' : '1px solid #0003'};border-radius:8px;padding:8px 10px;font-size:13px;cursor:pointer;"><input type="radio" name="bmcTy" value="${o[0]}"${S.type === o[0] ? ' checked' : ''} onchange="bmcSync();LAB_BMC.type=this.value;bmcRender()"> ${o[1]}<br><span class="text-mute" style="font-size:12px;">${o[2]}</span></label>`).join('')
+      + `</div><div style="margin:0 0 10px;"><div style="font-size:13px;font-weight:600;margin-bottom:3px;">사업 제목</div><input class="input" id="bmcTitle" maxlength="60" style="width:100%;" placeholder="예: 마을 어르신 점심 나눔 식당" value="${e(S.title)}"></div><div class="lbm-g">`
+      + bmcFields().map(f => `<div><div style="font-size:13px;font-weight:600;">${f[1]}</div><div class="text-mute" style="font-size:12px;margin:0 0 3px;">${f[2]}</div><textarea class="input" data-k="${f[0]}" maxlength="600" rows="3" style="width:100%;" placeholder="${e(f[3])}">${e(S.cells[f[0]] || '')}</textarea></div>`).join('')
+      + `</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" id="bmcGoBtn" onclick="bmcAnalyze(true)">캔버스 그리고 분석하기</button><button class="btn btn-outline" type="button" onclick="bmcSample()">예시 채우기</button></div>`
+      + `<p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">빈 칸이 있어도 분석할 수 있습니다. 비어 있는 칸은 분석에서 먼저 알려 드립니다. 이름·연락처 같은 개인정보는 받지 않습니다.</p>`;
+  } else {
+    const R = S.res;
+    if(!R){ h += '<p class="text-mute">먼저 입력 화면에서 「캔버스 그리고 분석하기」를 눌러 주세요.</p>'; }
+    else {
+      const cell = (k, c, rows) => { const f = BMC_F.find(x => x[0] === k); return `<div class="lbm-c ${R.상태[k] || 'ok'}${S.sel === k ? ' sel' : ''}" onclick="bmcPick('${k}')" style="grid-column:span ${c};${rows ? 'grid-row:span ' + rows + ';' : ''}"><b>${f[1]}</b>${e(S.cells[k] || '(비어 있음)')}</div>`; };
+      h += `<div style="font-size:15px;font-weight:600;margin:0 0 8px;">${e(R.제목)} <span class="lbm-bd warning" style="background:#e8f0fe;color:#1a47a6;">${R.type === 'social' ? '사회적 가치성' : '수익성'}</span></div>`
+        + `<div class="lbm-cv">${cell('kp',2,2)}${cell('ka',2)}${cell('vp',2,2)}${cell('cr',2)}${cell('cs',2,2)}${cell('kr',2)}${cell('ch',2)}${cell('co',5)}${cell('rv',5)}${R.type === 'social' ? cell('sv',10) : ''}</div>`
+        + `<p class="text-mute" style="font-size:12px;margin:0 0 10px;">칸 색: 초록 양호 · 노랑 보완 권장 · 빨강 필수 보완. 칸을 누르면 아래에서 고칠 수 있습니다.</p>`;
+      if(S.sel){ const f = BMC_F.find(x => x[0] === S.sel);
+        h += `<div class="card" style="margin:0 0 12px;"><div style="font-size:13px;font-weight:600;">${f[1]} 고치기</div><div class="text-mute" style="font-size:12px;margin:0 0 4px;">${f[2]}</div><textarea class="input" id="bmcEd" maxlength="600" rows="3" style="width:100%;">${e(S.cells[S.sel] || '')}</textarea><div id="bmcEx" class="text-mute" style="font-size:12px;margin-top:4px;display:none;">${e(f[3])}</div><div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" onclick="bmcApply()">반영하고 다시 분석</button><button class="btn btn-outline" type="button" onclick="var x=document.getElementById('bmcEx');x.style.display=x.style.display==='none'?'block':'none'">작성 예 보기</button><button class="btn btn-ghost" type="button" onclick="LAB_BMC.sel=null;bmcRender()">닫기</button></div></div>`; }
+      h += `<div style="font-size:14px;font-weight:600;margin:0 0 6px;">수정이 필요한 점 ${R.지적.length}건 <span class="text-mute" style="font-weight:400;font-size:12px;">(코드 점검)</span></div>`
+        + (R.지적.length ? R.지적.map(x => `<div class="lbm-a"><span class="lbm-bd ${x.level}">${x.level === 'danger' ? '필수' : '권장'}</span><span class="t"><b>${e((BMC_F.find(y => y[0] === x.key) || [0, x.key])[1])}</b> · ${e(x.msg)}</span><button class="btn btn-outline" type="button" onclick="bmcPick('${x.key}')" style="font-size:12px;padding:2px 8px;">고치기</button></div>`).join('') : '<div class="lbm-a"><span class="t">코드 점검에서 걸린 곳이 없습니다.</span></div>');
+      const T = R.총평;
+      h += `<div class="card" style="margin:10px 0;"><div style="font-size:13px;font-weight:600;margin:0 0 4px;">AI 총평 <span class="text-mute" style="font-weight:400;">(Claude)</span></div>`
+        + (T && T.ok ? `<div style="font-size:13.5px;line-height:1.7;">${mdToHtml(T.text)}</div>` + (T.확인필요숫자 && T.확인필요숫자.length ? `<p class="text-mute" style="font-size:12px;">글 속 숫자 ${e(T.확인필요숫자.join(', '))} 은(는) 입력에 없어 확인이 필요합니다.</p>` : '')
+          : `<p class="text-mute" style="font-size:13px;margin:0 0 6px;">${T ? e(T.answer || '') : (S.stale ? '칸을 고쳐서 이전 총평은 지웠습니다. 다시 받아 주세요.' : '칸끼리 맞는지, 가장 위험한 가정 1개, 가장 싼 검증 실험 1개를 써 줍니다.')}</p>`)
+        + `<button class="btn btn-outline" type="button" onclick="bmcAnalyze(true)">${T && T.ok ? 'AI 총평 다시 받기' : 'AI 총평 받기'}</button></div>`
+        + `<div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-outline" type="button" onclick="bmcGo(1)">입력 화면으로</button><button class="btn btn-primary" type="button" onclick="bmcHwpx()">계획서 한글(.hwpx)로 받기</button></div>`;
+    }
+  }
+  h += `<div id="bmcMsg" class="text-mute" style="font-size:12.5px;margin-top:8px;">${e(S.busy ? '분석하는 중…(AI 총평은 30초 안팎)' : S.msg)}</div>`;
+  box.innerHTML = h;
+}
+function bmcGo(n){ bmcSync(); LAB_BMC.stage = n; LAB_BMC.msg = ''; bmcRender(); }
+function bmcPick(k){ LAB_BMC.sel = k; LAB_BMC.stage = 2; bmcRender(); }
+function bmcSample(){ const S = LAB_BMC; S.title = BMC_SAMPLE.title; BMC_F.forEach(f => { if(BMC_SAMPLE[f[0]]) S.cells[f[0]] = BMC_SAMPLE[f[0]]; }); bmcRender(); }
+function bmcApply(){ const ed = document.getElementById('bmcEd'); if(!ed) return; LAB_BMC.cells[LAB_BMC.sel] = ed.value; LAB_BMC.stale = true; bmcAnalyze(false); }
+async function bmcAnalyze(ai){
+  const S = LAB_BMC; if(S.busy) return; bmcSync();
+  if(!S.title.trim()){ S.stage = 1; S.msg = '⚠️ 사업 제목을 써 주세요.'; bmcRender(); return; }
+  S.busy = true; S.msg = ''; if(S.stage === 1) S.stage = 2; bmcRender();
+  const cells = {}; bmcFields().forEach(f => { cells[f[0]] = S.cells[f[0]] || ''; });
+  try{
+    const r = await fetch('/api/ai/lab/bmc/analyze', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type: S.type, title: S.title, cells, ai}), credentials:'same-origin'});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok || !d.ok){ S.stage = 1; S.msg = '⚠️ ' + (d.answer || ('분석하지 못했습니다(' + r.status + ')')); }
+    else { S.res = d; S.sel = ai ? null : S.sel; if(ai) S.stale = false; }
+  }catch(err){ S.stage = 1; S.msg = '⚠️ 분석하지 못했습니다(연결 오류).'; }
+  finally{ S.busy = false; bmcRender(); }
+}
+async function bmcHwpx(){
+  const R = LAB_BMC.res; if(!R) return;
+  try{
+    const r = await fetch('/api/ai/lab/plan/hwpx', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({markdown: R.markdown, title: R.제목}), credentials:'same-origin'});
+    if(!r.ok){ toast('한글 파일로 바꾸지 못했습니다(' + r.status + ')'); return; }
+    const b = await r.blob(), u = URL.createObjectURL(b), x = document.createElement('a');
+    x.href = u; x.download = (R.제목 || '사업 캔버스 계획서') + '.hwpx'; document.body.appendChild(x); x.click(); x.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+  }catch(err){ toast('한글 파일로 바꾸지 못했습니다(연결 오류)'); }
+}
 function admLab(){
   setTimeout(labLoadHealth, 0);
+  setTimeout(bmcRender, 0);
   setTimeout(hsVoiceSetup, 0);   // 2026-11-24 소리로 묻고 듣기(실험실만)
   return `
     <div class="sec-head">
@@ -18564,6 +18649,11 @@ function admLab(){
       </div>
       <div id="labPlanForm"></div>
       <div id="labPlanDoc"></div>
+    </div>
+    <div class="card" style="margin-bottom:14px;" id="labBmcCard">
+      <h3 class="serif" style="margin:0 0 6px;">📊 사업 캔버스 계획서 — 비즈니스 모델 캔버스로 쓰고 고치기</h3>
+      <p class="text-mute" style="font-size:12.5px;margin:0 0 8px;">어떤 공동체 사업이든 사업 유형을 고르고 캔버스 칸을 채우면, 캔버스 그림과 함께 고쳐야 할 곳을 알려 드립니다. 사회적 가치성 사업은 사회적 가치 칸이 더해집니다. 입력한 글은 서버에 저장하지 않습니다.</p>
+      <div id="labBmcBox"></div>
     </div>
     <div class="card" style="margin-bottom:14px;" id="labDocCard">
       <h3 class="serif" style="margin:0 0 6px;">📄 문서 올려 바로 묻기</h3>
