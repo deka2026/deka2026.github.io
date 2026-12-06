@@ -1167,7 +1167,7 @@ body.hs-in .hs-login-only{display:none!important;}
         <label style="display:flex;align-items:center;gap:6px;">참여 가구
           <input class="input" id="calc-homes" type="number" value="65" min="1" style="width:75px;"> 가구</label>
         <label style="display:flex;align-items:center;gap:6px;">설치비
-          <input class="input" id="calc-capex" type="number" value="16" min="1" step="0.5" style="width:70px;"> 억/MW</label>
+          <input class="input" id="calc-capex" type="number" value="1600" min="100" step="50" style="width:80px;"> 천원/kW</label>
         <label style="display:flex;align-items:center;gap:6px;">융자 비율
           <input class="input" id="calc-loan" type="number" value="85" min="0" max="85" style="width:70px;"> %</label>
         <label style="display:flex;align-items:center;gap:6px;">융자 금리
@@ -1180,9 +1180,9 @@ body.hs-in .hs-login-only{display:none!important;}
             <option value="0">거치 없이 20년 균등</option>
           </select></label>
         <label style="display:flex;align-items:center;gap:6px;">토지 임대료
-          <input class="input" id="calc-rent" type="number" value="0" min="0" step="100" style="width:85px;"> 만/년</label>
+          <input class="input" id="calc-rent" type="number" value="0" min="0" step="1000" style="width:85px;"> 천원/년</label>
         <label style="display:flex;align-items:center;gap:6px;">초기 부대비용
-          <input class="input" id="calc-init" type="number" value="8000" min="0" step="500" style="width:90px;"> 만 원
+          <input class="input" id="calc-init" type="number" value="80000" min="0" step="5000" style="width:100px;"> 천원
           <span class="text-mute" style="font-size:12px;">인허가·설계·계통연계</span></label>
         <label style="display:flex;align-items:center;gap:6px;">시스템비용 적립
           <input class="input" id="calc-sys" type="number" value="2" min="0" max="20" step="0.5" style="width:65px;"> %
@@ -1455,7 +1455,7 @@ body.hs-in .hs-login-only{display:none!important;}
         <summary>플랫폼 이용료가 있나요?</summary>
         <div class="faq-body">
           <strong>2026년 12월까지는 모든 회원이 무료 시범</strong>이고, 요금은 2027년 1월부터 받습니다. 그 뒤에도 <strong>상업발전 전에는 무료</strong>이고, 상업운전을 시작한 다음 달부터 기본 이용료(협동조합 월 20,000원, 연합회 단위조합 5·10·20곳 이내 월 45,000·90,000·135,000원, 컨설턴트 월 25,000원, 부가세 별도)가 붙습니다.
-          AI 상담·문서 생성·서류 검토는 기본에 들어 있고, 활동 영상 만들기만 관리하는 조합 수에 따라 월 1만·2만·3만원(부가세 별도)을 더합니다. 자세한 값과 계산은 <a href="#/pub/pricing">요금 안내</a>를 보세요.
+          AI 상담·문서 생성·서류 검토는 기본에 들어 있고, 활동 영상 만들기만 관리하는 조합 수에 따라 월 10,000·20,000·30,000원(부가세 별도)을 더합니다. 자세한 값과 계산은 <a href="#/pub/pricing">요금 안내</a>를 보세요.
         </div>
       </details>
       <details>
@@ -1753,6 +1753,16 @@ body.hs-in .hs-login-only{display:none!important;}
 
 <!-- ═════════════════ JS ═════════════════ -->
 <script>
+/* ─── 12-06 이사장 결정: 화면의 화폐 단위는 전부 「천원」 ───
+   저장 자료(localStorage·/api/my/store·MOCK·원장)의 내부 단위는 그대로 두고,
+   보일 때만 천원으로 바꾼다. 입력칸은 천원으로 받아 내부 단위로 되돌린다. */
+function fmtK(won){ const n = Math.round((Number(won) || 0) / 1000); return n.toLocaleString('ko-KR') + '천원'; }   // 원 → 「74,910천원」
+function fmtManK(man){ return fmtK((Number(man) || 0) * 1e4); }                                                       // 만원 → 천원
+function numManK(man){ return Math.round((Number(man) || 0) * 10).toLocaleString('ko-KR'); }                         // 만원 → 천원 숫자만
+function _fmtK(won){ return Math.round((Number(won) || 0) / 1000).toLocaleString('ko-KR'); }                          // 원 → 천원 숫자만(표 칸용)
+function shareK(s){ return fmtManK(parseInt(s) || 0); }                                                                // '500만원' 저장 문자열 → 「5,000천원」
+function kToMan(v){ return v === '' || v == null ? v : String(Math.round(Number(v) / 10 * 1000) / 1000); }            // 천원 입력값 → 만원 저장값
+function manToK(v){ return v === '' || v == null ? '' : String(Math.round(Number(v) * 10 * 1000) / 1000); }           // 만원 저장값 → 천원 입력칸
 /* ─── Mock Data ─── */
 const MOCK = {
   villages: [
@@ -1817,7 +1827,7 @@ const MOCK = {
       {id:'n04', title:'완도군 시범사업 설명회 자료', date:'2026-07-01', tag:'자료', body:'설명회에서 배포된 슬라이드 및 Q&A.'},
     ],
     faq: [
-      {id:'q01', q:'플랫폼 이용료가 있나요?', a:'2026년 12월까지는 모든 회원이 무료 시범이고 요금은 2027년 1월부터 받습니다. 그 뒤에도 상업발전 전에는 무료이고, 상업운전을 시작한 다음 달부터 기본 이용료(협동조합 월 20,000원, 연합회 단위조합 수에 따라 월 45,000·90,000·135,000원, 컨설턴트 월 25,000원, 부가세 별도)를 내고, 활동 영상 만들기만 월 1만·2만·3만원을 더합니다. 자세한 값은 요금 안내 화면을 보세요.'},
+      {id:'q01', q:'플랫폼 이용료가 있나요?', a:'2026년 12월까지는 모든 회원이 무료 시범이고 요금은 2027년 1월부터 받습니다. 그 뒤에도 상업발전 전에는 무료이고, 상업운전을 시작한 다음 달부터 기본 이용료(협동조합 월 20,000원, 연합회 단위조합 수에 따라 월 45,000·90,000·135,000원, 컨설턴트 월 25,000원, 부가세 별도)를 내고, 활동 영상 만들기만 월 10,000·20,000·30,000원을 더합니다. 자세한 값은 요금 안내 화면을 보세요.'},
       {id:'q02', q:'우리 마을은 아직 협동조합이 없는데 이용 가능한가요?', a:'예비 조합원 자격으로 가입 가능합니다.'},
     ],
     files: [
@@ -3224,7 +3234,7 @@ function renderApp(scope, page){
 
 /* 요금 안내 — 2026-11-27 판. 값은 통합사이트 이용권 서버(/api/membership/plans) 한 곳에서 읽는다(두 벌 금지).
    11-27 오후 이사장 결정: 협동조합 20,000원 · 연합회 단위조합 5·10·20곳 이내 45,000·90,000·135,000원 · 컨설턴트 25,000원(모두 부가세 별도).
-   추가요금은 「활동 영상 만들기」 하나 — 관리하는 조합 수로 5곳 이내 1만·10곳 이내 2만·20곳 이내 3만원(협동조합은 1곳이라 1만원).
+   추가요금은 「활동 영상 만들기」 하나 — 관리하는 조합 수로 5곳 이내 10,000원·10곳 이내 20,000원·20곳 이내 30,000원(협동조합은 1곳이라 10,000원).
    컨설턴트가 자기 AI 를 연결하면(내 AI 연결) 기본요금 20% 할인, 그때 사이트 AI 는 하루 10번. 서버가 응답하지 않을 때만 아래 PRC_FALLBACK 으로 그린다. */
 const PRC_MENUS = {
   coop: ['현황·업무 — 현황 대시보드 · 조합 원장 · 할 일 · 업무 시작(상담·자료함·문서)',
@@ -3276,7 +3286,7 @@ function pricingRender(){
       ${tiers.length ? `<p class="text-small text-mute" style="margin:0 0 4px;">${same ? '기본요금은 같고, 활동 영상 값만 달라집니다.' : '단위조합 수에 따라 기본 이용료가 정해집니다.'}</p>` + tiers.map(x => `<label class="prc-opt"><input type="radio" name="prcTier" data-tier="${escapeHtml(x.key)}"${t && t.key === x.key ? ' checked' : ''}>
         <div><div class="nm">${escapeHtml(x.name)}</div></div><div class="pr">${same ? '' : prcWon(prcSup(x.amount))}</div></label>`).join('') : ''}
       ${(p.options || []).map(o => { const v = prcOpt(p, o, t); return `<label class="prc-opt"><input type="checkbox" data-k="${escapeHtml(o.key)}"${pick.opts.includes(o.key) ? ' checked' : ''}>
-        <div><div class="nm">${o.key === 'video' ? '🎬 ' : o.key === 'byo' ? '🤖 ' : ''}${escapeHtml(o.name)}</div><div class="ds">${o.key === 'video' ? '관리하는 조합 수로 값이 정해집니다(5곳 이내 1만·10곳 이내 2만·20곳 이내 3만원, 부가세 별도)' : o.key === 'byo' ? '내 AI(클로드 등)를 맡은 조합 자료에 연결해 씁니다' : ''}</div></div>
+        <div><div class="nm">${o.key === 'video' ? '🎬 ' : o.key === 'byo' ? '🤖 ' : ''}${escapeHtml(o.name)}</div><div class="ds">${o.key === 'video' ? '관리하는 조합 수로 값이 정해집니다(5곳 이내 10,000원·10곳 이내 20,000원·20곳 이내 30,000원, 부가세 별도)' : o.key === 'byo' ? '내 AI(클로드 등)를 맡은 조합 자료에 연결해 씁니다' : ''}</div></div>
         <div class="pr">${v < 0 ? '−' : '+'}${prcWon(prcSup(Math.abs(v)))}</div></label>`; }).join('')}
     </div>
     <div class="card prc-sum" id="prcSum" aria-live="polite"></div>
@@ -3744,7 +3754,7 @@ function memFinance(){
         <label style="display:flex;align-items:center;gap:6px;">설비용량
           <input class="input" id="fin-kw" type="number" value="990" min="10" max="1000" style="width:95px;"> kW</label>
         <label style="display:flex;align-items:center;gap:6px;">설치비
-          <input class="input" id="fin-capex" type="number" value="16" min="1" step="0.5" style="width:75px;"> 억/MW</label>
+          <input class="input" id="fin-capex" type="number" value="1600" min="100" step="50" style="width:80px;"> 천원/kW</label>
         <label style="display:flex;align-items:center;gap:6px;">정책융자
           <input class="input" id="fin-policy" type="number" value="85" min="0" max="85" style="width:70px;"> %</label>
         <label style="display:flex;align-items:center;gap:6px;">정책융자 금리
@@ -3778,7 +3788,7 @@ function memFinance(){
             위 계산기의 <b>1인당 조달액</b>이 기준선입니다. 개인 출자는 전체 주민 출자금의 10% 이내로 제한됩니다.</div></td></tr>
           <tr><td><b>2</b></td>
             <td><b>수익 배분 구조 — 개인 배당 / 공동자산 활용 / 둘 다</b>
-            <div class="text-mute" style="font-size:12.5px;">정답은 없습니다. 고령화된 마을에서 현금소득이 급하면 연금·배당형(완주 서봉마을은 70세 이상 월 5만 원, 75세 이상 월 10만 원),
+            <div class="text-mute" style="font-size:12.5px;">정답은 없습니다. 고령화된 마을에서 현금소득이 급하면 연금·배당형(완주 서봉마을은 70세 이상 월 50천원, 75세 이상 월 100천원),
             공동체 유지가 목표면 급식·교통·장학금 같은 공동사업형(여주 구양리는 무료 마을식당·병원 교통 지원)이 맞습니다.
             중요한 것은 <b>주민이 직접 정하고 그 합의를 20년간 유지할 수 있는지</b>입니다.
             수익을 나눌 주민의 범위·거주 요건·신규 전입자의 권리까지 규약에 담으세요.</div></td></tr>
@@ -3854,7 +3864,7 @@ function memFinance(){
 
 function finCalc(){
   const kw     = Math.max(10, Number(document.getElementById('fin-kw').value) || 0);
-  const capex  = Math.max(1,  Number(document.getElementById('fin-capex').value) || 16);
+  const capex  = Math.max(1,  (Number(document.getElementById('fin-capex').value) || 1600) / 100);   // 12-06 입력 천원/kW → 억 원/MW
   const pR     = Math.min(85, Math.max(0, Number(document.getElementById('fin-policy').value) || 0)) / 100;
   const pRate  = Math.max(0,  Number(document.getElementById('fin-prate').value) || 0) / 100;
   const ownR   = Math.min(100, Math.max(0, Number(document.getElementById('fin-own').value) || 0)) / 100;
@@ -3894,7 +3904,7 @@ function finCalc(){
       <thead><tr><th>구분</th><th style="text-align:right;">금액</th><th>비고</th></tr></thead>
       <tbody>
         <tr><td><b>총 설치비</b></td><td style="text-align:right;">${fmtWon(total)}</td>
-          <td class="text-mute" style="font-size:12.5px;">${kw.toLocaleString()}kW × ${capex}억/MW · 부지 매입비·ESS 별도</td></tr>
+          <td class="text-mute" style="font-size:12.5px;">${kw.toLocaleString()}kW × ${Math.round(capex * 100).toLocaleString()}천원/kW · 부지 매입비·ESS 별도</td></tr>
         <tr><td>정책융자 (${Math.round(pR*100)}%)</td><td style="text-align:right;">${fmtWon(policy)}</td>
           <td class="text-mute" style="font-size:12.5px;">연 ${(pRate*100).toFixed(1)}% · 20년 → 원리금 연 ${fmtWon(pPmt)}</td></tr>
         <tr><td>자부담 (${Math.round(self/total*100)}%) 중 마을 자체</td><td style="text-align:right;">${fmtWon(selfCash)}</td>
@@ -3962,7 +3972,7 @@ function finDocScore(){
 }
 
 /* ─── 사업비 세부 구성과 주요 부품 선택 ─── */
-const COST_BASE = {   // 설치형태별 kW당 기준 단가(만원)와 항목 비율(%)
+const COST_BASE = {   // 설치형태별 kW당 기준 단가(만원 — 화면에는 ×10 천원)와 항목 비율(%)
   '지상형': {unit:160, rows:[
     ['모듈',            33, 'module',  '태양전지 모듈 — 사업비에서 가장 큰 항목'],
     ['인버터',          10, 'inverter','직류를 교류로 바꾸는 장치 — 교체 주기가 가장 짧음'],
@@ -4070,7 +4080,7 @@ function memCost(){
         <label style="display:flex;align-items:center;gap:6px;">용량
           <input class="input" id="cost-kw" type="number" value="990" min="10" max="1000" style="width:90px;" onchange="costCalc()"> kW</label>
         <label style="display:flex;align-items:center;gap:6px;">기준 단가
-          <input class="input" id="cost-unit" type="number" value="160" min="50" step="5" style="width:75px;" onchange="costCalc()"> 만원/kW
+          <input class="input" id="cost-unit" type="number" value="1600" min="500" step="50" style="width:80px;" onchange="costCalc()"> 천원/kW
           <span class="text-mute" style="font-size:12px;">설치형태를 바꾸면 자동 반영</span></label>
       </div>
       <div style="display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;padding-top:10px;border-top:1px solid var(--line-soft);">
@@ -4122,9 +4132,9 @@ function costCalc(){
   const type = document.getElementById('cost-type').value;
   const base = COST_BASE[type];
   const unitEl = document.getElementById('cost-unit');
-  if(unitEl.dataset.type !== type){ unitEl.value = base.unit; unitEl.dataset.type = type; }
+  if(unitEl.dataset.type !== type){ unitEl.value = base.unit * 10; unitEl.dataset.type = type; }   // 12-06 칸은 천원/kW, 안쪽 unit 은 만원/kW
   const kw   = Math.max(10, Number(document.getElementById('cost-kw').value) || 0);
-  const unit = Math.max(1, Number(unitEl.value) || base.unit);
+  const unit = Math.max(1, (Number(unitEl.value) / 10) || base.unit);
   const pick = k => {
     const v = document.getElementById('cost-' + k).value;
     return COST_PARTS[k].opts.find(o => o.v === v);
@@ -4165,11 +4175,11 @@ function costCalc(){
   document.getElementById('cost-result').innerHTML = `
     <div class="card">
       <div class="card-title"><h3 class="serif">② 사업비 세부 내역</h3>
-        <span class="badge ${perKw <= 170 ? 'badge-success' : perKw <= 200 ? 'badge-mute' : 'badge-danger'}">kW당 ${perKw.toFixed(0)}만원</span></div>
+        <span class="badge ${perKw <= 170 ? 'badge-success' : perKw <= 200 ? 'badge-mute' : 'badge-danger'}">kW당 ${Math.round(perKw * 10).toLocaleString()}천원</span></div>
       <div class="grid grid-4" style="margin-bottom:12px;">
         <div class="kpi"><div class="kpi-n">${fmtWon(total)}</div><div class="kpi-l">총 설치비</div>
           <div class="kpi-sub">${type} ${kw.toLocaleString()}kW · ESS 별도</div></div>
-        <div class="kpi"><div class="kpi-n">${perKw.toFixed(0)}<span style="font-size:14px;">만원</span></div>
+        <div class="kpi"><div class="kpi-n">${Math.round(perKw * 10).toLocaleString()}<span style="font-size:14px;">천원</span></div>
           <div class="kpi-l">kW당 단가</div><div class="kpi-sub">견적 비교의 기준값</div></div>
         <div class="kpi"><div class="kpi-n">${fmtWon(own)}</div><div class="kpi-l">필요 자부담 (15%)</div>
           <div class="kpi-sub">부지 매입비·ESS는 별도</div></div>
@@ -4290,7 +4300,7 @@ const ST_DIST = [
    cons:['초기에 배분액이 적어 보여 주민 설득이 어렵습니다 — 상환 완료 후 늘어난다는 설명이 필요합니다'],
    fit:'융자 비중이 높은 대부분의 마을에 권장'},
   {code:'D4', name:'우선순위 계층형', sub:'정액 보장 → 잔여 배당',
-   how:'우선순위대로 채웁니다 — ① 원리금 ② 적립 목표액 ③ <b>마을연금 정액</b>(예: 70세 이상 월 5만 원) ④ 공동사업 기본예산 ⑤ 남은 전액을 조합원 배당.',
+   how:'우선순위대로 채웁니다 — ① 원리금 ② 적립 목표액 ③ <b>마을연금 정액</b>(예: 70세 이상 월 50천원) ④ 공동사업 기본예산 ⑤ 남은 전액을 조합원 배당.',
    pros:['발전량이 줄어도 마을연금 같은 <b>정액 항목이 지켜집니다</b>', '고령 주민에게 약속한 금액을 안정적으로 지급할 수 있습니다'],
    cons:['잔여 배당이 해마다 크게 변동해 조합원 불만이 생길 수 있습니다', '순위가 낮은 항목은 흉작인 해에 0이 될 수 있습니다'],
    fit:'마을연금을 약속했고 그 약속을 반드시 지켜야 하는 마을'},
@@ -4375,9 +4385,9 @@ function memStructure(){
         <label style="display:flex;align-items:center;gap:6px;">출자 희망
           <input class="input" id="st-join" type="number" value="45" min="1" style="width:75px;"> 명</label>
         <label style="display:flex;align-items:center;gap:6px;">자부담 중 주민 출자
-          <input class="input" id="st-equity" type="number" value="7128" min="0" step="100" style="width:95px;"> 만 원</label>
+          <input class="input" id="st-equity" type="number" value="71280" min="0" step="1000" style="width:105px;"> 천원</label>
         <label style="display:flex;align-items:center;gap:6px;">연 배분 잉여
-          <input class="input" id="st-surplus" type="number" value="10717" min="0" step="100" style="width:95px;"> 만 원</label>
+          <input class="input" id="st-surplus" type="number" value="107170" min="0" step="1000" style="width:105px;"> 천원</label>
         <button class="btn btn-primary" onclick="stMatch()">유형 비교</button>
       </div>
       <div id="st-result" style="margin-top:14px;"></div>
@@ -4414,8 +4424,8 @@ function stMatch(){
   const house= Math.max(1, Number(document.getElementById('st-house').value) || 1);
   const eld  = Math.max(0, Number(document.getElementById('st-eld').value) || 0);
   const join = Math.max(1, Number(document.getElementById('st-join').value) || 1);
-  const eq   = Math.max(0, Number(document.getElementById('st-equity').value) || 0) * 1e4;
-  const sur  = Math.max(0, Number(document.getElementById('st-surplus').value) || 0) * 1e4;
+  const eq   = Math.max(0, Number(document.getElementById('st-equity').value) || 0) * 1e3;   // 12-06 입력 천원 → 원
+  const sur  = Math.max(0, Number(document.getElementById('st-surplus').value) || 0) * 1e3;
   const rate = join / adult;          // 성인 중 출자 참여율
 
   /* 조합 구성 유형별 조합원 수와 1인당 출자액 */
@@ -4441,7 +4451,7 @@ function stMatch(){
      `조합원 1인당 ${fmtWon(sur*0.7*0.2/join)} · 연금 월 ${eld ? fmtWon(sur*0.7*0.2/eld/12) : '—'}`],
     ['D4 우선순위 계층 (연금 정액 우선)',
      `① 적립 ${fmtWon(sur*0.2)} ② 연금 정액`, `③ 공동사업 ${fmtWon(sur*0.2)} ④ 잔여 배당`,
-     `연금 월 5만 원 × ${eld}명 = 연 ${fmtWon(eld*50000*12)} → 잔여 ${fmtWon(Math.max(0, sur - sur*0.4 - eld*50000*12))}`],
+     `연금 월 50천원 × ${eld}명 = 연 ${fmtWon(eld*50000*12)} → 잔여 ${fmtWon(Math.max(0, sur - sur*0.4 - eld*50000*12))}`],
   ];
 
   /* 추천 로직 */
@@ -4576,7 +4586,7 @@ const SUCCESS_CHECK = [
     ['정관에 총회 의결사항과 이사회 위임사항이 구분되어 있다', '정관 조문으로 확인 — 위임 범위가 모호하면 나중에 "누가 정했나"로 다툽니다'],
     ['사업자(ReSCO) 선정을 총회 의결 또는 주민 투표로 정했다', '의사록에 표결 결과가 남아 있어야 합니다'],
     ['수익 배분 원칙을 바꿀 때 총회 의결이 필요하도록 정해 놓았다', '이사회만으로 배분을 바꿀 수 있으면 결정권이 사실상 넘어갑니다'],
-    ['설비 교체·대규모 지출의 승인 기준 금액이 정해져 있다', '예: 1천만 원 초과는 이사회, 5천만 원 초과는 총회'],
+    ['설비 교체·대규모 지출의 승인 기준 금액이 정해져 있다', '예: 10,000천원 초과는 이사회, 50,000천원 초과는 총회'],
     ['운영 위탁 계약서에 조합의 최종 결정권이 명시돼 있다', '위탁은 실행을 맡기는 것이고 결정은 조합에 남아야 합니다'],
     ['최근 1년간 중요 결정 전에 주민설명회를 열었다', '설명회 일자·배포 자료·참석자 명부로 확인'],
    ]},
@@ -5440,9 +5450,9 @@ function memPower(){
 /* 12-03 이사장 지시: 연 매출·조합원은 수익 시뮬레이션 값으로 저절로 채우고 고칠 수 있게. 나머지는 새로 입력. */
 function pwAutoVal(k){
   if(typeof _lastCalc === 'undefined' || !_lastCalc) return '';
-  if(k === 'rev') return Math.round(_lastCalc.annualRev / 1e4);
+  if(k === 'rev') return Math.round(_lastCalc.annualRev / 1e3);   // 12-06 칸은 천원
   if(k === 'mem') return _lastCalc.mem > 0 ? _lastCalc.mem : '';
-  if(k === 'loan') return _lastCalc.loan > 0 ? Math.round(_lastCalc.loan / 1e4) : '';
+  if(k === 'loan') return _lastCalc.loan > 0 ? Math.round(_lastCalc.loan / 1e3) : '';
   if(k === 'rate') return _lastCalc.rate > 0 ? +(_lastCalc.rate * 100).toFixed(2) : '';
   return '';
 }
@@ -5467,12 +5477,12 @@ function pwRepayAt(P, rate, grace, term, y){   // y년차에 내는 원금·이�
 function pwRepayCalc(force){
   const g = function(id){ return document.getElementById(id); };
   const L = g('pw-loan'), R = g('pw-rate'), Y = g('pw-yr'), D = g('pw-debt'), N = g('pw-repay-note'); if(!L || !D || !N) return;
-  const P = Math.max(0, Number(L.value) || 0) * 1e4, rate = Math.max(0, Number(R.value) || 0) / 100, pl = pwRepayPlan();
+  const P = Math.max(0, Number(L.value) || 0) * 1e3, rate = Math.max(0, Number(R.value) || 0) / 100, pl = pwRepayPlan();
   const y = Math.min(pl.grace + pl.term, Math.max(1, Math.round(Number(Y.value) || 1)));
   if(!P){ N.innerHTML = '대출금을 넣으면 고른 상환 방식으로 연 원리금을 계산합니다. 대출 상환표의 금액을 알면 「연 원리금」 칸에 직접 넣어도 됩니다.'; return; }
   const sum = function(a){ return a.prin + a.int; };
   const a = pwRepayAt(P, rate, pl.grace, pl.term, y);
-  if(force || D.value === '' || D.dataset.auto === '1'){ D.value = Math.round(sum(a) / 1e4); D.dataset.auto = '1'; }
+  if(force || D.value === '' || D.dataset.auto === '1'){ D.value = Math.round(sum(a) / 1e3); D.dataset.auto = '1'; }
   const first = pwRepayAt(P, rate, pl.grace, pl.term, pl.grace + 1), last = pwRepayAt(P, rate, pl.grace, pl.term, pl.grace + pl.term);
   N.innerHTML = '<b>' + pl.label + '</b> · ' + y + '년차 연 원리금 <b>' + fmtWon(sum(a)) + '</b>(원금 ' + fmtWon(a.prin) + ' + 이자 ' + fmtWon(a.int) + '). '
     + '거치 ' + (pl.grace > 1 ? '1~' + pl.grace : '1') + '년차는 이자만 연 ' + fmtWon(P * rate) + ', 원금을 갚기 시작하는 ' + (pl.grace + 1) + '년차 ' + fmtWon(sum(first)) + ' → 마지막 ' + (pl.grace + pl.term) + '년차 ' + fmtWon(sum(last)) + '.'
@@ -5490,7 +5500,7 @@ function pwStrategyCard(){
       <div id="pw-mine"></div>
       <div style="display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
         <label style="display:flex;align-items:center;gap:6px;" title="「① 수익 시뮬레이션」에서 계산한 연 매출이 저절로 들어옵니다. 고칠 수 있습니다">연 매출
-          <input class="input" id="pw-rev" type="number" min="0" step="100" value="${pwAutoVal('rev')}" data-auto="${pwAutoVal('rev') === '' ? '' : '1'}" oninput="this.dataset.auto='0'" placeholder="시뮬레이션 계산 뒤 자동" style="width:11em;"> 만 원</label>
+          <input class="input" id="pw-rev" type="number" min="0" step="1000" value="${pwAutoVal('rev')}" data-auto="${pwAutoVal('rev') === '' ? '' : '1'}" oninput="this.dataset.auto='0'" placeholder="시뮬레이션 계산 뒤 자동" style="width:11em;"> 천원</label>
         <label style="display:flex;align-items:center;gap:6px;" title="「① 수익 시뮬레이션」의 조합원 수가 저절로 들어옵니다. 고칠 수 있습니다">조합원
           <input class="input" id="pw-mem" type="number" min="1" value="${pwAutoVal('mem')}" data-auto="${pwAutoVal('mem') === '' ? '' : '1'}" oninput="this.dataset.auto='0'" placeholder="자동" style="width:5.5em;"> 명</label>
         <span class="text-mute" style="font-size:12.5px;flex-basis:100%;margin-top:-4px;">연 매출·조합원은 「① 수익 시뮬레이션」 값이 저절로 들어옵니다(고칠 수 있음). 나머지 칸은 우리 조합 값을 넣으세요.</span>
@@ -5502,23 +5512,23 @@ function pwStrategyCard(){
             <label style="display:flex;align-items:center;gap:5px;"><input type="radio" name="pw-repay" value="1-19" onchange="pwRepayCalc(true)"> 1년 거치 19년 상환</label>
           </div>
           <div style="display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:14px;">
-            <label style="display:flex;align-items:center;gap:6px;">대출금 <input class="input" id="pw-loan" type="number" min="0" step="100" value="${pwAutoVal('loan')}" data-auto="${pwAutoVal('loan') === '' ? '' : '1'}" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="시뮬레이션 계산 뒤 자동" style="width:10em;"> 만 원</label>
+            <label style="display:flex;align-items:center;gap:6px;">대출금 <input class="input" id="pw-loan" type="number" min="0" step="1000" value="${pwAutoVal('loan')}" data-auto="${pwAutoVal('loan') === '' ? '' : '1'}" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="시뮬레이션 계산 뒤 자동" style="width:10em;"> 천원</label>
             <label style="display:flex;align-items:center;gap:6px;">금리 연 <input class="input" id="pw-rate" type="number" min="0" step="0.1" value="${pwAutoVal('rate')}" data-auto="${pwAutoVal('rate') === '' ? '' : '1'}" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="자동" style="width:5.5em;"> %</label>
             <label style="display:flex;align-items:center;gap:6px;"><input class="input" id="pw-yr" type="number" min="1" max="20" step="1" value="1" oninput="pwRepayCalc()" style="width:4.5em;"> 년차 기준</label>
-            <label style="display:flex;align-items:center;gap:6px;">→ 연 원리금 <input class="input" id="pw-debt" type="number" min="0" step="100" data-auto="1" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="자동 계산" style="width:7.5em;"> 만 원</label>
+            <label style="display:flex;align-items:center;gap:6px;">→ 연 원리금 <input class="input" id="pw-debt" type="number" min="0" step="1000" data-auto="1" oninput="this.dataset.auto='0';pwRepayCalc()" placeholder="자동 계산" style="width:8.5em;"> 천원</label>
           </div>
           <div id="pw-repay-note" class="text-mute" style="font-size:12.5px;margin-top:6px;"></div>
         </div>
-      <label style="display:flex;align-items:center;gap:6px;">운영비 <input class="input" id="pw-opex" type="number" min="0" step="10" placeholder="비우면 매출의 14%" title="비우면 매출의 14%로 어림합니다" style="width:12.5em;max-width:100%;"> 만 원</label>
-      <label style="display:flex;align-items:center;gap:6px;" title="비우면 법정 세율로 어림합니다 — (매출−운영비−원리금) 2억 이하 10%·넘는 부분 20%, 지방소득세(법인세의 10%) 포함">법인세 등 <input class="input" id="pw-tax" type="number" min="0" step="10" placeholder="비우면 법정 세율로 계산" style="width:14em;max-width:100%;"> 만 원</label>
-      <label style="display:flex;align-items:center;gap:6px;" title="비우면 세후 잉여의 10%(일반 협동조합 법정 최저, 법 제50조)로 계산합니다. 사회적협동조합은 30% 이상(법 제97조)이니 「🧮 잉여금 처분 계산」에서 구한 값을 넣으세요">법정적립금 <input class="input" id="pw-legal" type="number" min="0" step="10" placeholder="비우면 법정 비율(10%)로 계산" style="width:15em;max-width:100%;"> 만 원</label>
+      <label style="display:flex;align-items:center;gap:6px;">운영비 <input class="input" id="pw-opex" type="number" min="0" step="100" placeholder="비우면 매출의 14%" title="비우면 매출의 14%로 어림합니다" style="width:12.5em;max-width:100%;"> 천원</label>
+      <label style="display:flex;align-items:center;gap:6px;" title="비우면 법정 세율로 어림합니다 — (매출−운영비−원리금) 200,000천원 이하 10%·넘는 부분 20%, 지방소득세(법인세의 10%) 포함">법인세 등 <input class="input" id="pw-tax" type="number" min="0" step="100" placeholder="비우면 법정 세율로 계산" style="width:14em;max-width:100%;"> 천원</label>
+      <label style="display:flex;align-items:center;gap:6px;" title="비우면 세후 잉여의 10%(일반 협동조합 법정 최저, 법 제50조)로 계산합니다. 사회적협동조합은 30% 이상(법 제97조)이니 「🧮 잉여금 처분 계산」에서 구한 값을 넣으세요">법정적립금 <input class="input" id="pw-legal" type="number" min="0" step="100" placeholder="비우면 법정 비율(10%)로 계산" style="width:15em;max-width:100%;"> 천원</label>
         <div style="flex-basis:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px;">
           <b style="font-size:13.5px;">마을연금 대상 (3가지 유형까지)</b>
           <span class="text-mute" style="font-size:12.5px;"> — 한 사람은 한 칸에만 셉니다(예: 70~79세는 「70세 이상」 칸, 80세부터는 「80세 이상」 칸). 1인당 월 지급액을 넣으면 필요한 돈과 전략별 연금 몫을 맞대 봅니다.</span>
           ${[1, 2, 3].map(i => `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:14px;">유형 ${i}
             <input class="input" id="pw-age${i}" type="number" min="0" max="120" placeholder="나이" style="width:5em;"> 세 이상
             <input class="input" id="pw-eld${i}" type="number" min="0" placeholder="인원" style="width:5em;"> 명 · 1인당 월
-            <input class="input" id="pw-amt${i}" type="number" min="0" step="1" placeholder="지급액" style="width:6em;"> 만 원</div>`).join('')}
+            <input class="input" id="pw-amt${i}" type="number" min="0" step="10" placeholder="지급액" style="width:6em;"> 천원</div>`).join('')}
         </div>
         <button class="btn btn-primary" onclick="pwStrategy()">배분 비교</button>
       </div>
@@ -5544,7 +5554,8 @@ async function pwStratLoad(){
     const m = {rev:'pw-rev', debt:'pw-debt', mem:'pw-mem', opex:'pw-opex', tax:'pw-tax', legal:'pw-legal', age1:'pw-age1', eld1:'pw-eld1', amt1:'pw-amt1', age2:'pw-age2', eld2:'pw-eld2', amt2:'pw-amt2', age3:'pw-age3', eld3:'pw-eld3', amt3:'pw-amt3'};
     const inp = Object.assign({}, _MY_STRAT.inputs);
     if(inp.age1 == null && inp.eld1 == null && (inp.eld != null || inp.age != null)){ inp.age1 = inp.age; inp.eld1 = inp.eld; }   // 옛 저장값(연령 하나·인원 하나)
-    Object.keys(m).forEach(function(k){ const el = document.getElementById(m[k]); if(el && inp[k] != null){ el.value = inp[k]; if(el.dataset.auto !== undefined) el.dataset.auto = '0'; } });
+    const 돈칸 = /^(rev|debt|opex|tax|legal|amt\d)$/;   // 12-06 저장값은 만원, 칸은 천원
+    Object.keys(m).forEach(function(k){ const el = document.getElementById(m[k]); if(el && inp[k] != null){ el.value = 돈칸.test(k) ? manToK(inp[k]) : inp[k]; if(el.dataset.auto !== undefined) el.dataset.auto = '0'; } });
   }
   pwRepayCalc();
   if(document.getElementById('distStratBox')) distStratRender();
@@ -5565,8 +5576,9 @@ function pwMineRender(){
 }
 function _pwInputs(){
   const g = function(id){ const el = document.getElementById(id); return el && el.value !== '' ? Number(el.value) : null; };
-  const o = {rev:g('pw-rev'), debt:g('pw-debt'), mem:g('pw-mem'), opex:g('pw-opex'), tax:g('pw-tax'), legal:g('pw-legal')};
-  [1, 2, 3].forEach(function(i){ o['age' + i] = g('pw-age' + i); o['eld' + i] = g('pw-eld' + i); o['amt' + i] = g('pw-amt' + i); });
+  const gm = function(id){ const v = g(id); return v == null ? null : Math.round(v / 10 * 1000) / 1000; };   // 12-06 칸은 천원, 저장은 예전대로 만원
+  const o = {rev:gm('pw-rev'), debt:gm('pw-debt'), mem:g('pw-mem'), opex:gm('pw-opex'), tax:gm('pw-tax'), legal:gm('pw-legal')};
+  [1, 2, 3].forEach(function(i){ o['age' + i] = g('pw-age' + i); o['eld' + i] = g('pw-eld' + i); o['amt' + i] = gm('pw-amt' + i); });
   const gs = pwPenGroups(); o.eld = gs.reduce(function(a, x){ return a + x.n; }, 0) || null; o.age = gs.length ? Math.min.apply(null, gs.map(function(x){ return x.age; })) : null;   // 옛 화면·서류가 읽는 합계
   return o;
 }
@@ -5688,22 +5700,22 @@ function pwStrategy(){
     box0.innerHTML = '<div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;"><b>연 매출과 조합원 수를 넣어 주세요.</b> <span class="text-mute" style="font-size:13px;">「① 수익 시뮬레이션」에서 「계산하기」를 누르면 저절로 들어옵니다.</span></div>';
     return;
   }
-  const rev  = Math.max(0, Number(revEl.value) || 0) * 1e4;
+  const rev  = Math.max(0, Number(revEl.value) || 0) * 1e3;   // 12-06 칸은 천원 → 원
   const debtBlank = debtEl.value === '';
-  const debt = Math.max(0, Number(debtEl.value) || 0) * 1e4;
+  const debt = Math.max(0, Number(debtEl.value) || 0) * 1e3;
   const mem  = Math.max(1, Number(memEl.value) || 1);
   /* 2026-11-25 운영비 직접 입력(비우면 매출의 14% 어림)·법인세 등·법정적립금·연금 대상 연령 — 해남 3일차 교육 반영 */
   const _v = id => { const el = document.getElementById(id); return el && el.value !== '' ? Math.max(0, Number(el.value) || 0) : null; };
   const opexIn = _v('pw-opex'), taxIn = _v('pw-tax'), legalIn = _v('pw-legal');
   const opexGuess = opexIn == null;
-  const opex = opexGuess ? rev * 0.14 : opexIn * 1e4;   // 어림: 유지관리6+보험2+교체적립4+시스템2
+  const opex = opexGuess ? rev * 0.14 : opexIn * 1e3;   // 어림: 유지관리6+보험2+교체적립4+시스템2
   /* 11-27 이사장 지시: 법인세 등·법정적립금도 비우면 법정 기준으로 어림.
      과세표준 어림 = 매출 − 운영비 − 원리금(원금 상환을 감가상각·이자 비용 어림으로 본다). 법인세 2억 이하 10%·초과 20%(이 사이트 법인세 예상 신고와 같은 세율) + 지방소득세 10%.
      법정적립금 = 세후 잉여 × 10%(일반 협동조합 최저, 법 제50조①). 사회적협동조합 30%·출자금 3배 한도는 「잉여금 처분 계산」에서. */
   const 과표 = Math.max(0, rev - opex - debt);
   const taxGuess = taxIn == null, legalGuess = legalIn == null;
-  const tax = taxGuess ? Math.round((과표 <= 2e8 ? 과표 * 0.10 : 2e7 + (과표 - 2e8) * 0.20) * 1.1) : taxIn * 1e4;
-  const legal = legalGuess ? Math.round(Math.max(0, 과표 - tax) * 0.10) : legalIn * 1e4;
+  const tax = taxGuess ? Math.round((과표 <= 2e8 ? 과표 * 0.10 : 2e7 + (과표 - 2e8) * 0.20) * 1.1) : taxIn * 1e3;
+  const legal = legalGuess ? Math.round(Math.max(0, 과표 - tax) * 0.10) : legalIn * 1e3;
   const avail = rev - opex - debt - tax - legal;         // 배분 가능 잉여(현금 기준)
   const box = document.getElementById('pw-strategy');
   if(avail <= 0){
@@ -5728,7 +5740,7 @@ function pwStrategy(){
         <tr><td>− 차입금 원리금 <b>(의무)</b></td><td style="text-align:right;color:var(--danger);">−${fmtWon(debt)}</td>
           <td class="text-mute" style="font-size:12.5px;">${debtBlank ? '<b style="color:#9c6a00;">칸이 비어 0으로 계산했습니다 — 대출금을 넣고 상환 방식을 고르거나 대출 상환표의 연 원리금을 넣으세요.</b> ' : ''}${document.getElementById('pw-debt').dataset.auto === '1' ? pwRepayPlan().label + ' · ' + (document.getElementById('pw-yr').value || 1) + '년차 계산값 · ' : ''}정책융자 + 자부담 융자 — 배분보다 먼저 확보</td></tr>
         <tr><td>− 법인세 등 ${taxGuess ? '(법정 세율 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${tax ? '−' + fmtWon(tax) : '—'}</td>
-          <td class="text-mute" style="font-size:12.5px;">${taxGuess ? '과세표준 어림 ' + fmtWon(과표) + '(매출−운영비−원리금) × 2억 이하 10%·넘는 부분 20% + 지방소득세 10% — 실제 세액은 세무조정 뒤 달라집니다. 결산서의 법인세비용을 넣으면 그 값을 씁니다' : '결산서의 법인세비용'}</td></tr>
+          <td class="text-mute" style="font-size:12.5px;">${taxGuess ? '과세표준 어림 ' + fmtWon(과표) + '(매출−운영비−원리금) × 200,000천원 이하 10%·넘는 부분 20% + 지방소득세 10% — 실제 세액은 세무조정 뒤 달라집니다. 결산서의 법인세비용을 넣으면 그 값을 씁니다' : '결산서의 법인세비용'}</td></tr>
         <tr><td>− 법정적립금 <b>(의무)</b> ${legalGuess ? '(10% 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${legal ? '−' + fmtWon(legal) : '—'}</td>
           <td class="text-mute" style="font-size:12.5px;">${legalGuess ? '세후 잉여의 10% — 일반 협동조합 법정 최저(협동조합 기본법 제50조①). 사회적협동조합은 30% 이상(제97조①)이니 직접 넣으세요. 손실 보전·해산 외 못 씀' : '결산상 잉여금에서 먼저 적립 — 손실 보전·해산 외 못 씀(협동조합 기본법 제50조)'}</td></tr>
         <tr style="background:var(--paper-soft);"><td><b>= 배분 가능 잉여</b></td>
@@ -5795,10 +5807,10 @@ function pwPenRows(avail){
   const tdM = 'style="text-align:right;"';
   if(!pens.length) return '<tr><td><b>마을연금</b></td><td colspan="' + PW_STRAT.length + '" class="text-mute" style="font-size:12.5px;">연금 대상(나이·인원)을 넣으면 1인당 받을 돈을 계산합니다</td></tr>';
   const eld = pens.reduce((a, x) => a + x.n, 0);
-  const need = pens.reduce((a, x) => a + (x.amt ? x.n * x.amt * 12 * 1e4 : 0), 0);
+  const need = pens.reduce((a, x) => a + (x.amt ? x.n * x.amt * 12 * 1e3 : 0), 0);
   const share = s => avail * (s.mix.마을연금 || 0) / 100;
   const lab = x => (x.age ? x.age + '세 이상 ' : '') + x.n + '명';
-  let h = '<tr><td><b>마을연금 대상</b></td><td colspan="' + PW_STRAT.length + '" style="font-size:13px;">' + pens.map(x => lab(x) + (x.amt ? ' · 월 ' + x.amt + '만 원' : '')).join(' / ') + ' — 모두 ' + eld + '명</td></tr>';
+  let h = '<tr><td><b>마을연금 대상</b></td><td colspan="' + PW_STRAT.length + '" style="font-size:13px;">' + pens.map(x => lab(x) + (x.amt ? ' · 월 ' + Number(x.amt).toLocaleString('ko-KR') + '천원' : '')).join(' / ') + ' — 모두 ' + eld + '명</td></tr>';
   if(need > 0){
     h += '<tr><td><b>마을연금 필요액 (연)</b><div class="text-mute" style="font-size:11.5px;font-weight:400;">인원 × 월 지급액 × 12</div></td>' + PW_STRAT.map(() => '<td ' + tdM + '>' + fmtWon(need) + '</td>').join('') + '</tr>';
     h += '<tr style="background:var(--paper-soft);"><td><b>연금 몫으로 되나?</b></td>' + PW_STRAT.map(s => {
@@ -5808,11 +5820,11 @@ function pwPenRows(avail){
     }).join('') + '</tr>';
   }
   pens.forEach(x => {
-    h += '<tr><td><b>' + lab(x) + '</b> 1인당 월' + (x.amt ? '<div class="text-mute" style="font-size:11.5px;font-weight:400;">넣은 값 월 ' + x.amt + '만 원 · 모자라면 비율대로 줄임</div>' : '<div class="text-mute" style="font-size:11.5px;font-weight:400;">지급액 안 넣음 · 남는 몫을 똑같이</div>') + '</td>' + PW_STRAT.map(s => {
+    h += '<tr><td><b>' + lab(x) + '</b> 1인당 월' + (x.amt ? '<div class="text-mute" style="font-size:11.5px;font-weight:400;">넣은 값 월 ' + Number(x.amt).toLocaleString('ko-KR') + '천원 · 모자라면 비율대로 줄임</div>' : '<div class="text-mute" style="font-size:11.5px;font-weight:400;">지급액 안 넣음 · 남는 몫을 똑같이</div>') + '</td>' + PW_STRAT.map(s => {
       const y = share(s);
       if(!y) return '<td ' + tdM + '>—</td>';
       let m;
-      if(x.amt){ m = x.amt * 1e4 * Math.min(1, need > 0 ? y / need : 0); }
+      if(x.amt){ m = x.amt * 1e3 * Math.min(1, need > 0 ? y / need : 0); }
       else { const left = Math.max(0, y - need), nn = pens.filter(z => !z.amt).reduce((a, z) => a + z.n, 0); m = nn ? left / nn / 12 : 0; }
       return '<td ' + tdM + '>' + (m ? '월 ' + fmtWon(m) : '—') + '</td>';
     }).join('') + '</tr>';
@@ -5869,7 +5881,7 @@ function memBiz(){
 function svBizCheck(){
   const pop = Math.max(0, Number(document.getElementById('biz-pop').value) || 0);
   const visit = Math.max(0, Number(document.getElementById('biz-visit').value) || 0);
-  const monthly = pop * 8000 * 2 + visit * 12000;   // 주민 월 2회 × 8천 원 + 방문객 1.2만 원 (가정)
+  const monthly = pop * 8000 * 2 + visit * 12000;   // 주민 월 2회 × 8천원 + 방문객 12천원 (가정)
   const ok = monthly >= 300_0000;
   document.getElementById('biz-result').innerHTML = `
     <div class="grid grid-4">
@@ -5879,7 +5891,7 @@ function svBizCheck(){
     <p class="text-mute" style="font-size:12.5px;margin-top:8px;">
     ${ok ? '고정비(인건비·임차·재료)를 반영한 정식 타당성 진단과 사업계획서 작성으로 넘어갈 수 있습니다.'
          : '현재 인구·방문객 규모로는 고정비를 감당하기 어렵습니다. 관광 연계·배송형(반찬공방) 업종을 먼저 검토하세요.'}
-    ※ 주민 월 2회 이용 8천 원, 방문객 1.2만 원 가정의 간이 계산입니다. <span>(예시)</span></p>`;
+    ※ 주민 월 2회 이용 8천원, 방문객 12천원 가정의 간이 계산입니다. <span>(예시)</span></p>`;
 }
 
 /* ─── 연합체·커뮤니티 ─── */
@@ -6057,7 +6069,7 @@ function fedSupportBoard(){
     if(r.months === 0) 경보.push([r.village_name, '자료 미제출', '월 실적이 한 건도 없습니다 — 자료함 사용법부터 안내']);
     else if(최신월 && r.last_month < 최신월) 경보.push([r.village_name, '보고 지연', `최근 제출 ${r.last_month} · 기준월 ${최신월}`]);
     const 수지 = (r.revenue||0) - (r.expense||0) - (r.debt||0);
-    if(r.months > 0 && 수지 < 0) 경보.push([r.village_name, '수지 마이너스', `누적 ${_fmtN(수지)}원 — 적립률·상환방식 재검토 필요`]);
+    if(r.months > 0 && 수지 < 0) 경보.push([r.village_name, '수지 마이너스', `누적 ${fmtK(수지)} — 적립률·상환방식 재검토 필요`]);
   });
 
   return `
@@ -6069,7 +6081,7 @@ function fedSupportBoard(){
     <div class="grid grid-4">
       <div class="kpi"><div class="kpi-n">${rows.length}</div><div class="kpi-l">회원조합</div><div class="kpi-sub">운영단계 ${운영중.length}곳</div></div>
       <div class="kpi"><div class="kpi-n">${_fmtN(totKwh)}</div><div class="kpi-l">누적 발전량(kWh)</div><div class="kpi-sub">제출된 달 기준</div></div>
-      <div class="kpi"><div class="kpi-n">${_fmtN(totRev/10000)}</div><div class="kpi-l">누적 정산금(만원)</div><div class="kpi-sub">회원조합 수입</div></div>
+      <div class="kpi"><div class="kpi-n">${_fmtK(totRev)}</div><div class="kpi-l">누적 정산금(천원)</div><div class="kpi-sub">회원조합 수입</div></div>
       <div class="kpi"><div class="kpi-n">${미처리}</div><div class="kpi-l">미처리 지원요청</div><div class="kpi-sub"><a href="#/mem/fedqueue" style="color:var(--primary);">처리하러 가기</a></div></div>
     </div>
 
@@ -6498,7 +6510,7 @@ const FIN_PAGES = ['finstat', 'fedfinstat'];
 const DEMO_FINDIST = {"fin":{"ok":true,"scope":"coop","village_id":0,"statements":{"base":{"village_id":14,"asset_cost":500000000,"useful_life":20,"loan_principal":420000000,"loan_rate":0.025,"equity":80000000,"opening_cash":15000000,"note":"체험 예시 — 300kW 가상 조합","updated_at":"2026-11-25T00:00:00+09:00","updated_by":0,"opening_cash_derived":false},"months":[{"month":"2026-01","kwh":21450,"매출액":3539250,"운영비":1480000,"감가상각비":2083333,"영업이익":-24083,"이자비용":875000,"당기순이익":-899083,"원금상환":2333333,"원리금":3208333,"미지급이자":0,"현금":13850917,"유형자산":497916667,"자산총계":511767584,"차입금":417666667,"부채총계":417666667,"자본금":80000000,"이익잉여금":-899083,"자본총계":79100917,"통장잔액":0},{"month":"2026-02","kwh":25350,"매출액":4182750,"운영비":1480000,"감가상각비":2083333,"영업이익":619417,"이자비용":870139,"당기순이익":-250722,"원금상환":2338194,"원리금":3208333,"미지급이자":0,"현금":13345334,"유형자산":495833333,"자산총계":509178667,"차입금":415328473,"부채총계":415328473,"자본금":80000000,"이익잉여금":-1149806,"자본총계":78850194,"통장잔액":0},{"month":"2026-03","kwh":33150,"매출액":5469750,"운영비":1480000,"감가상각비":2083333,"영업이익":1906417,"이자비용":865268,"당기순이익":1041149,"원금상환":2343065,"원리금":3208333,"미지급이자":0,"현금":14126751,"유형자산":493750000,"자산총계":507876751,"차입금":412985408,"부채총계":412985408,"자본금":80000000,"이익잉여금":-108657,"자본총계":79891343,"통장잔액":0},{"month":"2026-04","kwh":37050,"매출액":6113250,"운영비":1480000,"감가상각비":2083333,"영업이익":2549917,"이자비용":860386,"당기순이익":1689530,"원금상환":2347947,"원리금":3208333,"미지급이자":0,"현금":15551668,"유형자산":491666667,"자산총계":507218335,"차입금":410637461,"부채총계":410637461,"자본금":80000000,"이익잉여금":1580874,"자본총계":81580874,"통장잔액":0},{"month":"2026-05","kwh":40950,"매출액":6756750,"운영비":1480000,"감가상각비":2083333,"영업이익":3193417,"이자비용":855495,"당기순이익":2337922,"원금상환":2352838,"원리금":3208333,"미지급이자":0,"현금":17620085,"유형자산":489583333,"자산총계":507203418,"차입금":408284623,"부채총계":408284623,"자본금":80000000,"이익잉여금":3918796,"자본총계":83918796,"통장잔액":0},{"month":"2026-06","kwh":37050,"매출액":6113250,"운영비":1480000,"감가상각비":2083333,"영업이익":2549917,"이자비용":850593,"당기순이익":1699324,"원금상환":2357740,"원리금":3208333,"미지급이자":0,"현금":19045002,"유형자산":487500000,"자산총계":506545002,"차입금":405926882,"부채총계":405926882,"자본금":80000000,"이익잉여금":5618120,"자본총계":85618120,"통장잔액":0},{"month":"2026-07","kwh":33150,"매출액":5469750,"운영비":1480000,"감가상각비":2083333,"영업이익":1906417,"이자비용":845681,"당기순이익":1060736,"원금상환":2362652,"원리금":3208333,"미지급이자":0,"현금":19826419,"유형자산":485416667,"자산총계":505243086,"차입금":403564230,"부채총계":403564230,"자본금":80000000,"이익잉여금":6678855,"자본총계":86678855,"통장잔액":0},{"month":"2026-08","kwh":37050,"매출액":6113250,"운영비":1480000,"감가상각비":2083333,"영업이익":2549917,"이자비용":840759,"당기순이익":1709158,"원금상환":2367574,"원리금":3208333,"미지급이자":0,"현금":21251336,"유형자산":483333333,"자산총계":504584669,"차입금":401196656,"부채총계":401196656,"자본금":80000000,"이익잉여금":8388013,"자본총계":88388013,"통장잔액":0},{"month":"2026-09","kwh":35100,"매출액":5791500,"운영비":1480000,"감가상각비":2083333,"영업이익":2228167,"이자비용":835826,"당기순이익":1392340,"원금상환":2372507,"원리금":3208333,"미지급이자":0,"현금":22354503,"유형자산":481250000,"자산총계":503604503,"차입금":398824150,"부채총계":398824150,"자본금":80000000,"이익잉여금":9780353,"자본총계":89780353,"통장잔액":0},{"month":"2026-10","kwh":33150,"매출액":5469750,"운영비":1480000,"감가상각비":2083333,"영업이익":1906417,"이자비용":830884,"당기순이익":1075533,"원금상환":2377449,"원리금":3208333,"미지급이자":0,"현금":23135920,"유형자산":479166667,"자산총계":502302587,"차입금":396446700,"부채총계":396446700,"자본금":80000000,"이익잉여금":10855886,"자본총계":90855886,"통장잔액":0},{"month":"2026-11","kwh":27300,"매출액":4504500,"운영비":1480000,"감가상각비":2083333,"영업이익":941167,"이자비용":825931,"당기순이익":115236,"원금상환":2382402,"원리금":3208333,"미지급이자":0,"현금":22952087,"유형자산":477083333,"자산총계":500035420,"차입금":394064298,"부채총계":394064298,"자본금":80000000,"이익잉여금":10971122,"자본총계":90971122,"통장잔액":0},{"month":"2026-12","kwh":29250,"매출액":4826250,"운영비":1480000,"감가상각비":2083333,"영업이익":1262917,"이자비용":820967,"당기순이익":441949,"원금상환":2387366,"원리금":3208333,"미지급이자":0,"현금":23090004,"유형자산":475000000,"자산총계":498090004,"차입금":391676932,"부채총계":391676932,"자본금":80000000,"이익잉여금":11413072,"자본총계":91413072,"통장잔액":0}],"cumulative":{"월수":12,"기간":"2026-01 ~ 2026-12","발전량":390000,"매출액":64350000,"운영비":17760000,"감가상각비":25000000,"영업이익":21590000,"이자비용":10176928,"당기순이익":11413072,"원리금":38499996,"원금상환":28323068,"현금":23090004,"유형자산":475000000,"자산총계":498090004,"차입금":391676932,"미지급이자":0,"부채총계":391676932,"자본금":80000000,"이익잉여금":11413072,"자본총계":91413072,"대차차액":15000000}},"findings":[{"급":"high","제목":"부채비율 428%","한줄":"자본 대비 차입이 지나치게 큽니다.","설명":"조기상환 재원을 배당보다 앞세우고, 추가 출자·마을기금 증자를 총회에 올리세요.","근거":["배당"]},{"급":"mid","제목":"내부유보 17.7% (권고 30~50%)","한줄":"초기 5년은 수익의 30~50%를 쌓아야 6년차 수지 마이너스를 넘깁니다.","설명":"행안부 계산으로 연매출 2억 기준 6년차에 약 400만원 마이너스가 납니다. 지금 배당을 늘리면 그때 갚을 곳이 없습니다.","근거":["적립","배당"]}]},"finbase":{"village_id":0,"asset_cost":500000000,"useful_life":20,"loan_principal":420000000,"loan_rate":0.025,"equity":80000000,"opening_cash":15000000,"note":"체험 예시 — 300kW 가상 조합","updated_at":"2026-11-25T00:00:00+09:00","updated_by":0},"dist":{"ok":true,"solve":{"이미_가능":false,"필요조치":[{"항목":"수선충당 요율","값":"5.8%","확정여부":"총회 의결로 정할 수 있음"}],"적용":{"subsidy_rate":0.0,"policy_term":19,"repair_rate":0.058},"기준안":{"사업기간_운영가능":false,"첫_부도연차":12,"최저_운전자금":-4426839,"최저DSCR":1.16,"손익분기_연매출":38728035,"현재_연매출":64350000,"감당가능_연원리금":46590000,"현재_연원리금":28039458,"필요_수선충당률":0.0532,"현재_수선충당률":0.04}},"plan":{"village_id":14,"village_name":"햇살마을협동조합(체험 예시)","capacity":"300 kW","policy":{"policy_rate":0.025,"subsidy_rate":0.0,"policy_grace":1,"policy_term":19,"local_rate":0.045,"local_term":10,"om_rate":0.06,"ins_rate":0.02,"sys_rate":0.02,"land_rate":0.0,"tax_rate":0.01,"labor_month":0,"repair_rate":0.058,"work_cap_months":3,"legal_reserve":0.1,"biz_share":0.6,"degrade":0.005,"opex_infl":0.02,"major_year":12,"major_rate":0.08,"village_id":14,"policy_loan":420000000,"local_loan":0,"updated_at":null},"실적월":12,"연매출기준":64350000,"연실비기준":17760000,"일회성비용":0,"실부담금리":0.025,"정책융자원리금":28039458,"자부담융자원리금":0,"years":[{"연차":1,"매출":64350000,"원리금":10500000,"운영실비":17760000,"①원리금":10500000,"①부족":0,"②운영관리비":24709800,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3732300,"운전자금적립":3217500,"법정적립금":2914020,"③공동사업":15735708,"④배당":10490472,"대수선":0,"수선적립잔액":3732300,"운전자금잔액":3217500,"DSCR":4.44,"판정":"정상"},{"연차":2,"매출":64028250,"원리금":28039458,"운영실비":18115200,"①원리금":28039458,"①부족":0,"②운영관리비":23140138,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3713638,"운전자금적립":1311300,"법정적립금":1284865,"③공동사업":6938273,"④배당":4625515,"대수선":0,"수선적립잔액":7445938,"운전자금잔액":4528800,"DSCR":1.64,"판정":"정상"},{"연차":3,"매출":63708109,"원리금":28039458,"운영실비":18477504,"①원리금":28039458,"①부족":0,"②운영관리비":22263150,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3695070,"운전자금적립":90576,"법정적립금":1340550,"③공동사업":7238970,"④배당":4825980,"대수선":0,"수선적립잔액":11141008,"운전자금잔액":4619376,"DSCR":1.61,"판정":"정상"},{"연차":4,"매출":63389568,"원리금":28039458,"운영실비":18847054,"①원리금":28039458,"①부족":0,"②운영관리비":22616037,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3676595,"운전자금적립":92388,"법정적립금":1273407,"③공동사업":6876400,"④배당":4584266,"대수선":0,"수선적립잔액":14817603,"운전자금잔액":4711764,"DSCR":1.59,"판정":"정상"},{"연차":5,"매출":63072620,"원리금":28039458,"운영실비":19223995,"①원리금":28039458,"①부족":0,"②운영관리비":22976442,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3658212,"운전자금적립":94235,"법정적립금":1205672,"③공동사업":6510629,"④배당":4340419,"대수선":0,"수선적립잔액":18475815,"운전자금잔액":4805999,"DSCR":1.56,"판정":"정상"},{"연차":6,"매출":62757257,"원리금":28039458,"운영실비":19608475,"①원리금":28039458,"①부족":0,"②운영관리비":23344516,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3639921,"운전자금적립":96120,"법정적립금":1137328,"③공동사업":6141573,"④배당":4094382,"대수선":0,"수선적립잔액":22115736,"운전자금잔액":4902119,"DSCR":1.54,"판정":"정상"},{"연차":7,"매출":62443471,"원리금":28039458,"운영실비":20000645,"①원리금":28039458,"①부족":0,"②운영관리비":23720408,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3621721,"운전자금적립":98042,"법정적립금":1068360,"③공동사업":5769146,"④배당":3846098,"대수선":0,"수선적립잔액":25737457,"운전자금잔액":5000161,"DSCR":1.51,"판정":"정상"},{"연차":8,"매출":62131254,"원리금":28039458,"운영실비":20400657,"①원리금":28039458,"①부족":0,"②운영관리비":24104274,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3603613,"운전자금적립":100003,"법정적립금":998752,"③공동사업":5393262,"④배당":3595508,"대수선":0,"수선적립잔액":29341070,"운전자금잔액":5100164,"DSCR":1.49,"판정":"정상"},{"연차":9,"매출":61820597,"원리금":28039458,"운영실비":20808671,"①원리금":28039458,"①부족":0,"②운영관리비":24496269,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3585595,"운전자금적립":102004,"법정적립금":928487,"③공동사업":5013830,"④배당":3342553,"대수선":0,"수선적립잔액":32926665,"운전자금잔액":5202168,"DSCR":1.46,"판정":"정상"},{"연차":10,"매출":61511494,"원리금":28039458,"운영실비":21224844,"①원리금":28039458,"①부족":0,"②운영관리비":24896554,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3567667,"운전자금적립":104043,"법정적립금":857548,"③공동사업":4630760,"④배당":3087174,"대수선":0,"수선적립잔액":36494332,"운전자금잔액":5306211,"DSCR":1.44,"판정":"정상"},{"연차":11,"매출":61203937,"원리금":28039458,"운영실비":21649341,"①원리금":28039458,"①부족":0,"②운영관리비":25305293,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3549828,"운전자금적립":106124,"법정적립금":785919,"③공동사업":4243960,"④배당":2829307,"대수선":0,"수선적립잔액":40044160,"운전자금잔액":5412335,"DSCR":1.41,"판정":"정상"},{"연차":12,"매출":60897917,"원리금":28039458,"운영실비":22082328,"①원리금":28039458,"①부족":0,"②운영관리비":25722654,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3532079,"운전자금적립":108247,"법정적립금":713581,"③공동사업":3853335,"④배당":2568890,"대수선":40000000,"수선적립잔액":3576239,"운전자금잔액":5520582,"DSCR":1.38,"판정":"정상"},{"연차":13,"매출":60593428,"원리금":28039458,"운영실비":22523974,"①원리금":28039458,"①부족":0,"②운영관리비":26148805,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3514419,"운전자금적립":110412,"법정적립금":640516,"③공동사업":3458789,"④배당":2305859,"대수선":0,"수선적립잔액":7090658,"운전자금잔액":5630994,"DSCR":1.36,"판정":"정상"},{"연차":14,"매출":60290460,"원리금":28039458,"운영실비":22974454,"①원리금":28039458,"①부족":0,"②운영관리비":26583920,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3496847,"운전자금적립":112619,"법정적립금":566708,"③공동사업":3060224,"④배당":2040150,"대수선":0,"수선적립잔액":10587505,"운전자금잔액":5743613,"DSCR":1.33,"판정":"정상"},{"연차":15,"매출":59989008,"원리금":28039458,"운영실비":23433943,"①원리금":28039458,"①부족":0,"②운영관리비":27028178,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3479362,"운전자금적립":114873,"법정적립금":492137,"③공동사업":2657541,"④배당":1771694,"대수선":0,"수선적립잔액":14066867,"운전자금잔액":5858486,"DSCR":1.3,"판정":"정상"},{"연차":16,"매출":59689063,"원리금":28039458,"운영실비":23902622,"①원리금":28039458,"①부족":0,"②운영관리비":27481757,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3461966,"운전자금적립":117169,"법정적립금":416785,"③공동사업":2250638,"④배당":1500425,"대수선":0,"수선적립잔액":17528833,"운전자금잔액":5975655,"DSCR":1.28,"판정":"정상"},{"연차":17,"매출":59390618,"원리금":28039458,"운영실비":24380674,"①원리금":28039458,"①부족":0,"②운영관리비":27944843,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3444656,"운전자금적립":119514,"법정적립금":340632,"③공동사업":1839411,"④배당":1226273,"대수선":0,"수선적립잔액":20973489,"운전자금잔액":6095169,"DSCR":1.25,"판정":"정상"},{"연차":18,"매출":59093665,"원리금":28039458,"운영실비":24868288,"①원리금":28039458,"①부족":0,"②운영관리비":28417623,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3427433,"운전자금적립":121903,"법정적립금":263658,"③공동사업":1423755,"④배당":949170,"대수선":0,"수선적립잔액":24400922,"운전자금잔액":6217072,"DSCR":1.22,"판정":"정상"},{"연차":19,"매출":58798196,"원리금":28039458,"운영실비":25365653,"①원리금":28039458,"①부족":0,"②운영관리비":28900290,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3410295,"운전자금적립":124341,"법정적립금":185845,"③공동사업":1003562,"④배당":669041,"대수선":0,"수선적립잔액":27811217,"운전자금잔액":6341413,"DSCR":1.19,"판정":"정상"},{"연차":20,"매출":58504205,"원리금":28039458,"운영실비":25872966,"①원리금":28039458,"①부족":0,"②운영관리비":29393039,"②부족":0,"필수부족":0,"적립부족":0,"수선충당":3393244,"운전자금적립":126829,"법정적립금":107171,"③공동사업":578722,"④배당":385815,"대수선":0,"수선적립잔액":31204461,"운전자금잔액":6468242,"DSCR":1.16,"판정":"정상"}],"누적":{"매출":1227663117,"①원리금":543249702,"②운영관리비":509193990,"③공동사업":94618488,"④배당":63078991,"법정적립금":17521941},"판정":{"사업기간_운영가능":true,"첫_부도연차":null,"최저_운전자금":3217500,"최저DSCR":1.16,"손익분기_연매출":38728035,"현재_연매출":64350000,"감당가능_연원리금":46590000,"현재_연원리금":28039458,"필요_수선충당률":0.0532,"현재_수선충당률":0.058},"대안":[]},"findings":[{"급":"low","제목":"사업기간 20년 내내 발전수익으로 감당됩니다","한줄":"최저 DSCR 1.16 · 최저 운전자금 3,217,500원.","설명":"우선순위대로 채우고 남는 것만 배당으로 갑니다. 이 순서를 총회 의결로 못 박아 두세요.","근거":["배분","배당"]},{"급":"mid","제목":"이차보전을 넣지 않고 계산했습니다","한줄":"정책융자 실부담 금리 2.50% 그대로입니다.","설명":"전남광주 민심정책은 협동조합 정책자금 2.5% 이차보전을 추진하고 있습니다(확정 아님). 적용되면 원리금이 크게 줄어드니, 확정 여부를 지자체에 확인하고 화면에서 켜 보세요.","근거":["배분"]},{"급":"mid","제목":"최저 DSCR 1.16","한줄":"발전량이 나쁜 해가 한 번 오면 바로 빠듯해집니다.","설명":"수선충당과 운전자금을 먼저 채우고, 배당은 그 뒤 남는 것으로만 하세요.","근거":["적립","배당"]}]}};
 function _isDemoUser(){ const u = currentUser(); return !!(u && !u.unified && !u.preview); }
 const DEMO_FIN_NOTE = `<div class="card" style="background:#FFF7E0;border:1px solid #EAD9A0;margin-bottom:14px;padding:10px 14px;font-size:13.5px;">
-  🌱 <b>체험 예시 값</b> — 가상 조합(300kW, 총사업비 5억 원, 출자금 8,000만 원, 융자 4.2억 원 연 2.5%, 연 39만 kWh)으로 서버가 계산한 화면입니다. 저장은 되지 않습니다. 우리 조합 숫자로 보려면 가입 후 로그인하세요.</div>`;
+  🌱 <b>체험 예시 값</b> — 가상 조합(300kW, 총사업비 500,000천원, 출자금 80,000천원, 융자 420,000천원 연 2.5%, 연 39만 kWh)으로 서버가 계산한 화면입니다. 저장은 되지 않습니다. 우리 조합 숫자로 보려면 가입 후 로그인하세요.</div>`;
 let _FIN = {stat:null, base:null, list:null, all:null, 때:null, 로딩:false, 실데이터:false, 예시:false};
 
 async function finLoad(page, force){
@@ -6687,7 +6699,7 @@ function memFinStat(){
   const S = _FIN.stat;
   if(!S || !S.statements) return finNotReady('📊 재무제표·컨설팅');
   const st = S.statements, c = st.cumulative, b = st.base, ms = st.months;
-  const 억 = v => (v / 100000000).toFixed(2) + '억';
+  const 억 = v => fmtK(v);   // 12-06 천원 통일(옛: 「1.23억」)
   const dscr = c['원리금'] ? ((c['영업이익'] + c['감가상각비']) / c['원리금']) : null;
   const 부채비율 = c['자본총계'] > 0 ? ((c['부채총계'] || c['차입금']) / c['자본총계'] * 100) : null;
   return `
@@ -6703,12 +6715,12 @@ function memFinStat(){
       <div class="card-title"><h3 class="serif">⚙️ 재무제표 기초값</h3>
         <span class="badge badge-mute">한 번만 넣으면 됩니다</span></div>
       <div class="grid grid-3">
-        <label class="fld"><span>설비 취득원가(원)</span><input id="fb-asset" type="number" value="${b.asset_cost}"></label>
+        <label class="fld"><span>설비 취득원가(천원)</span><input id="fb-asset" type="number" value="${_finK(b.asset_cost)}"></label>
         <label class="fld"><span>내용연수(년)</span><input id="fb-life" type="number" value="${b.useful_life}"></label>
-        <label class="fld"><span>차입금 원금(원)</span><input id="fb-loan" type="number" value="${b.loan_principal}"></label>
+        <label class="fld"><span>차입금 원금(천원)</span><input id="fb-loan" type="number" value="${_finK(b.loan_principal)}"></label>
         <label class="fld"><span>차입 이자율(연, 0.025=2.5%)</span><input id="fb-rate" type="number" step="0.001" value="${b.loan_rate}"></label>
-        <label class="fld"><span>출자금 총액(원)</span><input id="fb-equity" type="number" value="${b.equity}"></label>
-        <label class="fld"><span>기초 현금(원)</span><input id="fb-cash" type="number" value="${b.opening_cash}"
+        <label class="fld"><span>출자금 총액(천원)</span><input id="fb-equity" type="number" value="${_finK(b.equity)}"></label>
+        <label class="fld"><span>기초 현금(천원)</span><input id="fb-cash" type="number" value="${_finK(b.opening_cash)}"
           ${b.opening_cash_derived ? 'placeholder="비우면 자동"' : ''}></label>
       </div>
       <p class="text-mute" style="font-size:12px;margin-top:0;">
@@ -6723,44 +6735,44 @@ function memFinStat(){
         <div class="kpi-l">누적 당기순이익</div><div class="kpi-sub">감가상각·이자 반영</div></div>
       <div class="kpi"><div class="kpi-n">${dscr === null ? '—' : dscr.toFixed(2)}</div><div class="kpi-l">DSCR (상환능력)</div><div class="kpi-sub">1.2 이상 권장</div></div>
       <div class="kpi"><div class="kpi-n">${부채비율 === null ? '—' : Math.round(부채비율) + '%'}</div><div class="kpi-l">부채비율</div>
-        <div class="kpi-sub">부채총계 ÷ 자본총계${(c['미지급이자']||0) > 0 ? ' · <span style="color:var(--danger);">미지급이자 ' + _fmtN(c['미지급이자']) + '원</span>' : ''}</div></div>
+        <div class="kpi-sub">부채총계 ÷ 자본총계${(c['미지급이자']||0) > 0 ? ' · <span style="color:var(--danger);">미지급이자 ' + fmtK(c['미지급이자']) + '</span>' : ''}</div></div>
     </div>
 
     `)}
     ${dtPane('finstat', 'report', `
     <div class="card mt-20">
-      <div class="card-title"><h3 class="serif">📄 월별 손익계산서</h3><span class="badge badge-success">서버 계산</span></div>
+      <div class="card-title"><h3 class="serif">📄 월별 손익계산서</h3><span class="badge badge-success">서버 계산 · 단위: 천원</span></div>
       <table class="tbl">
         <thead><tr><th>월</th><th class="num">발전(kWh)</th><th class="num">매출액</th><th class="num">운영비</th>
           <th class="num">감가상각비</th><th class="num">영업이익</th><th class="num">이자비용</th><th class="num">당기순이익</th></tr></thead>
         <tbody>${ms.map(m => `<tr><td><b>${escapeHtml(m.month)}</b></td>
-          <td class="num">${_fmtN(m.kwh)}</td><td class="num">${_fmtN(m['매출액'])}</td>
-          <td class="num">${_fmtN(m['운영비'])}</td><td class="num">${_fmtN(m['감가상각비'])}</td>
-          <td class="num" style="color:${m['영업이익']<0?'var(--danger)':'inherit'};">${_fmtN(m['영업이익'])}</td>
-          <td class="num">${_fmtN(m['이자비용'])}</td>
-          <td class="num" style="color:${m['당기순이익']<0?'var(--danger)':'inherit'};"><b>${_fmtN(m['당기순이익'])}</b></td></tr>`).join('')}
-          <tr class="total"><td>누계</td><td class="num">${_fmtN(c['발전량'])}</td><td class="num">${_fmtN(c['매출액'])}</td>
-            <td class="num">${_fmtN(c['운영비'])}</td><td class="num">${_fmtN(c['감가상각비'])}</td>
-            <td class="num">${_fmtN(c['영업이익'])}</td><td class="num">${_fmtN(c['이자비용'])}</td>
-            <td class="num"><b>${_fmtN(c['당기순이익'])}</b></td></tr>
+          <td class="num">${_fmtN(m.kwh)}</td><td class="num">${_fmtK(m['매출액'])}</td>
+          <td class="num">${_fmtK(m['운영비'])}</td><td class="num">${_fmtK(m['감가상각비'])}</td>
+          <td class="num" style="color:${m['영업이익']<0?'var(--danger)':'inherit'};">${_fmtK(m['영업이익'])}</td>
+          <td class="num">${_fmtK(m['이자비용'])}</td>
+          <td class="num" style="color:${m['당기순이익']<0?'var(--danger)':'inherit'};"><b>${_fmtK(m['당기순이익'])}</b></td></tr>`).join('')}
+          <tr class="total"><td>누계</td><td class="num">${_fmtN(c['발전량'])}</td><td class="num">${_fmtK(c['매출액'])}</td>
+            <td class="num">${_fmtK(c['운영비'])}</td><td class="num">${_fmtK(c['감가상각비'])}</td>
+            <td class="num">${_fmtK(c['영업이익'])}</td><td class="num">${_fmtK(c['이자비용'])}</td>
+            <td class="num"><b>${_fmtK(c['당기순이익'])}</b></td></tr>
         </tbody>
       </table>
     </div>
 
     <div class="card mt-20">
-      <div class="card-title"><h3 class="serif">🏛 월말 재무상태표</h3></div>
+      <div class="card-title"><h3 class="serif">🏛 월말 재무상태표</h3><span class="badge badge-mute">단위: 천원</span></div>
       <table class="tbl">
         <thead><tr><th>월</th><th class="num">현금</th><th class="num">유형자산</th><th class="num">자산총계</th>
           <th class="num">차입금</th><th class="num">미지급이자</th><th class="num">부채총계</th>
           <th class="num">자본금</th><th class="num">이익잉여금</th><th class="num">자본총계</th></tr></thead>
         <tbody>${ms.map(m => `<tr><td><b>${escapeHtml(m.month)}</b></td>
-          <td class="num">${_fmtN(m['현금'])}</td><td class="num">${_fmtN(m['유형자산'])}</td>
-          <td class="num"><b>${_fmtN(m['자산총계'])}</b></td><td class="num">${_fmtN(m['차입금'])}</td>
-          <td class="num" style="color:${(m['미지급이자']||0)>0?'var(--danger)':'inherit'};">${_fmtN(m['미지급이자']||0)}</td>
-          <td class="num"><b>${_fmtN(m['부채총계']||m['차입금'])}</b></td>
-          <td class="num">${_fmtN(m['자본금'])}</td>
-          <td class="num" style="color:${m['이익잉여금']<0?'var(--danger)':'inherit'};">${_fmtN(m['이익잉여금'])}</td>
-          <td class="num"><b>${_fmtN(m['자본총계'])}</b></td></tr>`).join('')}</tbody>
+          <td class="num">${_fmtK(m['현금'])}</td><td class="num">${_fmtK(m['유형자산'])}</td>
+          <td class="num"><b>${_fmtK(m['자산총계'])}</b></td><td class="num">${_fmtK(m['차입금'])}</td>
+          <td class="num" style="color:${(m['미지급이자']||0)>0?'var(--danger)':'inherit'};">${_fmtK(m['미지급이자']||0)}</td>
+          <td class="num"><b>${_fmtK(m['부채총계']||m['차입금'])}</b></td>
+          <td class="num">${_fmtK(m['자본금'])}</td>
+          <td class="num" style="color:${m['이익잉여금']<0?'var(--danger)':'inherit'};">${_fmtK(m['이익잉여금'])}</td>
+          <td class="num"><b>${_fmtK(m['자본총계'])}</b></td></tr>`).join('')}</tbody>
       </table>
       <p class="text-mute" style="font-size:12px;margin:6px 0 0;">
         대차 검산: 자산총계 − 부채 − 자본 = <b>${_fmtN(c['대차차액'])}원</b>
@@ -6781,15 +6793,17 @@ function memFinStat(){
   `;
 }
 
+function _finK(won){ return won === '' || won == null ? '' : Math.round(Number(won) / 1000); }   // 재무제표 기초값: 서버 원 → 칸 천원
 async function finBaseSave(){
   if(!REAL_API){ toast('체험 모드에서는 저장되지 않습니다.'); return; }
   const g = id => (document.getElementById(id) || {}).value;
+  const gw = id => { const v = g(id); return v === '' || v == null ? v : String(Math.round(Number(v) * 1000)); };   // 12-06 칸은 천원, 서버는 원
   try{
     const res = await fetch('/api/my/finbase', {method:'POST', credentials:'same-origin',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({asset_cost:g('fb-asset'), useful_life:g('fb-life'),
-        loan_principal:g('fb-loan'), loan_rate:g('fb-rate'), equity:g('fb-equity'),
-        opening_cash:g('fb-cash')})});
+      body: JSON.stringify({asset_cost:gw('fb-asset'), useful_life:g('fb-life'),
+        loan_principal:gw('fb-loan'), loan_rate:g('fb-rate'), equity:gw('fb-equity'),
+        opening_cash:gw('fb-cash')})});
     const j = await res.json();
     if(!j.ok){ toast('저장하지 못했습니다.'); return; }
     toast('기초값을 저장했습니다. 다시 계산합니다.');
@@ -6809,26 +6823,26 @@ function fedFinStat(){
     </div>
     ${fedMoneyBar('연합회')}
     <div class="grid grid-4">
-      <div class="kpi"><div class="kpi-n">${_fmtN(c['회비수입'])}</div><div class="kpi-l">회비 수입(원)</div>
-        <div class="kpi-sub">부과 ${_fmtN(c['회비부과'])} · 미수 ${_fmtN(c['미수회비'])}</div></div>
-      <div class="kpi"><div class="kpi-n">${_fmtN(c['공동사업수입'])}</div><div class="kpi-l">공동사업 수입(원)</div></div>
-      <div class="kpi"><div class="kpi-n">${_fmtN(c['사무국비용'])}</div><div class="kpi-l">사무국 비용(원)</div></div>
-      <div class="kpi"><div class="kpi-n" style="color:${c['당기순이익']<0?'var(--danger)':'var(--primary)'};">${_fmtN(c['당기순이익'])}</div>
-        <div class="kpi-l">당기순이익(원)</div><div class="kpi-sub">기말 적립금 ${_fmtN(c['현금'])}</div></div>
+      <div class="kpi"><div class="kpi-n">${_fmtK(c['회비수입'])}</div><div class="kpi-l">회비 수입(천원)</div>
+        <div class="kpi-sub">부과 ${_fmtK(c['회비부과'])} · 미수 ${_fmtK(c['미수회비'])}</div></div>
+      <div class="kpi"><div class="kpi-n">${_fmtK(c['공동사업수입'])}</div><div class="kpi-l">공동사업 수입(천원)</div></div>
+      <div class="kpi"><div class="kpi-n">${_fmtK(c['사무국비용'])}</div><div class="kpi-l">사무국 비용(천원)</div></div>
+      <div class="kpi"><div class="kpi-n" style="color:${c['당기순이익']<0?'var(--danger)':'var(--primary)'};">${_fmtK(c['당기순이익'])}</div>
+        <div class="kpi-l">당기순이익(천원)</div><div class="kpi-sub">기말 적립금 ${_fmtK(c['현금'])}</div></div>
     </div>
     <div class="card mt-20">
-      <div class="card-title"><h3 class="serif">📄 월별 손익 (${escapeHtml(c['기간'] || '—')})</h3><span class="badge badge-success">서버 계산</span></div>
+      <div class="card-title"><h3 class="serif">📄 월별 손익 (${escapeHtml(c['기간'] || '—')})</h3><span class="badge badge-success">서버 계산 · 단위: 천원</span></div>
       ${ms.length ? `<table class="tbl">
         <thead><tr><th>월</th><th class="num">회비 부과</th><th class="num">회비 수납</th><th class="num">공동사업 수입</th>
           <th class="num">사무국 비용</th><th class="num">당기순이익</th><th class="num">누적 적립금</th></tr></thead>
         <tbody>${ms.map(m => `<tr><td><b>${escapeHtml(m.month)}</b></td>
-          <td class="num">${_fmtN(m['회비부과'])}</td><td class="num">${_fmtN(m['회비수입'])}</td>
-          <td class="num">${_fmtN(m['공동사업수입'])}</td><td class="num">${_fmtN(m['사무국비용'])}</td>
-          <td class="num" style="color:${m['당기순이익']<0?'var(--danger)':'inherit'};"><b>${_fmtN(m['당기순이익'])}</b></td>
-          <td class="num">${_fmtN(m['누적적립금'])}</td></tr>`).join('')}
-          <tr class="total"><td>누계</td><td class="num">${_fmtN(c['회비부과'])}</td><td class="num">${_fmtN(c['회비수입'])}</td>
-            <td class="num">${_fmtN(c['공동사업수입'])}</td><td class="num">${_fmtN(c['사무국비용'])}</td>
-            <td class="num"><b>${_fmtN(c['당기순이익'])}</b></td><td class="num">${_fmtN(c['현금'])}</td></tr>
+          <td class="num">${_fmtK(m['회비부과'])}</td><td class="num">${_fmtK(m['회비수입'])}</td>
+          <td class="num">${_fmtK(m['공동사업수입'])}</td><td class="num">${_fmtK(m['사무국비용'])}</td>
+          <td class="num" style="color:${m['당기순이익']<0?'var(--danger)':'inherit'};"><b>${_fmtK(m['당기순이익'])}</b></td>
+          <td class="num">${_fmtK(m['누적적립금'])}</td></tr>`).join('')}
+          <tr class="total"><td>누계</td><td class="num">${_fmtK(c['회비부과'])}</td><td class="num">${_fmtK(c['회비수입'])}</td>
+            <td class="num">${_fmtK(c['공동사업수입'])}</td><td class="num">${_fmtK(c['사무국비용'])}</td>
+            <td class="num"><b>${_fmtK(c['당기순이익'])}</b></td><td class="num">${_fmtK(c['현금'])}</td></tr>
         </tbody></table>` : '<p class="text-mute" style="margin:0;">회비·공동사업 기록이 아직 없습니다.</p>'}
     </div>
     ${finFindingsCard(S.findings)}
@@ -6869,7 +6883,7 @@ function admConsult(){
   const rows = (fin && fin.items) || [];
   const fed = fin && fin.fed && fin.fed.cumulative;
   const 경보조합 = rows.filter(r => (r.경보 || []).length);
-  const 억 = v => (v/100000000).toFixed(2);
+  const 억 = v => _fmtK(v);   // 12-06 천원 통일(옛 이름 그대로, 값은 천원)
   return `
     <div class="sec-head">
       <h1>🧾 컨설팅 보고서·회원 재무</h1>
@@ -6907,30 +6921,30 @@ function admConsult(){
     </div>
 
     <div class="card mt-20">
-      <div class="card-title"><h3 class="serif">📊 회원조합 재무 요약</h3><span class="badge badge-mute">서버 계산</span></div>
+      <div class="card-title"><h3 class="serif">📊 회원조합 재무 요약</h3><span class="badge badge-mute">서버 계산 · 단위: 천원</span></div>
       ${rows.length ? `<table class="tbl">
-        <thead><tr><th>조합</th><th>설비</th><th>단계</th><th class="num">월수</th><th class="num">매출액(억)</th>
-          <th class="num">영업이익</th><th class="num">당기순이익</th><th class="num">차입금(억)</th><th>경보</th></tr></thead>
+        <thead><tr><th>조합</th><th>설비</th><th>단계</th><th class="num">월수</th><th class="num">매출액</th>
+          <th class="num">영업이익</th><th class="num">당기순이익</th><th class="num">차입금</th><th>경보</th></tr></thead>
         <tbody>${rows.map(r => { const c = r.cumulative || {};
           return `<tr><td><strong>${escapeHtml(r.village_name)}</strong></td>
           <td>${escapeHtml(r.capacity||'')}</td><td><span class="badge badge-info">${escapeHtml(r.phase||'')}</span></td>
           <td class="num">${c['월수']||0}</td><td class="num">${억(c['매출액']||0)}</td>
-          <td class="num" style="color:${(c['영업이익']||0)<0?'var(--danger)':'inherit'};">${_fmtN(c['영업이익']||0)}</td>
-          <td class="num" style="color:${(c['당기순이익']||0)<0?'var(--danger)':'inherit'};">${_fmtN(c['당기순이익']||0)}</td>
+          <td class="num" style="color:${(c['영업이익']||0)<0?'var(--danger)':'inherit'};">${_fmtK(c['영업이익']||0)}</td>
+          <td class="num" style="color:${(c['당기순이익']||0)<0?'var(--danger)':'inherit'};">${_fmtK(c['당기순이익']||0)}</td>
           <td class="num">${억(c['차입금']||0)}</td>
           <td>${(r.경보||[]).length ? (r.경보||[]).map(x => `<span class="badge badge-danger" style="margin:1px;">${escapeHtml(x.제목)}</span>`).join('') : '<span class="badge badge-success">양호</span>'}</td>
           </tr>`; }).join('')}</tbody></table>` : '<p class="text-mute" style="margin:0;">회원조합 실적이 없습니다.</p>'}
     </div>
 
     ${fed ? `<div class="card mt-20">
-      <div class="card-title"><h3 class="serif">🤝 연합회 자체 법인</h3></div>
+      <div class="card-title"><h3 class="serif">🤝 연합회 자체 법인</h3><span class="badge badge-mute">단위: 천원</span></div>
       <table class="tbl"><tbody>
         <tr><th>기간</th><td>${escapeHtml(fed['기간']||'—')}</td><th>회비 수납 / 부과</th>
-          <td class="num">${_fmtN(fed['회비수입'])} / ${_fmtN(fed['회비부과'])}</td></tr>
-        <tr><th>공동사업 수입</th><td class="num">${_fmtN(fed['공동사업수입'])}</td>
-          <th>사무국 비용</th><td class="num">${_fmtN(fed['사무국비용'])}</td></tr>
-        <tr><th>당기순이익</th><td class="num"><b>${_fmtN(fed['당기순이익'])}</b></td>
-          <th>기말 적립금</th><td class="num">${_fmtN(fed['현금'])}</td></tr>
+          <td class="num">${_fmtK(fed['회비수입'])} / ${_fmtK(fed['회비부과'])}</td></tr>
+        <tr><th>공동사업 수입</th><td class="num">${_fmtK(fed['공동사업수입'])}</td>
+          <th>사무국 비용</th><td class="num">${_fmtK(fed['사무국비용'])}</td></tr>
+        <tr><th>당기순이익</th><td class="num"><b>${_fmtK(fed['당기순이익'])}</b></td>
+          <th>기말 적립금</th><td class="num">${_fmtK(fed['현금'])}</td></tr>
       </tbody></table>
       <p class="text-mute" style="font-size:12px;margin:6px 0 0;">회원조합 정산금은 이 표에 들어오지 않습니다 — 연합회 자체 회계입니다.</p>
     </div>` : ''}
@@ -6985,6 +6999,7 @@ const SP_KINDS = ['임의적립', '배분', '이월'];
 function memSurplus(){
   const d = SP_DEFAULT;
   const inp = (id, v, w, extra) => `<input class="input" id="${id}" type="number" value="${v}" style="width:${w||110}px;" oninput="spCalc()" ${extra||''}>`;
+  const k = v => Math.round(v * 10);   // 12-06 칸은 천원(안쪽·저장은 만원)
   return `
     <div class="sec-head">
       <h1>🧮 잉여금 처분 계산</h1>
@@ -6992,14 +7007,14 @@ function memSurplus(){
         손실 보전 → ① 법정적립금 → ② 임의적립금(운영·제세, 시설, 장기 내부유보) → ③ 배당·마을공동기금 → ④ 이월금(복지·장학·마을연금 재원). 숫자는 이 화면 안에서만 계산하고, 「저장」을 누를 때만 남습니다.</p>
     </div>
     <div class="card">
-      <div class="card-title"><h3 class="serif">⚙️ 넣을 값 (만 원)</h3><span class="badge badge-mute">기본값 = 해남 교육 가상 조합</span></div>
+      <div class="card-title"><h3 class="serif">⚙️ 넣을 값 (천원)</h3><span class="badge badge-mute">기본값 = 해남 교육 가상 조합</span></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;">
-        <label style="display:flex;gap:6px;align-items:center;">당기순이익 ${inp('sp-net', d.net)}</label>
-        <label style="display:flex;gap:6px;align-items:center;">전기 이월(손실이면 -) ${inp('sp-prior', d.prior, 100)}</label>
+        <label style="display:flex;gap:6px;align-items:center;">당기순이익 ${inp('sp-net', k(d.net))}</label>
+        <label style="display:flex;gap:6px;align-items:center;">전기 이월(손실이면 -) ${inp('sp-prior', k(d.prior), 110)}</label>
         <label style="display:flex;gap:6px;align-items:center;">조합 유형
           <select class="input" id="sp-type" style="width:130px;" onchange="spTypeChange()"><option>일반</option><option>사회적</option></select></label>
-        <label style="display:flex;gap:6px;align-items:center;">출자금 납입총액 ${inp('sp-eq', d.equity)}</label>
-        <label style="display:flex;gap:6px;align-items:center;">지금까지 쌓은 법정적립금 ${inp('sp-lsum', d.legalSum, 100)}</label>
+        <label style="display:flex;gap:6px;align-items:center;">출자금 납입총액 ${inp('sp-eq', k(d.equity))}</label>
+        <label style="display:flex;gap:6px;align-items:center;">지금까지 쌓은 법정적립금 ${inp('sp-lsum', k(d.legalSum), 110)}</label>
         <label style="display:flex;gap:6px;align-items:center;">법정적립 비율(정관) ${inp('sp-rate', d.rate, 70, 'min="0" max="100"')} %</label>
       </div>
       <div class="text-mute" style="font-size:12.5px;margin:10px 0 6px;">수익금 적립 — 우리 정관 제27조의3 비율. 법정적립을 뺀 나머지에 곱합니다. 기본값은 <b>도림햇빛마을협동조합 정관</b>(10·30·10·50)이고, 항목마다 <b>갈래</b>(임의적립 · 배분 · 이월)를 고릅니다.</div>
@@ -7010,13 +7025,13 @@ function memSurplus(){
           <select class="input" id="sp-ik${i}" style="width:110px;" onchange="spCalc()">${SP_KINDS.map(x => `<option${x === k ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`).join('')}
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;">
-        <label style="display:flex;gap:6px;align-items:center;" title="필수 운영비·제세공과금 적립 가운데 원금 상환에 쓰려고 묶어 두는 몫입니다(정관 제27조의4①1 — 시설자금 원리금 상환금). 총회가 정합니다">그중 장기 내부유보(원금 상환 대비) ${inp('sp-keep', d.keep, 90)}</label>
-        <label style="display:flex;gap:6px;align-items:center;" title="통장에는 남지만 잉여금 처분 대상이 아닌 돈입니다. 설비 취득원가 ÷ 내용연수">한 해 감가상각비 ${inp('sp-dep', d.dep, 90)}</label>
+        <label style="display:flex;gap:6px;align-items:center;" title="필수 운영비·제세공과금 적립 가운데 원금 상환에 쓰려고 묶어 두는 몫입니다(정관 제27조의4①1 — 시설자금 원리금 상환금). 총회가 정합니다">그중 장기 내부유보(원금 상환 대비) ${inp('sp-keep', k(d.keep), 100)}</label>
+        <label style="display:flex;gap:6px;align-items:center;" title="통장에는 남지만 잉여금 처분 대상이 아닌 돈입니다. 설비 취득원가 ÷ 내용연수">한 해 감가상각비 ${inp('sp-dep', k(d.dep), 100)}</label>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;">
         <span class="text-mute" style="font-size:12.5px;flex-basis:100%;">배분 갈래 가운데 조합원 배당으로 줄 금액(나머지는 마을공동기금). 사회적협동조합은 배당할 수 없습니다.</span>
-        <label style="display:flex;gap:6px;align-items:center;">그중 이용실적 배당 ${inp('sp-du', d.divUse, 90)}</label>
-        <label style="display:flex;gap:6px;align-items:center;">그중 출자 배당 ${inp('sp-de', d.divEq, 90)}</label>
+        <label style="display:flex;gap:6px;align-items:center;">그중 이용실적 배당 ${inp('sp-du', k(d.divUse), 100)}</label>
+        <label style="display:flex;gap:6px;align-items:center;">그중 출자 배당 ${inp('sp-de', k(d.divEq), 100)}</label>
       </div>
     </div>
     <div id="sp-out" class="mt-20">${spResultHtml(spRead(true))}</div>
@@ -7050,14 +7065,15 @@ function spRead(useDefault){
   const d = SP_DEFAULT;
   const g = (id, dv) => { const el = document.getElementById(id); if(!el || useDefault) return dv; const v = Number(el.value); return isNaN(v) ? 0 : v; };
   const gs = (id, dv) => { const el = document.getElementById(id); return (!el || useDefault) ? dv : el.value.trim(); };
-  return {net:g('sp-net', d.net), prior:g('sp-prior', d.prior), type:gs('sp-type', d.type), equity:g('sp-eq', d.equity),
-    legalSum:g('sp-lsum', d.legalSum), rate:g('sp-rate', d.rate),
+  const gm = (id, dv) => { const el = document.getElementById(id); return (!el || useDefault) ? dv : g(id, dv) / 10; };   // 12-06 천원 칸 → 만원(안쪽·저장 단위)
+  return {net:gm('sp-net', d.net), prior:gm('sp-prior', d.prior), type:gs('sp-type', d.type), equity:gm('sp-eq', d.equity),
+    legalSum:gm('sp-lsum', d.legalSum), rate:g('sp-rate', d.rate),
     items:d.items.map(([n, r, k], i) => [gs('sp-in' + i, n), g('sp-ir' + i, r), gs('sp-ik' + i, k) || k]).filter(([n, r]) => n || r),
-    keep:g('sp-keep', d.keep), dep:g('sp-dep', d.dep), free:0, divUse:g('sp-du', d.divUse), divEq:g('sp-de', d.divEq)};
+    keep:gm('sp-keep', d.keep), dep:gm('sp-dep', d.dep), free:0, divUse:gm('sp-du', d.divUse), divEq:gm('sp-de', d.divEq)};
 }
 function spCalc(){ const o = document.getElementById('sp-out'); if(o) o.innerHTML = spResultHtml(spRead(false)); }
 function spResultHtml(v){
-  const f = n => (Math.round(n * 10) / 10).toLocaleString('ko-KR') + ' 만 원';
+  const f = n => fmtManK(n);   // 12-06 안쪽 만원 → 화면 천원
   const social = v.type === '사회적', minRate = social ? 30 : 10;
   const warn = [], ok = [];
   const rows = [];
@@ -7146,7 +7162,7 @@ function spPlansHtml(){
       <button class="btn btn-outline btn-sm" onclick="spToDoc('${escapeJs(y)}','정기총회 회의록')">총회 안건·회의록</button></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function spPlanText(p){
-  return p.rows.filter(r => r[2] || r[0] !== '').map(r => '・ ' + r[1] + ': ' + (Math.round(r[2] * 10) / 10).toLocaleString('ko-KR') + ' 만원').join('\n');
+  return p.rows.filter(r => r[2] || r[0] !== '').map(r => '・ ' + r[1] + ': ' + fmtManK(r[2])).join('\n');
 }
 function spToDoc(y, name){
   const p = spPlans().plans[y]; if(!p) return;
@@ -7155,7 +7171,7 @@ function spToDoc(y, name){
     const set = (k, v) => { const el = document.querySelector('#dfForm [data-k="' + k + '"]'); if(el && v != null && v !== '') el.value = v; };
     set('year', y);
     if(name === '결산 보고서'){
-      set('coop_type', p.input.type); set('prior', p.input.prior); set('legal_rate', p.input.rate);
+      set('coop_type', p.input.type); set('prior', Math.round((Number(p.input.prior) || 0) * 10));   // 12-06 서식 칸은 천원 set('legal_rate', p.input.rate);
       set('reserve', p.input.items.map(([n, r]) => n + ' ' + r + '%').join(', ') + (p.input.free ? ', 임의적립 ' + p.input.free + '%' : ''));
       set('note', '잉여금 처분안(' + p.state + '):\n' + spPlanText(p));
     } else {
@@ -7164,7 +7180,7 @@ function spToDoc(y, name){
   }, 120);
 }
 /* 12-04 이사장 지시: 1차년도·2차년도 손익계산서 비교 예시(해남 교육 햇살마을 1MW·15억 — 대출 13.5억 2.5% 거치, 감가상각 25년, 법인세 등 11%).
-   2차년도는 발전량 0.5% 감소·운영비 2% 상승만 넣는다. 단위 만 원 */
+   2차년도는 발전량 0.5% 감소·운영비 2% 상승만 넣는다. 안쪽 단위 만 원(화면은 ×10 천원) */
 const FIN_PL_EX = {power:21000, intInc:50, dep:6000, intExp:3375, land:1500, opex:1945, taxPct:11, degrade:0.5, infl:2};
 function finPlYear(y){
   const E = FIN_PL_EX, k = y - 1, r = n => Math.round(n);
@@ -7173,18 +7189,18 @@ function finPlYear(y){
   return {power, intInc: E.intInc, sales, dep: E.dep, intExp: E.intExp, land, opex, cost, pre, tax, net: pre - tax, cash: pre - tax + E.dep};
 }
 function finPlCompareCard(){
-  const a = finPlYear(1), b = finPlYear(2), f = n => Math.round(n).toLocaleString('ko-KR');
+  const a = finPlYear(1), b = finPlYear(2), f = n => numManK(n);   // 12-06 만원 → 천원
   const d = (x, y) => { const v = y - x; return v === 0 ? '0' : (v > 0 ? '+' : '−') + f(Math.abs(v)); };
   const rows = [['전력 판매', 'power', '모듈 효율 해마다 ' + FIN_PL_EX.degrade + '% 감소'], ['이자수익', 'intInc', ''], ['<b>매출 합계</b>', 'sales', ''],
-    ['감가상각비', 'dep', '정액법 25년(15억 ÷ 25)'], ['대출이자', 'intExp', '13.5억 × 2.5% · 거치 기간'], ['공공부지 사용료', 'land', '물가 ' + FIN_PL_EX.infl + '% 가정'],
+    ['감가상각비', 'dep', '정액법 25년(1,500,000천원 ÷ 25)'], ['대출이자', 'intExp', '1,350,000천원 × 2.5% · 거치 기간'], ['공공부지 사용료', 'land', '물가 ' + FIN_PL_EX.infl + '% 가정'],
     ['운영비(유지·수선·보험·통신·회계·회의)', 'opex', '물가 ' + FIN_PL_EX.infl + '% 가정'], ['<b>비용 합계</b>', 'cost', ''], ['세전이익', 'pre', ''],
     ['법인세 등(약 ' + FIN_PL_EX.taxPct + '%)', 'tax', '법인세 + 지방소득세 어림'], ['<b>당기순이익</b>', 'net', '총회가 나누는 잉여금'],
     ['참고: 원금 갚기 전 통장', 'cash', '당기순이익 + 감가상각(통장에서 안 나감)']];
-  return `<div class="card mt-20"><div class="card-title"><h3 class="serif">📘 1차년도·2차년도 손익계산서 비교 (예시)</h3><span class="badge badge-mute">햇살마을 1MW · 단위 만 원</span></div>
+  return `<div class="card mt-20"><div class="card-title"><h3 class="serif">📘 1차년도·2차년도 손익계산서 비교 (예시)</h3><span class="badge badge-mute">햇살마을 1MW · 단위 천원</span></div>
     <div style="overflow-x:auto;"><table class="tbl" style="font-size:13px;"><thead><tr><th>항목</th><th class="num">1차년도</th><th class="num">2차년도</th><th class="num">차이</th><th>까닭</th></tr></thead><tbody>
     ${rows.map(([t, k, why]) => `<tr${k === 'net' || k === 'sales' || k === 'cost' ? ' style="background:var(--paper-soft);"' : ''}><td>${t}</td><td class="num">${f(a[k])}</td><td class="num">${f(b[k])}</td><td class="num">${d(a[k], b[k])}</td><td class="text-mute" style="font-size:12.5px;">${why}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">2차년도는 발전량 감소와 운영비 상승만 넣은 예시입니다. 실제로는 날씨(이용률)·전력 판매 단가·수선비에 따라 해마다 달라지므로, 배당·복지는 금액이 아니라 <b>비율</b>(정관 제27조의3)로 약속합니다. 6년 차부터는 원금(해마다 1억 3,500만 원)을 갚기 시작해 통장에 남는 돈이 크게 줄어듭니다(🔮 수익 시뮬레이션 「세 줄로 보기」).</p></div>`;
+    <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">2차년도는 발전량 감소와 운영비 상승만 넣은 예시입니다. 실제로는 날씨(이용률)·전력 판매 단가·수선비에 따라 해마다 달라지므로, 배당·복지는 금액이 아니라 <b>비율</b>(정관 제27조의3)로 약속합니다. 6년 차부터는 원금(해마다 135,000천원)을 갚기 시작해 통장에 남는 돈이 크게 줄어듭니다(🔮 수익 시뮬레이션 「세 줄로 보기」).</p></div>`;
 }
 
 /* 재무제표에 붙는 두 칸 — ① 자본 나눔(저장한 처분안 반영) ② 이익 대 통장 */
@@ -7192,34 +7208,34 @@ function finCapitalSplitCard(S){
   const p = spLatest();
   const ms = S && S.statements ? S.statements.months || [] : [], last = ms[ms.length - 1] || {};
   const c = S && S.statements ? S.statements.cumulative || {} : {}, b = S && S.statements ? S.statements.base || {} : {};
-  const f = n => Math.round(Number(n) || 0).toLocaleString('ko-KR');
+  const f = n => _fmtK(n);   // 12-06 원 → 천원
   const 순이익 = Number(c['당기순이익'] || 0), 현금증가 = Number(last['현금'] || 0) - Number(b.opening_cash || 0);
   const 감가 = Number(c['감가상각비'] || 0);
   const 통장 = `<div class="card mt-20"><div class="card-title"><h3 class="serif">💡 이익과 통장은 다르다</h3><span class="badge badge-mute">누적 기준</span></div>
     <div class="grid grid-3">
-      <div class="kpi"><div class="kpi-n">${f(순이익)}</div><div class="kpi-l">당기순이익(장부, 원)</div></div>
-      <div class="kpi"><div class="kpi-n">${f(현금증가)}</div><div class="kpi-l">통장(현금) 증가(원)</div><div class="kpi-sub">월말 현금 − 기초 현금</div></div>
-      <div class="kpi"><div class="kpi-n">${f(순이익 - 현금증가)}</div><div class="kpi-l">차이(원)</div></div></div>
-    <p class="text-mute" style="font-size:13px;margin:10px 0 0;">감가상각비 ${f(감가)}원은 비용이지만 통장에서 나가지 않고, 대출 원금 상환은 비용이 아니지만 통장에서 나갑니다. 배당·지원금은 현금으로 나가므로 이 「통장 증가」와 다음 해 운영자금을 같이 보세요.</p></div>`;
+      <div class="kpi"><div class="kpi-n">${f(순이익)}</div><div class="kpi-l">당기순이익(장부, 천원)</div></div>
+      <div class="kpi"><div class="kpi-n">${f(현금증가)}</div><div class="kpi-l">통장(현금) 증가(천원)</div><div class="kpi-sub">월말 현금 − 기초 현금</div></div>
+      <div class="kpi"><div class="kpi-n">${f(순이익 - 현금증가)}</div><div class="kpi-l">차이(천원)</div></div></div>
+    <p class="text-mute" style="font-size:13px;margin:10px 0 0;">감가상각비 ${f(감가)}천원은 비용이지만 통장에서 나가지 않고, 대출 원금 상환은 비용이 아니지만 통장에서 나갑니다. 배당·지원금은 현금으로 나가므로 이 「통장 증가」와 다음 해 운영자금을 같이 보세요.</p></div>`;
   if(!p) return 통장 + `<div class="card mt-20"><div class="card-title"><h3 class="serif">🏛 자본 나눔(잉여금 처분 반영)</h3></div>
     <p class="text-mute" style="margin:0;">저장한 처분안이 없습니다. 「🧮 잉여금 처분 계산」에서 결산 확정본을 저장하면, 재무상태표의 이익잉여금이 법정적립금·임의적립금·이월이익잉여금·미지급배당금으로 어떻게 나뉘는지 여기에 보입니다.</p>
     <button class="btn btn-outline btn-sm mt-20" onclick="location.hash='#/mem/surplus'">🧮 잉여금 처분 계산</button></div>`;
   const 묶 = {자본_적립: 0, 부채_배당: 0, 자본_이월: 0};
   p.rows.forEach(([n, t, a]) => { if(n === '1' || n === '2' || n === '3') 묶.자본_적립 += a; else if(n === '4') 묶.부채_배당 += a; else if(n === '5') 묶.자본_이월 += a; });
   return 통장 + `<div class="card mt-20"><div class="card-title"><h3 class="serif">🏛 자본 나눔 — ${escapeHtml(p.year)}회계연도 처분안</h3><span class="badge ${p.state === '총회 의결' ? 'badge-success' : 'badge-warn'}">${escapeHtml(p.state)}</span></div>
-    <table class="tbl" style="font-size:13px;"><thead><tr><th>처분</th><th class="num">금액(만 원)</th><th>재무상태표에서</th></tr></thead><tbody>
-    ${p.rows.filter(r => r[0] !== '').map(([n, t, a]) => `<tr><td>${escapeHtml(t)}</td><td class="num">${(Math.round(a * 10) / 10).toLocaleString('ko-KR')}</td><td class="text-mute">${n === '4' ? '부채(미지급배당금) → 지급하면 현금 감소' : n === '5' ? '자본(이월이익잉여금)' : n === '0' ? '자본(결손 보전)' : '자본(적립금 — 계정별로 쌓임)'}</td></tr>`).join('')}
+    <table class="tbl" style="font-size:13px;"><thead><tr><th>처분</th><th class="num">금액(천원)</th><th>재무상태표에서</th></tr></thead><tbody>
+    ${p.rows.filter(r => r[0] !== '').map(([n, t, a]) => `<tr><td>${escapeHtml(t)}</td><td class="num">${numManK(a)}</td><td class="text-mute">${n === '4' ? '부채(미지급배당금) → 지급하면 현금 감소' : n === '5' ? '자본(이월이익잉여금)' : n === '0' ? '자본(결손 보전)' : '자본(적립금 — 계정별로 쌓임)'}</td></tr>`).join('')}
     </tbody></table>
-    <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">총회 의결 뒤: 적립금 ${(Math.round(묶.자본_적립 * 10) / 10).toLocaleString('ko-KR')}만 원과 이월 ${(Math.round(묶.자본_이월 * 10) / 10).toLocaleString('ko-KR')}만 원은 자본에 남고, 배당 ${(Math.round(묶.부채_배당 * 10) / 10).toLocaleString('ko-KR')}만 원은 미지급배당금(부채)이 되었다가 지급하면 현금에서 빠집니다. 위 월말 재무상태표의 「이익잉여금」 한 줄이 이렇게 나뉩니다.</p>
+    <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">총회 의결 뒤: 적립금 ${fmtManK(묶.자본_적립)}과 이월 ${fmtManK(묶.자본_이월)}은 자본에 남고, 배당 ${fmtManK(묶.부채_배당)}은 미지급배당금(부채)이 되었다가 지급하면 현금에서 빠집니다. 위 월말 재무상태표의 「이익잉여금」 한 줄이 이렇게 나뉩니다.</p>
     <button class="btn btn-outline btn-sm" onclick="location.hash='#/mem/surplus'" style="margin-top:8px;">🧮 처분안 고치기</button></div>`;
 }
 
 function spTable(rows, warn, ok){
   window._spLast = {rows: rows.map(r => r.slice()), warn: warn.slice()};
-  const f = n => (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+  const f = n => numManK(n);   // 12-06 안쪽 만원 → 천원
   return `<div class="card">
     <div class="card-title"><h3 class="serif">📋 처분 결과</h3><span class="badge badge-info">총회 의결 사항 — 잉여금처분안</span></div>
-    <table class="tbl"><thead><tr><th style="width:44px;">순서</th><th>항목</th><th style="text-align:right;">금액(만 원)</th><th>근거</th></tr></thead>
+    <table class="tbl"><thead><tr><th style="width:44px;">순서</th><th>항목</th><th style="text-align:right;">금액(천원)</th><th>근거</th></tr></thead>
     <tbody>${rows.map(([n, t, a, g]) => `<tr${n === '' ? ' style="background:var(--paper-soft);"' : ''}><td style="text-align:center;">${n}</td><td>${n === '' ? '<b>' + escapeHtml(t) + '</b>' : escapeHtml(t)}</td>
       <td style="text-align:right;">${f(a)}</td><td class="text-mute" style="font-size:12.5px;">${escapeHtml(g)}</td></tr>`).join('')}</tbody></table>
     ${warn.map(w => `<div style="margin-top:8px;padding:8px 12px;border-radius:6px;background:#FDECEA;color:#8a2d22;font-size:13.5px;">⚠ ${escapeHtml(w)}</div>`).join('')}
@@ -7251,7 +7267,7 @@ function memDistBody(){
           <div style="flex:1;"><b>${t}</b>
             <div class="text-mute" style="font-size:12.5px;">${d}</div></div>
           <div class="num" style="min-width:120px;text-align:right;">
-            ${y1 ? _fmtN(y1[n + (t === '정책융자 원리금' ? '원리금' : t === '운영관리비' ? '운영관리비' : t === '공동사업' ? '공동사업' : '배당')] || 0) + '원' : '—'}
+            ${y1 ? fmtK(y1[n + (t === '정책융자 원리금' ? '원리금' : t === '운영관리비' ? '운영관리비' : t === '공동사업' ? '공동사업' : '배당')] || 0) : '—'}
             <div class="text-mute" style="font-size:11px;">1년차</div></div>
         </div>`).join('')}
     </div>
@@ -7261,10 +7277,10 @@ function memDistBody(){
         ${미산출 ? '—' : (가능 ? '가능' : '부족')}</div>
         <div class="kpi-l">사업기간 20년 운영</div>
         <div class="kpi-sub">${미산출 ? '실적이 없습니다' : (가능 ? '전 구간 발전수익으로 감당' : j['첫_부도연차'] + '년차부터 모자람')}</div></div>
-      <div class="kpi"><div class="kpi-n">${_fmtN(j['현재_연매출'] || 0)}</div><div class="kpi-l">연매출 기준(원)</div>
+      <div class="kpi"><div class="kpi-n">${_fmtK(j['현재_연매출'] || 0)}</div><div class="kpi-l">연매출 기준(천원)</div>
         <div class="kpi-sub">실적 ${P['실적월']}개월 연환산</div></div>
-      <div class="kpi"><div class="kpi-n">${j['손익분기_연매출'] ? _fmtN(j['손익분기_연매출']) : '—'}</div>
-        <div class="kpi-l">손익분기 연매출(원)</div><div class="kpi-sub">①+② 를 딱 맞추는 선</div></div>
+      <div class="kpi"><div class="kpi-n">${j['손익분기_연매출'] ? _fmtK(j['손익분기_연매출']) : '—'}</div>
+        <div class="kpi-l">손익분기 연매출(천원)</div><div class="kpi-sub">①+② 를 딱 맞추는 선</div></div>
       <div class="kpi"><div class="kpi-n">${j['최저DSCR'] === null ? '—' : j['최저DSCR']}</div><div class="kpi-l">최저 DSCR</div>
         <div class="kpi-sub">1.2 이상 권장</div></div>
     </div>
@@ -7272,14 +7288,14 @@ function memDistBody(){
     ${미산출 ? '' : (가능 ? `
     <div class="card mt-20" style="border:2px solid var(--primary);">
       <div class="card-title"><h3 class="serif">✅ 지금 조건으로 20년을 버팁니다</h3></div>
-      <p style="margin:0;">최저 DSCR <b>${j['최저DSCR']}</b> · 최저 운전자금 <b>${_fmtN(j['최저_운전자금'])}원</b>.
+      <p style="margin:0;">최저 DSCR <b>${j['최저DSCR']}</b> · 최저 운전자금 <b>${fmtK(j['최저_운전자금'])}</b>.
       이 순위(①→②→③→④)를 <b>총회 의결로 못 박아 두세요.</b> 순위를 흔들면 배당이 앞으로 나오고 상환이 뒤로 밀립니다.</p>
     </div>` : `
     <div class="card mt-20" style="border:2px solid var(--danger);">
       <div class="card-title"><h3 class="serif">⚠ 지금 조건으로는 ${j['첫_부도연차']}년차부터 모자랍니다</h3>
         <button class="btn btn-primary btn-sm" onclick="distApply()">이 조건으로 맞추기</button></div>
-      <p style="margin-top:0;">감당 가능한 연 원리금은 <b>${_fmtN(j['감당가능_연원리금'])}원</b>인데
-        현재 약정은 <b>${_fmtN(j['현재_연원리금'])}원</b>입니다.</p>
+      <p style="margin-top:0;">감당 가능한 연 원리금은 <b>${fmtK(j['감당가능_연원리금'])}</b>인데
+        현재 약정은 <b>${fmtK(j['현재_연원리금'])}</b>입니다.</p>
       ${(sv['필요조치'] && sv['필요조치'].length) ? `
         <table class="tbl"><thead><tr><th>바꿀 것</th><th>얼마로</th><th>성격</th></tr></thead>
         <tbody>${sv['필요조치'].map(a => `<tr><td><b>${escapeHtml(a['항목'])}</b></td>
@@ -7295,44 +7311,44 @@ function memDistBody(){
       <div class="card-title"><h3 class="serif">⚙️ 배분·융자 조건</h3>
         <button class="btn btn-outline btn-sm" onclick="distSave()">저장하고 다시 계산</button></div>
       <div class="grid grid-3">
-        <label class="fld"><span>정책융자 원금(원)</span><input id="dp-loan" type="number" value="${p.policy_loan}"></label>
+        <label class="fld"><span>정책융자 원금(천원)</span><input id="dp-loan" type="number" value="${_finK(p.policy_loan)}"></label>
         <label class="fld"><span>약정 금리(%)</span><input id="dp-rate" type="number" step="0.01" value="${_pct(p.policy_rate)}"></label>
         <label class="fld"><span>이차보전(%p)</span><input id="dp-sub" type="number" step="0.01" value="${_pct(p.subsidy_rate)}"></label>
         <label class="fld"><span>거치(년)</span><input id="dp-grace" type="number" value="${p.policy_grace}"></label>
         <label class="fld"><span>상환(년)</span><input id="dp-term" type="number" value="${p.policy_term}"></label>
-        <label class="fld"><span>자부담 융자 원금(원)</span><input id="dp-loc" type="number" value="${p.local_loan}"></label>
+        <label class="fld"><span>자부담 융자 원금(천원)</span><input id="dp-loc" type="number" value="${_finK(p.local_loan)}"></label>
         <label class="fld"><span>수선충당 요율(%)</span><input id="dp-rep" type="number" step="0.01" value="${_pct(p.repair_rate)}"></label>
         <label class="fld"><span>운전자금(개월)</span><input id="dp-wc" type="number" value="${p.work_cap_months}"></label>
         <label class="fld"><span>③공동사업 몫(잔여 중, %)</span><input id="dp-biz" type="number" step="1" value="${_pct(p.biz_share)}"></label>
       </div>
       <p class="text-mute" style="font-size:12px;margin:0;">
         실부담 금리 = 약정 − 이차보전 = <b>${(P['실부담금리']*100).toFixed(2)}%</b> ·
-        정책융자 연 원리금 <b>${_fmtN(P['정책융자원리금'])}원</b>
-        ${P['일회성비용'] ? ' · 일회성 비용 ' + _fmtN(P['일회성비용']) + '원은 경상 운영비에서 뺐습니다' : ''}<br>
+        정책융자 연 원리금 <b>${fmtK(P['정책융자원리금'])}</b>
+        ${P['일회성비용'] ? ' · 일회성 비용 ' + fmtK(P['일회성비용']) + '은 경상 운영비에서 뺐습니다' : ''}<br>
         🔴 <b>이차보전은 확정이 아닙니다.</b> 전남광주 민심정책이 협동조합 정책자금 2.5% 이차보전을 추진 중이라는
         정리(2026-06-15)에 근거한 값이므로, 기본값은 0으로 두었습니다. 지자체에 확인한 뒤 넣으세요.</p>
     </div>
 
     ${미산출 ? '' : `
     <div class="card mt-20">
-      <div class="card-title"><h3 class="serif">📅 연도별 배분 (20년)</h3>
+      <div class="card-title"><h3 class="serif">📅 연도별 배분 (20년)</h3><span class="badge badge-mute">단위: 천원</span>
         <button class="btn btn-ghost btn-sm" onclick="distRefresh()">↻ 다시 계산</button></div>
       <table class="tbl">
         <thead><tr><th>연차</th><th class="num">매출</th><th class="num">①원리금</th><th class="num">②운영관리비</th>
           <th class="num">③공동사업</th><th class="num">④배당</th><th class="num">필수부족</th>
           <th class="num">운전자금</th><th class="num">DSCR</th><th>판정</th></tr></thead>
         <tbody>${P.years.map(y => `<tr${y['판정']==='부도' ? ' style="background:rgba(200,0,0,.05);"' : ''}>
-          <td><b>${y['연차']}</b></td><td class="num">${_fmtN(y['매출'])}</td>
-          <td class="num">${_fmtN(y['①원리금'])}</td><td class="num">${_fmtN(y['②운영관리비'])}</td>
-          <td class="num">${_fmtN(y['③공동사업'])}</td><td class="num"><b>${_fmtN(y['④배당'])}</b></td>
-          <td class="num" style="color:${y['필수부족']>0?'var(--danger)':'inherit'};">${_fmtN(y['필수부족'])}</td>
-          <td class="num" style="color:${y['운전자금잔액']<0?'var(--danger)':'inherit'};">${_fmtN(y['운전자금잔액'])}</td>
+          <td><b>${y['연차']}</b></td><td class="num">${_fmtK(y['매출'])}</td>
+          <td class="num">${_fmtK(y['①원리금'])}</td><td class="num">${_fmtK(y['②운영관리비'])}</td>
+          <td class="num">${_fmtK(y['③공동사업'])}</td><td class="num"><b>${_fmtK(y['④배당'])}</b></td>
+          <td class="num" style="color:${y['필수부족']>0?'var(--danger)':'inherit'};">${_fmtK(y['필수부족'])}</td>
+          <td class="num" style="color:${y['운전자금잔액']<0?'var(--danger)':'inherit'};">${_fmtK(y['운전자금잔액'])}</td>
           <td class="num">${y['DSCR'] === null ? '—' : y['DSCR']}</td>
           <td><span class="badge ${y['판정']==='부도'?'badge-danger':(y['판정']==='적립부족'?'badge-warn':'badge-success')}">${y['판정']}</span></td>
         </tr>`).join('')}
-          <tr class="total"><td>20년 누계</td><td class="num">${_fmtN(P['누적']['매출'])}</td>
-            <td class="num">${_fmtN(P['누적']['①원리금'])}</td><td class="num">${_fmtN(P['누적']['②운영관리비'])}</td>
-            <td class="num">${_fmtN(P['누적']['③공동사업'])}</td><td class="num"><b>${_fmtN(P['누적']['④배당'])}</b></td>
+          <tr class="total"><td>20년 누계</td><td class="num">${_fmtK(P['누적']['매출'])}</td>
+            <td class="num">${_fmtK(P['누적']['①원리금'])}</td><td class="num">${_fmtK(P['누적']['②운영관리비'])}</td>
+            <td class="num">${_fmtK(P['누적']['③공동사업'])}</td><td class="num"><b>${_fmtK(P['누적']['④배당'])}</b></td>
             <td colspan="4"></td></tr>
         </tbody>
       </table>
@@ -7349,14 +7365,15 @@ function memDistBody(){
 
 /* 12-03 이사장 「모두 %로」: 서버는 비율(0.75)로 받고 화면은 %(75)로 보인다 */
 function _pct(v){ return v === '' || v == null || isNaN(+v) ? '' : +(Number(v) * 100).toFixed(4); }
+function _unK(v){ return v === '' || v == null || isNaN(+v) ? v : String(Math.round(Number(v) * 1000)); }   // 천원 칸 → 원
 function _unpct(v){ return v === '' || v == null || isNaN(+v) ? v : +(Number(v) / 100).toFixed(6); }
 async function distSave(){
   if(!REAL_API){ toast('체험 모드에서는 저장되지 않습니다.'); return; }
   const g = id => (document.getElementById(id) || {}).value;
   const p = _DIST.plan ? _DIST.plan.policy : {};
   const body = Object.assign({}, p, {
-    policy_loan:g('dp-loan'), policy_rate:_unpct(g('dp-rate')), subsidy_rate:_unpct(g('dp-sub')),
-    policy_grace:g('dp-grace'), policy_term:g('dp-term'), local_loan:g('dp-loc'),
+    policy_loan:_unK(g('dp-loan')), policy_rate:_unpct(g('dp-rate')), subsidy_rate:_unpct(g('dp-sub')),
+    policy_grace:g('dp-grace'), policy_term:g('dp-term'), local_loan:_unK(g('dp-loc')),   // 12-06 칸은 천원, 서버는 원
     repair_rate:_unpct(g('dp-rep')), work_cap_months:g('dp-wc'), biz_share:_unpct(g('dp-biz')),
   });
   try{
@@ -7563,7 +7580,7 @@ function expStatus(r){
     const 합 = regLoad('expenses').filter(x => x.match && x.match.src === 'card' && x.match.ids[0] === c.id).reduce((a, x) => a + _expAmt(x), 0);
     return 합 === c.amount ? {k:'ok', t:'카드 대조'} : {k:'warn', t:'카드 ' + c.amount.toLocaleString() + '원과 합 ' + 합.toLocaleString() + '원'};
   }
-  if(/간이영수증/.test(r.pay || '')) return {k:'warn', t:'현금·간이영수증 — 적격증빙 아님' + (_expAmt(r) > 30000 ? '(3만원 초과 — 가산세 2%)' : '')};
+  if(/간이영수증/.test(r.pay || '')) return {k:'warn', t:'현금·간이영수증 — 적격증빙 아님' + (_expAmt(r) > 30000 ? '(30천원 초과 — 가산세 2%)' : '')};
   if(/현금영수증/.test(r.pay || '')) return {k:'bad', t:'현금영수증 승인번호·파일 필요'};
   return {k:'bad', t:'미대조' + (r.matchHint ? ' · ' + r.matchHint : '')};
 }
@@ -7918,7 +7935,7 @@ function expFormExtra(r){
   return `<datalist id="exp-vendors">${이름들.map(n => `<option value="${escapeHtml(n)}">`).join('')}</datalist>
     <div class="form-row"><label>영수증 파일 (사진·PDF)${r.docName ? ' — 지금: ' + escapeHtml(r.docName) : ''}</label><input type="file" id="rg-file" accept="image/*,.pdf"></div>
     <p class="text-mute" style="font-size:12px;margin:0;">계정은 「무슨 일에 쓴 돈인가」로 고릅니다. 주민환원 잔치 장보기·식사처럼 업체가 여러 곳이어도 사업 구분을 「주민환원」으로 두면 모두 주민환원사업비로 합산됩니다.
-    현금은 현금영수증(승인번호나 사진)이 있어야 대조 완료가 됩니다. 건당 3만원(부가세 포함)을 넘는 지출을 세금계산서·카드전표·현금영수증 없이 받으면 그 금액의 2%가 가산세로 붙고(법인세법 제75조의5·시행령 제158조), 3만원 넘는 접대비는 비용으로 인정되지 않습니다(같은 법 제25조·시행령 제41조).</p>`;
+    현금은 현금영수증(승인번호나 사진)이 있어야 대조 완료가 됩니다. 건당 30천원(부가세 포함)을 넘는 지출을 세금계산서·카드전표·현금영수증 없이 받으면 그 금액의 2%가 가산세로 붙고(법인세법 제75조의5·시행령 제158조), 30천원 넘는 접대비는 비용으로 인정되지 않습니다(같은 법 제25조·시행령 제41조).</p>`;
 }
 
 const REG = {
@@ -8783,7 +8800,7 @@ function memDashboard(u){
     </div>`;
   tile.fin = () => {
     const S = _FIN.stat, c = S && S.statements ? S.statements.cumulative : null;
-    const 억 = v => (Number(v || 0) / 100000000).toFixed(2) + '억';
+    const 억 = v => fmtK(v);   // 12-06 천원 통일
     const body = c ? `<div class="grid grid-4">
         <div class="kpi"><div class="kpi-n">${억(c['매출액'])}</div><div class="kpi-l">누적 매출</div></div>
         <div class="kpi"><div class="kpi-n">${억(c['당기순이익'])}</div><div class="kpi-l">누적 당기순이익</div></div>
@@ -8809,7 +8826,7 @@ function memDashboard(u){
     const eq = ms.reduce((a, m) => a + _won(m.share != null ? m.share : (m.equity || m.출자금)), 0);
     return `<div class="card"><div class="card-title"><h3 class="serif">👥 조합원·출자금</h3><a href="#/mem/members" class="text-small">조합원 관리 →</a></div>
       <div class="grid grid-2"><div class="kpi"><div class="kpi-n">${ms.length}</div><div class="kpi-l">명부 조합원</div></div>
-      <div class="kpi"><div class="kpi-n">${eq ? Math.round(eq / 10000).toLocaleString() + '만원' : '—'}</div><div class="kpi-l">출자금 합계</div><div class="kpi-sub">출자 배당 한도 = 10%</div></div></div></div>`;
+      <div class="kpi"><div class="kpi-n">${eq ? fmtK(eq) : '—'}</div><div class="kpi-l">출자금 합계</div><div class="kpi-sub">출자 배당 한도 = 10%</div></div></div></div>`;
   };
   tile.events = () => { const up = upcomingEvents(4); return `<div class="card">
       <div class="card-title"><h3 class="serif">📅 다가오는 일정</h3><a href="#/mem/schedule" class="text-small">전체보기 →</a></div>
@@ -9403,7 +9420,7 @@ function bankYears(){
 function _settleDepMan(){
   try{
     const b = _FIN && _FIN.실데이터 && _FIN.base;
-    if(b && Number(b.asset_cost) > 0 && Number(b.useful_life) > 0) return Math.round(Number(b.asset_cost) / Number(b.useful_life) / 10000);
+    if(b && Number(b.asset_cost) > 0 && Number(b.useful_life) > 0) return Math.round(Number(b.asset_cost) / Number(b.useful_life) / 1000);   // 12-06 이름은 옛것, 값은 천원
   }catch(e){}
   return null;
 }
@@ -9421,24 +9438,24 @@ function settlePrefill(form){
   const draw = function(){
     const y = (yEl && yEl.value) || ys[ys.length - 1];
     const S = bankYearSums(y);
-    const 만 = function(v){ return Math.round(v / 10000).toLocaleString(); };
+    const 만 = function(v){ return Math.round(v / 1000).toLocaleString(); };   // 12-06 이름은 옛것, 값은 천원
     if(!S.건수){
       note.innerHTML = '🏦 자료함에 올린 통장에 ' + escapeHtml(String(y)) + '년 거래가 없습니다. 통장이 있는 해: ' + ys.map(escapeHtml).join(', ');
       return;
     }
     const depEl = document.getElementById('dfDep');
     const dep = depEl && depEl.value !== '' ? (Number(depEl.value) || 0) : (dep0 || 0);
-    if(rEl && (!rEl.value || rEl.dataset.auto === '1')){ rEl.value = String(Math.round(S.입금 / 10000)); rEl.dataset.auto = '1'; }
-    if(eEl && (!eEl.value || eEl.dataset.auto === '1')){ eEl.value = String(Math.round(S.출금 / 10000) + dep); eEl.dataset.auto = '1'; }
+    if(rEl && (!rEl.value || rEl.dataset.auto === '1')){ rEl.value = String(Math.round(S.입금 / 1000)); rEl.dataset.auto = '1'; }
+    if(eEl && (!eEl.value || eEl.dataset.auto === '1')){ eEl.value = String(Math.round(S.출금 / 1000) + dep); eEl.dataset.auto = '1'; }
     note.innerHTML = '🏦 <b>자료함에 올린 통장</b>(' + escapeHtml(String(y)) + '년 ' + S.건수 + '건)에서 채웠습니다 — '
-      + '매출 = 입금 ' + 만(S.입금) + '만, 비용 = 출금 ' + 만(S.출금) + '만'
-      + (S.원금 ? '(대출 원금 상환 ' + 만(S.원금) + '만은 비용이 아니라 뺌)' : '')
-      + ' + 감가상각비 <input id="dfDep" class="input" type="number" style="width:96px;display:inline-block;padding:2px 6px;height:auto;" placeholder="만원" value="' + (depEl ? escapeHtml(depEl.value) : (dep0 !== null ? dep0 : '')) + '">만'
-      + '<br><span class="text-mute" style="font-size:12.5px;">감가상각비는 통장에서 나가지 않아 따로 넣습니다(설비 취득원가 ÷ 내용연수, 예: 15억 ÷ 25년 = 6,000만)'
+      + '매출 = 입금 ' + 만(S.입금) + '천원, 비용 = 출금 ' + 만(S.출금) + '천원'
+      + (S.원금 ? '(대출 원금 상환 ' + 만(S.원금) + '천원은 비용이 아니라 뺌)' : '')
+      + ' + 감가상각비 <input id="dfDep" class="input" type="number" style="width:96px;display:inline-block;padding:2px 6px;height:auto;" placeholder="천원" value="' + (depEl ? escapeHtml(depEl.value) : (dep0 !== null ? dep0 : '')) + '">천원'
+      + '<br><span class="text-mute" style="font-size:12.5px;">감가상각비는 통장에서 나가지 않아 따로 넣습니다(설비 취득원가 ÷ 내용연수, 예: 1,500,000천원 ÷ 25년 = 60,000천원)'
       + (dep0 !== null ? ' — 재무제표 기초값에서 채웠습니다' : '') + '. 손으로 고친 칸은 그대로 둡니다.</span>';
     const d2 = document.getElementById('dfDep');
     if(d2) d2.addEventListener('input', function(){
-      if(eEl && eEl.dataset.auto === '1'){ eEl.value = String(Math.round(bankYearSums((yEl && yEl.value) || y).출금 / 10000) + (Number(d2.value) || 0)); }
+      if(eEl && eEl.dataset.auto === '1'){ eEl.value = String(Math.round(bankYearSums((yEl && yEl.value) || y).출금 / 1000) + (Number(d2.value) || 0)); }
     });
   };
   draw();
@@ -9462,7 +9479,7 @@ function coopScreenSummary(){
   }catch(e){}
   try{
     bankYears().forEach(function(y){
-      const S = bankYearSums(y), 만 = function(v){ return Math.round(v / 10000).toLocaleString() + '만'; };
+      const S = bankYearSums(y), 만 = function(v){ return fmtK(v); };   // 12-06 AI 에 넘기는 요약도 천원
       const 묶 = {입: {}, 출: {}};
       MOCK.tax.bank.filter(function(t){ return String(t.date).slice(0, 4) === y; }).forEach(function(t){
         const v = t.vendorId && taxVendor(t.vendorId);
@@ -9479,13 +9496,13 @@ function coopScreenSummary(){
   try{
     const P = loadPower(), byY = {};
     (P.settle || []).forEach(function(r){ const y = String(r.ym).slice(0, 4); byY[y] = byY[y] || {m: 0, kwh: 0, amt: 0}; byY[y].m++; byY[y].kwh += Number(r.kwh) || 0; byY[y].amt += Number(r.amount) || 0; });
-    Object.keys(byY).sort().forEach(function(y){ const b = byY[y]; out.push('[한전 정산 ' + y + '년] ' + b.m + '개월, ' + b.kwh.toLocaleString() + ' kWh, 정산금 ' + Math.round(b.amt / 10000).toLocaleString() + '만'); });
+    Object.keys(byY).sort().forEach(function(y){ const b = byY[y]; out.push('[한전 정산 ' + y + '년] ' + b.m + '개월, ' + b.kwh.toLocaleString() + ' kWh, 정산금 ' + fmtK(b.amt)); });
   }catch(e){}
   try{
     const ms = MOCK.members || [];
     if(ms.length && ms.some(function(m){ return m.share; })){
       const 합 = ms.reduce(function(a, m){ return a + (parseInt(m.share) || 0); }, 0);
-      out.push('[조합원 명부] ' + ms.length + '명, 총 출자금 ' + 합.toLocaleString() + '만');
+      out.push('[조합원 명부] ' + ms.length + '명, 총 출자금 ' + fmtManK(합));
     }
   }catch(e){}
   return out.join('\n').slice(0, 2500);
@@ -9719,7 +9736,7 @@ function inboxParseBank(file, fid){
     MOCK.tax.bank.sort(function(a, b){ return a.date < b.date ? -1 : 1; });
     persistTax(); taxLog('통장 원본 업로드(자료함)', file.name);
 
-    const 만 = function(v){ return Math.round(v / 10000).toLocaleString() + '만'; };
+    const 만 = function(v){ return fmtK(v); };   // 12-06 천원 통일
     const l = loadInbox(); const i = l.filter(function(x){ return x.id === fid; })[0];
     if(i){
       i.상태 = '완료';
@@ -9882,7 +9899,7 @@ function inboxParseKepco(file, fid){
     savePower(P);
 
     const 벗어남 = 대조.filter(function(c){ return Math.abs(c.차이) > 2; });
-    const 만 = function(v){ return Math.round(v / 10000).toLocaleString() + '만'; };
+    const 만 = function(v){ return fmtK(v); };   // 12-06 천원 통일
     _inboxFinish(fid, '완료',
       (n + 갱신) + '개월치 · 정산금 ' + 만(총액)
       + (대조.length
@@ -9945,7 +9962,7 @@ function powerRealCard(){
   const an = powerAnomalies();
   const 총 = d.reduce(function(a, x){ return a + x.kwh; }, 0);
   const 총액 = s.reduce(function(a, x){ return a + x.amount; }, 0);
-  const 만 = function(v){ return Math.round(v / 10000).toLocaleString() + '만'; };
+  const 만 = function(v){ return fmtK(v); };   // 12-06 천원 통일
   return '<div class="card" style="border:2px solid var(--brand);margin-bottom:18px;">'
     + '<div class="card-title"><h3 class="serif">📈 올린 자료로 본 실제 발전·정산</h3>'
     + '<a class="btn btn-outline btn-sm" href="#/mem/inbox">📥 자료함</a></div>'
@@ -10570,6 +10587,7 @@ function _rosterWon(v){
   const n = Number(s.replace(/[^\d.]/g, '')) || 0;
   if(/억/.test(s)) return Math.round(n * 10000);
   if(/만/.test(s)) return Math.round(n);
+  if(/천/.test(s)) return Math.round(n / 10);   // 12-06 「5,000천원」
   return n >= 10000 ? Math.round(n / 10000) : Math.round(n);   // 원 단위로 보이면 만원으로
 }
 
@@ -10750,7 +10768,7 @@ function inboxParseRoster(file, fid){
     const 총출자 = MOCK.members.reduce(function(s, m){ return s + (parseInt(m.share) || 0); }, 0);
     _inboxFinish(fid, '완료',
       '조합원 ' + (새로 + 갱신) + '명 (새로 ' + 새로 + ', 갱신 ' + 갱신 + ')'
-      + ' · 총 출자금 ' + 총출자.toLocaleString() + '만원'
+      + ' · 총 출자금 ' + fmtManK(총출자)
       + (MOCK.members.some(function(m){ return m.example; }) ? ' · 체험 예시 ' + MOCK.members.filter(function(m){ return m.example; }).length + '명 포함(조합원 관리에 「예시」 표시)' : '')
       + (버린열.length ? ' · 안 쓰는 열 ' + 버린열.length + '개 버림(' + 버린열.slice(0, 3).join(', ') + (버린열.length > 3 ? ' 외' : '') + ')' : '')
       + (건너뜀 ? ' · 성명이 비어 건너뜀 ' + 건너뜀 + '줄' : '')
@@ -10786,13 +10804,13 @@ function memRosterUpload(input){
       title: '명부 파일을 읽었습니다 — 확인 후 넣어 주세요',
       sub: file.name,
       body: '<p style="margin-top:0;"><b>' + b.recs.length + '명</b>을 읽었습니다(새로 ' + (b.recs.length - 갱신수) + '명 · 이미 있어 갱신 ' + 갱신수 + '명)'
-          + ' · 출자금 합계 ' + 합계.toLocaleString() + '만원</p>'
+          + ' · 출자금 합계 ' + fmtManK(합계) + '</p>'
           + (b.버린열.length ? '<p class="text-mute" style="font-size:12.5px;">안 쓰는 열은 버렸습니다: ' + b.버린열.map(escapeHtml).join(', ') + '</p>' : '')
           + (b.건너뜀 ? '<p class="text-mute" style="font-size:12.5px;">성명이 비었거나 합계 줄이라 건너뛴 줄: ' + b.건너뜀 + '줄</p>' : '')
           + '<div style="max-height:320px;overflow:auto;"><table class="tbl"><thead><tr><th>성명</th><th>직위</th><th>가입일</th><th>출자금</th><th></th></tr></thead><tbody>'
           + b.recs.map(function(r){
               return '<tr><td>' + escapeHtml(r.name) + '</td><td>' + escapeHtml(r.role) + '</td><td>' + escapeHtml(r.joinDate || '—') + '</td><td>'
-                + escapeHtml(r.share) + (r.shares ? ' (' + r.shares + '좌)' : '') + '</td><td>' + (있음(r) ? '<span class="badge badge-mute">갱신</span>' : '<span class="badge badge-success">새로</span>') + '</td></tr>';
+                + escapeHtml(shareK(r.share)) + (r.shares ? ' (' + r.shares + '좌)' : '') + '</td><td>' + (있음(r) ? '<span class="badge badge-mute">갱신</span>' : '<span class="badge badge-success">새로</span>') + '</td></tr>';
             }).join('')
           + '</tbody></table></div>'
           + '<p class="text-mute" style="font-size:12.5px;margin-bottom:0;">🔒 파일 원본은 서버로 보내지 않고 브라우저 안에서 읽습니다. 「명부에 넣기」를 누르면 위 표의 성명·직위·가입일·출자금만 우리 조합 명부에 저장합니다.</p>',
@@ -11465,14 +11483,14 @@ async function calcRevenue(){
   const tax16 = Math.max(0, (annualRev - opex - dep) * A.taxPct / 100);
   const cash16 = annualRev - opex - tax16;
   const payback = cash > 0 ? invest / cash : Infinity;
-  const man = n => Math.round(n / 1e4).toLocaleString('ko-KR') + '만 원';
+  const man = n => fmtK(n);   // 12-06 천원 통일(옛 이름 그대로)
   const row = (k, v, note) => `<tr><td>${k}</td><td style="text-align:right;">${v}</td><td class="text-mute" style="font-size:12.5px;">${note}</td></tr>`;
   out.innerHTML = `
     <div class="grid grid-2">
       <div><div class="kpi-l">연간 이용률 (지역 일조)</div><div class="kpi-n" style="font-size:26px;">${loc.cf.toFixed(1)}%</div></div>
-      <div><div class="kpi-l">초기 투자비</div><div class="kpi-n" style="font-size:26px;">${(invest/1e8).toFixed(1)} 억원</div></div>
+      <div><div class="kpi-l">초기 투자비</div><div class="kpi-n" style="font-size:26px;">${fmtK(invest)}</div></div>
       <div><div class="kpi-l">연간 발전량</div><div class="kpi-n" style="font-size:26px;">${Math.round(annualGen/1000).toLocaleString()} MWh</div></div>
-      <div><div class="kpi-l">연간 매출 (전력 판매)</div><div class="kpi-n" style="font-size:26px;">${(annualRev/1e8).toFixed(2)} 억원</div></div>
+      <div><div class="kpi-l">연간 매출 (전력 판매)</div><div class="kpi-n" style="font-size:26px;">${fmtK(annualRev)}</div></div>
       <div><div class="kpi-l">연 당기순이익 (어림)</div><div class="kpi-n" style="font-size:26px;">${man(net)}</div></div>
       <div><div class="kpi-l">투자 회수 기간</div><div class="kpi-n" style="font-size:26px;">${isFinite(payback) ? payback.toFixed(1) + ' 년' : '회수 안 됨'}</div></div>
     </div>
@@ -11482,12 +11500,12 @@ async function calcRevenue(){
         ${row('매출', man(annualRev), cap.toLocaleString() + 'kW × 8,760시간 × 이용률 ' + loc.cf.toFixed(1) + '% × ' + price + '원 (REC 없음)')}
         ${row('− 운영비', man(opex), '매출의 ' + A.opexPct + '% (유지관리·보험·교체 적립·시스템)')}
         ${row('− 감가상각', man(dep), '투자비 ÷ ' + A.life + '년')}
-        ${row('− 융자 이자', man(interest), '융자 ' + (loan/1e8).toFixed(2) + '억(투자비의 ' + (100 - A.equityPct) + '%) × ' + A.loanRate + '% · 거치 기간')}
+        ${row('− 융자 이자', man(interest), '융자 ' + fmtK(loan) + '(투자비의 ' + (100 - A.equityPct) + '%) × ' + A.loanRate + '% · 거치 기간')}
         ${row('− 법인세 등', man(tax), '어림 ' + A.taxPct + '%')}
         ${row('<b>= 당기순이익</b>', '<b>' + man(net) + '</b>', '')}
         ${row('− 법정적립금', man(legal), '일반협동조합 ' + d.rate + '%')}
         ${row('− 임의적립', man(reserve), d.items.filter(x => x[2] === '임의적립').map(([n, r]) => n + ' ' + r + '%').join(' · '))}
-        ${row('<b>= 배당·마을공동기금</b>', '<b>' + man(divPool) + '</b>', d.items.filter(x => x[2] === '배분').map(([n, r]) => n + ' ' + r + '%').join(' · ') + ' — 배당은 이용실적 50% 이상, 출자 배당은 출자금 ' + (equity/1e8).toFixed(2) + '억의 10% 이하')}
+        ${row('<b>= 배당·마을공동기금</b>', '<b>' + man(divPool) + '</b>', d.items.filter(x => x[2] === '배분').map(([n, r]) => n + ' ' + r + '%').join(' · ') + ' — 배당은 이용실적 50% 이상, 출자 배당은 출자금 ' + fmtK(equity) + '의 10% 이하')}
         ${row('이월금(복지·장학·마을연금 재원)', man(carry), d.items.filter(x => x[2] === '이월').map(([n, r]) => n + ' ' + r + '%').join(' · ') + ' · 다음 해로 넘김')}
       </tbody>
     </table>
@@ -11501,7 +11519,7 @@ async function calcRevenue(){
           <tr style="font-weight:700;"><td>③ 원금 갚은 뒤 통장 <span class="text-mute" style="font-size:12px;font-weight:400;">(② − 원금 ${man(principal)}/년)</span></td><td style="text-align:right;">${man(preCash)}</td><td style="text-align:right;color:${preCash - principal < 0 ? 'var(--danger)' : 'inherit'};">약 ${man(preCash - principal)}</td><td style="text-align:right;">약 ${man(cash16)}</td></tr>
         </tbody>
       </table>
-      <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">「순이익 1억 원이 넘는다」는 말은 보통 ②(감가상각 빼기 전·원금 갚기 전 통장)를 가리킵니다. 실제로 배당·복지로 나눌 수 있는 잉여금은 ①이고, 6년 차부터는 ③이 크게 줄어듭니다. 그래서 1~5년 차에 감가상각만큼 남는 돈(해마다 ${man(dep)})은 나누지 말고 <b>원금 상환 대비 통장 유보</b>로 쌓아 두어야 합니다. 상환은 5년 거치·10년 균등으로, 6~15년 차 이자 감소는 빼고 어림했습니다.</p>
+      <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">「순이익 100,000천원이 넘는다」는 말은 보통 ②(감가상각 빼기 전·원금 갚기 전 통장)를 가리킵니다. 실제로 배당·복지로 나눌 수 있는 잉여금은 ①이고, 6년 차부터는 ③이 크게 줄어듭니다. 그래서 1~5년 차에 감가상각만큼 남는 돈(해마다 ${man(dep)})은 나누지 말고 <b>원금 상환 대비 통장 유보</b>로 쌓아 두어야 합니다. 상환은 5년 거치·10년 균등으로, 6~15년 차 이자 감소는 빼고 어림했습니다.</p>
     </div>
     <div class="divider"></div>
     <div style="text-align:center;">
@@ -11509,7 +11527,7 @@ async function calcRevenue(){
       <div class="kpi-n" style="font-size:36px;color:var(--gold-dark);">${net > 0 ? man(perMember) : '배당 없음'}</div>
       <div class="text-small text-mute mt-20" style="text-align:left;">
         * 이용률: ${escapeHtml(loc.where)}.${loc.sigun ? ' 시군 단위 값이라 같은 시군 안에서는 읍면·리와 관계없이 같습니다. 올해 새로 생긴 설비가 분모에 들어가 실제보다 조금 낮게 나올 수 있습니다.' : ''} 번지 단위 일사량이 아닙니다.<br>
-        * 투자비: 1MW 지상형 15억 원(kW당 150만 원) 기준, ${escapeHtml(type)}은 kW당 ${Math.round(unit * 10) / 10}만 원(「사업비 세부 구성」 유형별 단가 비례).<br>
+        * 투자비: 1MW 지상형 1,500,000천원(kW당 1,500천원) 기준, ${escapeHtml(type)}은 kW당 ${Math.round(unit * 10).toLocaleString('ko-KR')}천원(「사업비 세부 구성」 유형별 단가 비례).<br>
         * 정해진 가정: 판매 단가 ${price}원/kWh(REC 발급은 2026년 말까지라 넣지 않음) · 출자 ${A.equityPct}% + 융자 ${100 - A.equityPct}%(연 ${A.loanRate}%, 거치 기간) · 적립 비율은 「🧮 잉여금 처분 계산」 기본값(도림 정관 10·30·10·50).<br>
         * 위 금액은 배당·마을공동기금 몫(정관 제27조의3 3호 10%)을 조합원 ${mem}명으로 나눈 평균입니다. 실제로는 이 가운데 일부를 마을공동기금으로 두므로 배당은 이보다 적습니다. 원금 상환이 시작되면 통장에 남는 돈은 더 줄어듭니다(위 「세 줄로 보기」).
       </div>
@@ -11536,16 +11554,16 @@ async function genRevenueReport(){
   if(btn) btn.disabled = true;
   const prompt = `다음 수익성 데이터를 바탕으로 마을 주민 설명회용 수익성 리포트를 작성해 주세요.
 설치 용량: ${c.cap}kW (${c.type}) / 연간 이용률: ${(c.cf*100).toFixed(1)}% (${c.where})
-연간 발전량: ${Math.round(c.annualGen/1000).toLocaleString()}MWh / 연간 매출: ${(c.annualRev/1e8).toFixed(2)}억원
-초기 투자비: ${(c.invest/1e8).toFixed(1)}억원 / 투자 회수: ${c.payback.toFixed(1)}년
+연간 발전량: ${Math.round(c.annualGen/1000).toLocaleString()}MWh / 연간 매출: ${fmtK(c.annualRev)}
+초기 투자비: ${fmtK(c.invest)} / 투자 회수: ${c.payback.toFixed(1)}년
 전력 판매 단가: ${c.price}원/kWh (REC 수입 없음 — REC 발급은 2026년 말까지)
-운영비(매출의 14%): ${(c.opex/1e4).toFixed(0)}만원 / 융자 ${(c.loan/1e8).toFixed(1)}억원 이자 ${(c.interest/1e4).toFixed(0)}만원 / 법인세 등 ${(c.tax/1e4).toFixed(0)}만원
-연 당기순이익(어림): ${(c.net/1e4).toFixed(0)}만원 / 법정적립 ${(c.legal/1e4).toFixed(0)}만원 · 임의적립(운영·제세·시설) ${(c.reserve/1e4).toFixed(0)}만원
-배당·마을공동기금: 연 ${(c.divPool/1e4).toFixed(0)}만원(조합원 ${c.mem}명 평균 1인 최대 약 ${(c.perMember/1e4).toFixed(0)}만원) / 이월금(복지·장학·마을연금 재원) ${((c.carry||0)/1e4).toFixed(0)}만원
-통장 기준: 원금 갚기 전 약 ${((c.preCash||0)/1e4).toFixed(0)}만원(순이익 + 감가상각), 원금 상환이 시작되는 6~15년 차에는 원금을 갚은 뒤 약 ${((c.afterPrincipal||0)/1e4).toFixed(0)}만원
+운영비(매출의 14%): ${fmtK(c.opex)} / 융자 ${fmtK(c.loan)} 이자 ${fmtK(c.interest)} / 법인세 등 ${fmtK(c.tax)}
+연 당기순이익(어림): ${fmtK(c.net)} / 법정적립 ${fmtK(c.legal)} · 임의적립(운영·제세·시설) ${fmtK(c.reserve)}
+배당·마을공동기금: 연 ${fmtK(c.divPool)}(조합원 ${c.mem}명 평균 1인 최대 약 ${fmtK(c.perMember)}) / 이월금(복지·장학·마을연금 재원) ${fmtK(c.carry || 0)}
+통장 기준: 원금 갚기 전 약 ${fmtK(c.preCash || 0)}(순이익 + 감가상각), 원금 상환이 시작되는 6~15년 차에는 원금을 갚은 뒤 약 ${fmtK(c.afterPrincipal || 0)}
 투자 회수: ${isFinite(c.payback) ? c.payback.toFixed(1) + '년' : '회수 안 됨'}
 
-주민이 이해하기 쉬운 언어로, 생활에 와닿는 비유와 구체적 금액을 들어 설명해 주세요. 과장 없이, 변동 가능성(발전량·단가·운영비)도 정직하게 짚어주세요.`;
+주민이 이해하기 쉬운 언어로, 생활에 와닿는 비유와 구체적 금액을 들어 설명해 주세요. 금액은 모두 「천원」 단위(예: 74,910천원)로 쓰세요. 과장 없이, 변동 가능성(발전량·단가·운영비)도 정직하게 짚어주세요.`;
   const r = await callAIDoc(prompt, {maxTokens:1500, targetEl: out});
   if(btn) btn.disabled = false;
   if(!r.ok){
@@ -11972,11 +11990,11 @@ function memMembers(){
 
     <div class="grid grid-3">
       <div class="kpi"><div class="kpi-n">${MOCK.members.length}</div><div class="kpi-l">전체 조합원</div></div>
-      <div class="kpi"><div class="kpi-n">${MOCK.members.reduce((s,m)=>s+parseInt(m.share),0).toLocaleString()}만원</div><div class="kpi-l">총 출자금</div></div>
+      <div class="kpi"><div class="kpi-n">${fmtManK(MOCK.members.reduce((s,m)=>s+parseInt(m.share),0))}</div><div class="kpi-l">총 출자금</div></div>
       <div class="kpi"><div class="kpi-n">${MOCK.members.filter(m=>m.voting).length}</div><div class="kpi-l">의결권 보유</div></div>
     </div>
     ${(() => { const ex = MOCK.members.filter(m => m.example); if(!ex.length) return ''; const up = MOCK.members.filter(m => !m.example);
-      return `<div class="card" style="margin-top:12px;background:#FFF7E0;border:1px solid #EAD9A0;padding:10px 14px;font-size:13.5px;">🌱 체험 모드: 「예시」 표시는 처음부터 들어 있던 체험용 예시 조합원 ${ex.length}명입니다. 올린 명부만 보면 ${up.length}명 · 출자금 ${up.reduce((s,m)=>s+(parseInt(m.share)||0),0).toLocaleString()}만원입니다.</div>`; })()}
+      return `<div class="card" style="margin-top:12px;background:#FFF7E0;border:1px solid #EAD9A0;padding:10px 14px;font-size:13.5px;">🌱 체험 모드: 「예시」 표시는 처음부터 들어 있던 체험용 예시 조합원 ${ex.length}명입니다. 올린 명부만 보면 ${up.length}명 · 출자금 ${fmtManK(up.reduce((s,m)=>s+(parseInt(m.share)||0),0))}입니다.</div>`; })()}
 
     <div class="card mt-20">
       <div class="card-title">
@@ -11996,7 +12014,7 @@ function memMembers(){
               <td><strong>${escapeHtml(m.name)}</strong>${m.example ? ' <span class="badge badge-mute" title="체험 모드에 처음부터 들어 있던 예시 조합원">예시</span>' : ''}</td>
               <td>${m.role}</td>
               <td>${m.joinDate}</td>
-              <td>${m.share}</td>
+              <td>${escapeHtml(shareK(m.share))}</td>
               <td>${m.voting ? '✓' : '—'}</td>
               <td class="tbl-actions">
                 <button class="btn btn-ghost btn-sm" onclick="editMember('${escapeJs(m.name)}')">수정</button>
@@ -13028,7 +13046,7 @@ const SV_TYPE = {   // 설치형태별 소요 면적 환산 (개략치)
   '건물형': {unit:'㎡ (지붕면적)', kwPer:0.1, note:'1kW당 약 10㎡ 기준'},
 };
 let _svDiag = null, _svCalc = null;
-const fmtWon = n => n >= 1e8 ? (n/1e8).toFixed(1) + '억 원' : Math.round(n/1e4).toLocaleString() + '만 원';
+const fmtWon = n => fmtK(n);   // 12-06 천원 통일(옛: 1억 이상 「억 원」, 그 밖 「만 원」) — 이름은 그대로 두고 원 → 천원으로 그린다
 
 function svDiagUnit(){
   const t = document.getElementById('diag-type');
@@ -13082,7 +13100,7 @@ function svDiagnose(){
              capacityKw: plan, plantType: type};
   const landMsg = {
     '공공': ['badge-success', '공공부지 — 권장', '저수지·국유지·시군유지·도로 법면 등 공공부지가 가장 유리합니다. '
-      + '<b>다만 농어촌공사 저수지를 쓰면 매출의 5%를 사용료로 냅니다</b>(월 수익 1,000만 원이면 매월 50만 원) — 순수익 계산에 꼭 반영하세요. '
+      + '<b>다만 농어촌공사 저수지를 쓰면 매출의 5%를 사용료로 냅니다</b>(월 수익 10,000천원이면 매월 500천원) — 순수익 계산에 꼭 반영하세요. '
       + '<b>재생에너지 설비 설치를 위해 국·공유재산을 임대하면 사용료(대부료)를 약 80% 감면받습니다</b> '
       + '— 통상 재산가액의 5% 수준인 요율이 1% 수준으로 낮아집니다(재생에너지법상 국유·공유재산 임대 특례). '
       + '즉 같은 땅이라도 개인 토지를 빌리는 것보다 임대료 부담이 훨씬 작아 마을에 남는 몫이 커집니다. '
@@ -13134,11 +13152,11 @@ function svDiagnose(){
 function svCalc(){
   const kw    = Math.max(10, Number(document.getElementById('calc-kw').value) || 0);
   const homes = Math.max(1,  Number(document.getElementById('calc-homes').value) || 1);
-  const capex = Math.max(1,  Number(document.getElementById('calc-capex').value) || 16);   // 억 원/MW
+  const capex = Math.max(1,  (Number(document.getElementById('calc-capex').value) || 1600) / 100);   // 12-06 입력 천원/kW → 억 원/MW
   const loanR = Math.min(85, Math.max(0, Number(document.getElementById('calc-loan').value) || 0)) / 100;
   const rate  = Math.max(0,  Number(document.getElementById('calc-rate').value) || 0) / 100;
-  const rent  = Math.max(0,  Number(document.getElementById('calc-rent').value) || 0) * 1e4; // 원/년
-  const init  = Math.max(0,  Number(document.getElementById('calc-init').value) || 0) * 1e4; // 초기 부대비용 (원)
+  const rent  = Math.max(0,  Number(document.getElementById('calc-rent').value) || 0) * 1e3; // 입력 천원/년 → 원/년
+  const init  = Math.max(0,  Number(document.getElementById('calc-init').value) || 0) * 1e3; // 초기 부대비용 입력 천원 → 원
   const sysR  = Math.max(0,  Number(document.getElementById('calc-sys').value) || 0) / 100;
 
   const pKepco = Math.max(0, Number(document.getElementById('calc-kepco').value) || 0);
@@ -13266,8 +13284,8 @@ function svCalc(){
     <div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;margin-top:10px;">
       <b style="color:#9c6a00;">거치기간에 배분을 다 하면 ${grace+1}년차에 마이너스가 납니다</b>
       <p class="text-mute" style="font-size:13px;margin:4px 0 0;">
-      연 매출 2억 원 규모의 선정 마을을 기준으로 한 계산에서, 거치가 끝나고 원금 상환이 시작되는 해에
-      <b>연 수지가 마이너스 400만 원</b>이 되는 사례가 제시되었습니다.
+      연 매출 200,000천원 규모의 선정 마을을 기준으로 한 계산에서, 거치가 끝나고 원금 상환이 시작되는 해에
+      <b>연 수지가 마이너스 4,000천원</b>이 되는 사례가 제시되었습니다.
       거치기간 배분 가능액의 <b>30~50%를 상환·수선 기금으로 적립</b>하고, 그 원칙을 <b>정관에 먼저 명시</b>하세요.
       이 조건에서 권장 적립액은 연 <b>${fmtWon((base.rev - (base.cost - pmt + pmtGrace)) * 0.3)} ~ ${fmtWon((base.rev - (base.cost - pmt + pmtGrace)) * 0.5)}</b>입니다.</p>
     </div>` : ''}
@@ -13276,7 +13294,7 @@ function svCalc(){
       <p class="text-mute" style="font-size:13px;margin:4px 0 0;">설치비·금리·임대료를 낮추거나 자부담을 늘려 융자 규모를 줄여야 합니다.
       <b>"사업비 조달이 가능한가"와 "20년간 사업을 유지할 수 있는가"는 별개의 문제입니다.</b>
       업체가 제시한 설치비와 예상 수익을 이 표에 넣어 직접 확인하고, 여러 업체 견적을 비교하세요.</p></div>` : ''}
-    <p class="text-mute" style="font-size:12.5px;">※ 이용률 15.4%(전남광주 2025 실측 15.35%, 에너지공단 RPS 태양광 기준·기준일 2025-12-31), 1MW 설치비 약 16억 원, 정책융자 최대 85%(자부담 15%) 기준의 <b>추산</b>입니다.
+    <p class="text-mute" style="font-size:12.5px;">※ 이용률 15.4%(전남광주 2025 실측 15.35%, 에너지공단 RPS 태양광 기준·기준일 2025-12-31), 1MW 설치비 약 1,600,000천원, 정책융자 최대 85%(자부담 15%) 기준의 <b>추산</b>입니다.
     단가·금리·상환조건·임대료가 마을마다 달라 실제 순수익은 변동되므로, 업체와 신협이 제시한 실제 숫자를 넣어 다시 계산하세요.
     부지 매입비와 ESS 설치비는 설치비·자부담 15% 산정에서 별도이며 위 계산에도 포함되지 않았습니다.
     업체가 말하는 <b>&quot;1MW 15억&quot;에는 토목비와 계통비가 빠져 있는 경우가 많습니다</b> — 계약 전에 포함 여부를 확인하세요.
@@ -14589,9 +14607,9 @@ async function callAIDoc(userContent, opts){
 const DOC_PROMPTS = {
   '조합 정관': v => '다음 정보로 햇빛소득마을 협동조합 정관 전문 초안을 협동조합기본법에 맞게 작성해 주세요. 공고문상 정관 5대 필수요건(재생에너지사업 명시, 수익배분, 의사결정, 투명성, 배분방식)을 반드시 반영하세요. 수익금 적립은 도림햇빛마을협동조합 정관을 기준으로 — 법정적립금(잉여금의 10% 이상, 출자금 3배까지)을 뺀 잔액의 필수 운영비·제세공과금 100분의 10, 태양광 시설 유지보수·교체 100분의 30, 조합원 배당·마을공동기금 100분의 10, 돌봄 등 마을복지·장학 100분의 50 적립 조항, 각 적립금의 용도와 목적 외 사용 금지(전용은 총회 의결) 조항, 적립 뒤 잔여의 마을주민 배분(이용실적 50% 이상, 출자 배분 10% 이하)과 다음 회계연도 이월 조항, 수익 배분 구조·적립 비율 변경 때 마을총회 의견수렴 조항을 넣으세요.\n조합명: ' + (v.coop_name||'') + '\n주 사무소: ' + (v.address||'') + '\n사업 목적: ' + (v.purpose||'') + '\n예상 조합원 수: ' + (v.members||'') + '명\n출자 1좌 금액: ' + (v.share||'') + '원',
   '창립총회 회의록': v => '다음 정보로 협동조합 창립총회 회의록을 협동조합기본법에 맞는 법정 형식(성원 확인, 안건별 의결, 서명·날인란)으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n장소: ' + (v.place||'') + '\n참석: ' + (v.attendees||'') + '명\n안건:\n' + (v.agenda||''),
-  '사업계획서': v => '다음 정보를 바탕으로 2026년 햇빛소득마을 사업계획서(서식3) 초안을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n사업연도: ' + (v.year||'') + '\n발전설비 용량: ' + (v.capacity||'') + 'kW\n예상 사업비: ' + (v.budget||'') + '억원\n사업 요약: ' + (v.summary||'') + '\n\n서식3의 6개 항목(1.협동조합현황 2.마을공동체현황 3.협동조합세부현황(의사결정·운영·수익배분) 4.태양광발전사업추진계획(부지·설치비·기자재) 5.태양광발전사업관리계획 6.햇빛소득마을사업관리계획(수익활용·회계·관리자)) 순서로 실무에서 바로 활용 가능한 수준으로 작성해 주세요.',
+  '사업계획서': v => '다음 정보를 바탕으로 2026년 햇빛소득마을 사업계획서(서식3) 초안을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n사업연도: ' + (v.year||'') + '\n발전설비 용량: ' + (v.capacity||'') + 'kW\n예상 사업비: ' + (v.budget||'') + '천원\n사업 요약: ' + (v.summary||'') + '\n\n서식3의 6개 항목(1.협동조합현황 2.마을공동체현황 3.협동조합세부현황(의사결정·운영·수익배분) 4.태양광발전사업추진계획(부지·설치비·기자재) 5.태양광발전사업관리계획 6.햇빛소득마을사업관리계획(수익활용·회계·관리자)) 순서로 실무에서 바로 활용 가능한 수준으로 작성해 주세요.',
   '정기총회 회의록': v => '다음 정보로 협동조합 정기총회 회의록을 법정 형식으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date ? String(v.date).replace('T', ' ') : '(미정)') + '\n회계연도: ' + (v.year||'') + '\n안건:\n' + (v.agenda||'') + '\n서명란은 의장과 총회에서 선출한 조합원 3인 이상의 기명날인(협동조합 기본법 제30조②)으로 만드세요.' + GM_RULES,
-  '결산 보고서': v => '다음 정보로 협동조합 회계연도 결산 보고서를 작성해 주세요. 수입·지출 총괄표, 유보금 적립, 감사 의견란을 포함하세요.\n조합명: ' + (v.coop_name||'') + '\n회계연도: ' + (v.year||'') + '\n매출: ' + (v.revenue||'') + '만원\n비용(법인세 등 포함): ' + (v.expense||'') + '만원\n조합 유형: ' + (v.coop_type||'일반') + '\n전기 이월 잉여금: ' + (v.prior||'0') + '만원\n법정적립 비율(정관): ' + (v.legal_rate||'') + '%\n정관 적립·임의적립: ' + (v.reserve||'') + '\n특이사항: ' + (v.note||'') + '\n잉여금 처분(안)은 협동조합 기본법 순서(손실 보전 → 법정적립금[일반 10% 이상·사회적 30% 이상] → 정관 적립 → 임의적립금 → 배당[이용실적 50% 이상·출자 배당 10% 이하, 사회적협동조합은 배당 불가] → 이월)로 쓰고, 정관 비율을 모르면 빈칸으로 두세요.',
+  '결산 보고서': v => '다음 정보로 협동조합 회계연도 결산 보고서를 작성해 주세요. 수입·지출 총괄표, 유보금 적립, 감사 의견란을 포함하세요.\n조합명: ' + (v.coop_name||'') + '\n회계연도: ' + (v.year||'') + '\n매출: ' + (v.revenue||'') + '천원\n비용(법인세 등 포함): ' + (v.expense||'') + '천원\n조합 유형: ' + (v.coop_type||'일반') + '\n전기 이월 잉여금: ' + (v.prior||'0') + '천원\n법정적립 비율(정관): ' + (v.legal_rate||'') + '%\n정관 적립·임의적립: ' + (v.reserve||'') + '\n특이사항: ' + (v.note||'') + '\n잉여금 처분(안)은 협동조합 기본법 순서(손실 보전 → 법정적립금[일반 10% 이상·사회적 30% 이상] → 정관 적립 → 임의적립금 → 배당[이용실적 50% 이상·출자 배당 10% 이하, 사회적협동조합은 배당 불가] → 이월)로 쓰고, 정관 비율을 모르면 빈칸으로 두세요.',
   '이사회 회의록': v => '다음 정보로 협동조합 이사회 회의록을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n참석 이사: ' + (v.attendees||'') + '\n안건: ' + (v.agenda||''),
   '발전사업 허가 신청서': v => '다음 정보로 전기사업법상 발전사업 허가 신청서 초안과 필요 첨부서류 목록을 작성해 주세요.\n신청인(조합): ' + (v.coop_name||'') + '\n설비 용량: ' + (v.capacity||'') + 'kW\n설비 위치: ' + (v.location||'') + '\n설비 종류: ' + (v.kind||'') + '\n공사 예정일: ' + (v.start||''),
   '분양 계약서': v => '다음 정보로 햇빛소득마을 조합원 분양(출자) 계약서 초안을 작성해 주세요. 마을(조합원)에게 불리한 조항이 없도록 균형 있게 작성하세요.\n조합명: ' + (v.coop_name||'') + '\n총 분양 좌수: ' + (v.total_share||'') + '\n좌당 금액: ' + (v.unit_price||'') + '원\n분양 기간: ' + (v.term||''),
@@ -14601,18 +14619,18 @@ const DOC_PROMPTS = {
    → 숫자·요건 판정은 화면이 계산한 값을 그대로 넘기고, 회의록 본문만 짧게 쓰게 한다. */
 const GM_RULES = '\n\n작성 규칙(꼭 지킬 것):'
   + '\n1. 회의록 본문만 씁니다. 컨설턴트 체크포인트·공고문 안내·해설 문단은 쓰지 않습니다. 전체 2,500자 안쪽으로 씁니다.'
-  + '\n2. 금액은 아래 「처분안 숫자」를 그대로 옮기고 새로 계산하지 않습니다. 처분 표는 「구분 · 금액(만 원) · 근거」 세 칸으로 만들고 비율 칸을 따로 만들지 않습니다(항목 이름에 붙은 %만 씁니다).'
+  + '\n2. 금액은 아래 「처분안 숫자」를 그대로 옮기고 새로 계산하지 않습니다. 처분 표는 「구분 · 금액(천원) · 근거」 세 칸으로 만들고 비율 칸을 따로 만들지 않습니다(항목 이름에 붙은 %만 씁니다).'
   + '\n3. 일시는 받은 값 그대로 쓰고 끝난 시각은 「○○:○○」로 비워 둡니다. 일시가 미정이면 「20○○년 ○월 ○일 ○○:○○」로 씁니다.'
   + '\n4. 사람 이름·인원수·장소·정관 조 번호처럼 받지 않은 값은 「○○」로 비워 둡니다. 의결 결과도 「찬성 ○○명 / 반대 ○○명 / 기권 ○○명」으로 비워 두고 「전원 찬성」처럼 지어 쓰지 않습니다.'
   + '\n5. 서명란 표는 의장, 총회에서 선출한 조합원 1·2·3, 서기(회의록 작성) 다섯 줄로 만듭니다.'
   + '\n6. 배당에 대한 설명은 아래 「배당 요건 확인」 문장만 씁니다.';
 function spDocFacts(p){
   if(!p || !p.rows) return '';
-  const f = n => (Math.round(n * 10) / 10).toLocaleString('ko-KR');
+  const f = n => numManK(n);   // 12-06 저장은 만원, 글은 천원
   const rows = p.rows.filter(r => r[2] || r[0] !== '');
   const 처분 = rows.filter(r => r[0] !== '');
   const 합 = 처분.reduce((a, r) => a + (Number(r[2]) || 0), 0);
-  let t = '\n\n처분안 숫자(화면 계산값, 그대로 옮길 것 · 단위 만 원):\n'
+  let t = '\n\n처분안 숫자(화면 계산값, 그대로 옮길 것 · 단위 천원):\n'
     + rows.map(r => '・ ' + r[1] + ': ' + f(r[2]) + (r[0] === '' && r !== rows[0] ? ' (소계, 처분 항목 아님)' : '') + (r[3] && r[0] !== '' ? ' — 근거 ' + r[3] : '')).join('\n')
     + '\n・ 처분 합계: ' + f(합) + ' (처분 전 잉여금과 같아야 함)';
   const i = p.input || {};
@@ -14622,8 +14640,8 @@ function spDocFacts(p){
     if(d > 0){
       const 이용비 = Math.round(du / d * 1000) / 10, 출자율 = eq > 0 ? Math.round(de / eq * 1000) / 10 : null;
       const 충족 = du >= d * 0.5 - 0.05 && (출자율 === null || de <= eq * 0.1 + 0.05);
-      t += '\n배당 요건 확인: 이용실적 배당 ' + f(du) + '만 원은 배당 총액 ' + f(d) + '만 원의 ' + 이용비 + '%로 50% 이상이어야 하는 요건' + (du >= d * 0.5 - 0.05 ? '을 충족하고' : '에 못 미치고')
-        + (출자율 === null ? '' : ', 출자 배당 ' + f(de) + '만 원은 납입출자금 ' + f(eq) + '만 원의 ' + 출자율 + '%로 10% 이하여야 하는 요건' + (de <= eq * 0.1 + 0.05 ? '을 충족합니다' : '을 넘습니다'))
+      t += '\n배당 요건 확인: 이용실적 배당 ' + f(du) + '천원은 배당 총액 ' + f(d) + '천원의 ' + 이용비 + '%로 50% 이상이어야 하는 요건' + (du >= d * 0.5 - 0.05 ? '을 충족하고' : '에 못 미치고')
+        + (출자율 === null ? '' : ', 출자 배당 ' + f(de) + '천원은 납입출자금 ' + f(eq) + '천원의 ' + 출자율 + '%로 10% 이하여야 하는 요건' + (de <= eq * 0.1 + 0.05 ? '을 충족합니다' : '을 넘습니다'))
         + '(법 제51조③). ' + (충족 ? '' : '요건을 다시 확인해야 합니다.');
     } else t += '\n배당 요건 확인: 이번 처분안에는 배당이 없습니다.';
   }
@@ -14702,10 +14720,10 @@ const DOC_FIELDS = {
   '신협 여신 신청서': [
     {k:'coop_name', label:'조합 이름', req:true},
     {k:'bank',      label:'신청 신협', ph:'예: ○○신용협동조합 ○○지점', req:true},
-    {k:'amount',    label:'융자 신청액 (백만원)', type:'number', ph:'예: 166', req:true},
+    {k:'amount',    label:'융자 신청액 (천원)', type:'number', ph:'예: 166000', req:true},
     {k:'term',      label:'희망 상환기간 (년)', type:'number', ph:'예: 10'},
     {k:'capacity',  label:'발전설비 용량 (kW)', type:'number', ph:'예: 990'},
-    {k:'total',     label:'총 설치비 (백만원)', type:'number', ph:'예: 1584'},
+    {k:'total',     label:'총 설치비 (천원)', type:'number', ph:'예: 1584000'},
     {k:'collateral',label:'담보·보증 제공 내용', type:'textarea', ph:'예: 발전부지 근저당 설정 예정, 발전설비 양도담보, 이사장 연대보증 협의 중'},
   ],
   '차입 의결 총회 의사록': [
@@ -14715,27 +14733,27 @@ const DOC_FIELDS = {
     {k:'members',   label:'총 조합원 수', type:'number', ph:'예: 65'},
     {k:'attendees', label:'참석 조합원 수 (위임 포함)', type:'number', ph:'예: 48'},
     {k:'bank',      label:'차입 금융기관', ph:'예: ○○신용협동조합'},
-    {k:'amount',    label:'차입 한도 (백만원)', type:'number', ph:'예: 166'},
+    {k:'amount',    label:'차입 한도 (천원)', type:'number', ph:'예: 166000'},
     {k:'term',      label:'상환기간 (년)', type:'number', ph:'예: 10'},
     {k:'rate',      label:'예상 금리 (%)', type:'number', step:'0.1', ph:'예: 4.5'},
   ],
   '자금수지계획서': [
     {k:'coop_name', label:'조합 이름', req:true},
     {k:'capacity',  label:'발전설비 용량 (kW)', type:'number', ph:'예: 990', req:true},
-    {k:'revenue',   label:'연간 예상 매출 (백만원)', type:'number', ph:'예: 220'},
-    {k:'policy_pmt',label:'정책융자 연 원리금 (백만원)', type:'number', ph:'예: 82'},
-    {k:'loan_pmt',  label:'신협 융자 연 원리금 (백만원)', type:'number', ph:'예: 21'},
-    {k:'opex',      label:'연간 운영비 (유지관리·보험·교체적립, 백만원)', type:'number', ph:'예: 26'},
-    {k:'rent',      label:'연간 토지 임대료 (백만원)', type:'number', ph:'예: 0'},
+    {k:'revenue',   label:'연간 예상 매출 (천원)', type:'number', ph:'예: 220000'},
+    {k:'policy_pmt',label:'정책융자 연 원리금 (천원)', type:'number', ph:'예: 82000'},
+    {k:'loan_pmt',  label:'신협 융자 연 원리금 (천원)', type:'number', ph:'예: 21000'},
+    {k:'opex',      label:'연간 운영비 (유지관리·보험·교체적립, 천원)', type:'number', ph:'예: 26000'},
+    {k:'rent',      label:'연간 토지 임대료 (천원)', type:'number', ph:'예: 0'},
   ],
   '자부담 조달계획서': [
     {k:'coop_name', label:'조합 이름', req:true},
-    {k:'total',     label:'총 설치비 (백만원)', type:'number', ph:'예: 1584', req:true},
-    {k:'self',      label:'자부담 총액 (백만원)', type:'number', ph:'예: 238'},
-    {k:'fund_share',label:'조합원 출자 (백만원)', type:'number', ph:'예: 45'},
-    {k:'fund_village', label:'마을기금 (백만원)', type:'number', ph:'예: 26'},
-    {k:'fund_loan', label:'지역 상호금융 융자 (백만원)', type:'number', ph:'예: 166'},
-    {k:'fund_policy', label:'지방정부 보조·정책자금 (백만원)', type:'number', ph:'예: 0'},
+    {k:'total',     label:'총 설치비 (천원)', type:'number', ph:'예: 1584000', req:true},
+    {k:'self',      label:'자부담 총액 (천원)', type:'number', ph:'예: 238000'},
+    {k:'fund_share',label:'조합원 출자 (천원)', type:'number', ph:'예: 45000'},
+    {k:'fund_village', label:'마을기금 (천원)', type:'number', ph:'예: 26000'},
+    {k:'fund_loan', label:'지역 상호금융 융자 (천원)', type:'number', ph:'예: 166000'},
+    {k:'fund_policy', label:'지방정부 보조·정책자금 (천원)', type:'number', ph:'예: 0'},
   ],
   '조합 정관': [
     {k:'coop_name', label:'조합 이름', ph:'예: 완도청산햇빛소득협동조합', req:true},
@@ -14755,7 +14773,7 @@ const DOC_FIELDS = {
     {k:'coop_name', label:'조합 이름', req:true},
     {k:'year',      label:'사업연도', type:'number', ph:'예: 2027', req:true},
     {k:'capacity',  label:'발전설비 용량 (kW)', type:'number', ph:'예: 500'},
-    {k:'budget',    label:'예상 사업비 (억원)', type:'number', step:'0.1', ph:'예: 7.5'},
+    {k:'budget',    label:'예상 사업비 (천원)', type:'number', step:'1000', ph:'예: 750000'},
     {k:'summary',   label:'주요 사업 요약', type:'textarea', ph:'예: 저수지 수면 3ha에 500kW 규모 수상태양광을 설치하여 25년간 발전 판매 수익을 조합원에게 배당한다.'},
   ],
   '정기총회 회의록': [
@@ -14767,10 +14785,10 @@ const DOC_FIELDS = {
   '결산 보고서': [
     {k:'coop_name', label:'조합 이름', req:true},
     {k:'year',      label:'회계연도', type:'number', ph:'예: 2025', req:true},
-    {k:'revenue',   label:'매출 (만원)', type:'number', ph:'예: 12500'},
-    {k:'expense',   label:'비용 (만원, 법인세 등 포함)', type:'number', ph:'예: 4200'},
+    {k:'revenue',   label:'매출 (천원)', type:'number', ph:'예: 125000'},
+    {k:'expense',   label:'비용 (천원, 법인세 등 포함)', type:'number', ph:'예: 42000'},
     {k:'coop_type', label:'조합 유형 (일반 / 사회적)', ph:'일반'},
-    {k:'prior',     label:'전기 이월 잉여금 (만원, 이월 손실이면 앞에 -)', type:'number', ph:'0'},
+    {k:'prior',     label:'전기 이월 잉여금 (천원, 이월 손실이면 앞에 -)', type:'number', ph:'0'},
     {k:'legal_rate',label:'법정적립 비율 (%) — 우리 정관', type:'number', ph:'일반 10 이상 · 사회적 30 이상'},
     {k:'reserve',   label:'정관 적립·임의적립 (우리 정관 비율·총회 결정)', type:'textarea', ph:'예: 시설 유지보수·교체 30%, 마을공동기금 20%, 마을복지·장학 20% (법정적립 뒤 남은 금액 기준)'},
     {k:'note',      label:'특이사항', type:'textarea', ph:'예: 초기 설비 감가상각 반영'},
@@ -14842,12 +14860,12 @@ function settleDisposalText(v){
   if(net == null){ L.push('・ 매출과 비용을 넣으면 처분 전 잉여금을 계산합니다.'); }
   else {
     const loss = prior < 0 ? Math.min(-prior, Math.max(net, 0)) : 0;
-    L.push('・ 처분 전 잉여금: ' + f(net + prior) + ' 만원 (당기순이익 ' + f(net) + ' + 전기 이월 ' + f(prior) + ')');
-    if(prior < 0) L.push('・ 이월 손실 보전: ' + f(loss) + ' 만원 (먼저 메운다)');
+    L.push('・ 처분 전 잉여금: ' + f(net + prior) + '천원 (당기순이익 ' + f(net) + ' + 전기 이월 ' + f(prior) + ')');
+    if(prior < 0) L.push('・ 이월 손실 보전: ' + f(loss) + '천원 (먼저 메운다)');
     if(net <= 0){ L.push('・ 당기 잉여금이 없어 법정적립·배당을 하지 않습니다. 손실은 미처분이월금 → 임의적립금 → 법정적립금 순으로 보전합니다(법 제51조①).'); }
     else {
       const base = Math.max(net - loss, 0);
-      L.push('・ 법정적립금(' + rate + '%): ' + f(base * rate / 100) + ' 만원 — 출자금 납입총액의 3배가 될 때까지, ' + (social ? '사회적협동조합 30% 이상(법 제97조①)' : '일반협동조합 10% 이상(법 제50조①)'));
+      L.push('・ 법정적립금(' + rate + '%): ' + f(base * rate / 100) + '천원 — 출자금 납입총액의 3배가 될 때까지, ' + (social ? '사회적협동조합 30% 이상(법 제97조①)' : '일반협동조합 10% 이상(법 제50조①)'));
       if(rate < minRate) L.push('  ⚠ 법이 정한 최소 비율(' + minRate + '%)보다 낮습니다. 정관과 법을 확인하세요.');
       if(!rateGiven) L.push('  (법정적립 비율을 넣지 않아 법정 최소 ' + minRate + '%로 계산했습니다. 우리 정관 비율로 고쳐 쓰세요.)');
       L.push('・ 정관 적립·임의적립: ' + (v.reserve ? escapeHtml(v.reserve) : '(우리 정관의 적립 비율과 총회가 정한 임의적립을 적는다)'));
@@ -15024,10 +15042,10 @@ function showDocPreview(name, values, fallbackNote){
   `;
 }
 
-/* 12-03 이사장 「산출물을 표 형태의 정확한 UI로」: 표준 서식 초안의 「・ 항목: 금액 만원」 줄 묶음과 서명란을 서식 표로 바꾼다.
+/* 12-03 이사장 「산출물을 표 형태의 정확한 UI로」: 표준 서식 초안의 「・ 항목: 금액 만원·천원」 줄 묶음과 서명란을 서식 표로 바꾼다.
    AI 에 보내는 글(spPlanText 등)은 그대로 두고, 화면·내려받기용 초안 HTML 만 바꾼다. */
 function _tplTables(html){
-  const 금액 = /^・\s*(.+?):\s*(-?[\d,.]+|OOO)\s*만\s?원\s*(.*)$/, 서명 = /^(의장(?:\(이사장\))?|서기|감사|총회에서 선출한 조합원)\s*:\s*((?:\(인\)\s*)+)$/;
+  const 금액 = /^・\s*(.+?):\s*(-?[\d,.]+|OOO)\s*(?:만|천)\s?원\s*(.*)$/, 서명 = /^(의장(?:\(이사장\))?|서기|감사|총회에서 선출한 조합원)\s*:\s*((?:\(인\)\s*)+)$/;
   const tb = (head, rows) => '<div class="md-doc"><div class="doc-tbl-wrap"><table class="doc-tbl"><thead><tr>' + head.map(h => '<th>' + h + '</th>').join('') + '</tr></thead><tbody>'
     + rows.map(r => '<tr' + (r.sum ? ' class="sum"' : '') + '>' + r.c.map((c, j) => '<td' + (r.num === j ? ' class="num"' : '') + '>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div></div>';
   const L = String(html).split('\n'), out = [];
@@ -15040,7 +15058,7 @@ function _tplTables(html){
         rows.push({c: [m[1], m[2] + (m[2] === 'OOO' ? '' : ''), 비고], num: 1, sum: /소계|남은 금액|처분 전 잉여금|당기순이익/.test(m[1])});
         i++;
       }
-      out.push(tb(['항목', '금액(만 원)', '비고'], rows));
+      out.push(tb(['항목', '금액(천원)', '비고'], rows));
       continue;
     }
     if(서명.test(t)){
@@ -15062,42 +15080,42 @@ function _renderSampleDocRaw(name, v){
   const coop = escapeHtml(v.coop_name || '(조합 이름 미입력)');
   const _d = new Date();
   const today = `${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
-  const mm = n => Number(n || 0);                       // 백만원 단위 입력값
-  const won = n => fmtWon(mm(n) * 1e6);                 // 백만원 → 사람이 읽는 금액
+  const mm = n => Number(n || 0);                       // 12-06 서식 칸은 천원(옛 백만원)
+  const won = n => fmtWon(mm(n) * 1e3);                 // 천원 → 「…천원」
   switch(name){
     case '사업비 내역서': {
       const c = _costCalc;
       if(!c) return '<p>사업비·부품 구성 화면에서 조건을 먼저 계산한 뒤 이 서식을 만들어 주세요.</p>';
-      const W = n => Math.round(n/1e4).toLocaleString();
+      const W = n => Math.round(n/1e3).toLocaleString();   // 12-06 천원
       return `
       <h3>${coop} 태양광 발전사업 사업비 내역서</h3>
       <h4>1. 설비 개요</h4>
 ・ 설치형태: ${escapeHtml(c.type)}
 ・ 설비 용량: ${c.kw.toLocaleString()}kW
 ・ 견적 업체: ${escapeHtml(v.firm || '(업체명 기재)')}
-・ kW당 설치비: <strong>${c.perKw.toFixed(0)}만원</strong>
+・ kW당 설치비: <strong>${Math.round(c.perKw * 10).toLocaleString()}천원</strong>
 
       <h4>2. 주요 부품 사양</h4>
 ・ 모듈: ${escapeHtml(c.P.module.n)} · ${escapeHtml(c.P.origin.n)} — 보증 ${escapeHtml(c.P.module.life)}
 ・ 인버터: ${escapeHtml(c.P.inverter.n)}
 ・ 구조물: ${escapeHtml(c.P.rack.n)} · 기초: ${escapeHtml(c.P.found.n)}
 ・ 모니터링: ${escapeHtml(c.P.monitor.n)}
-・ ESS: ${escapeHtml(c.ess.n)}${c.ess.cost ? ' (' + W(c.ess.cost) + '만원 · 자부담 산정 별도)' : ''}
+・ ESS: ${escapeHtml(c.ess.n)}${c.ess.cost ? ' (' + W(c.ess.cost) + '천원 · 자부담 산정 별도)' : ''}
 
-      <h4>3. 사업비 세부 내역 (단위: 만원)</h4>
+      <h4>3. 사업비 세부 내역 (단위: 천원)</h4>
 ${c.rows.map(r => '・ ' + r.n + ': ' + W(r.amt) + ' (' + (r.amt/c.total*100).toFixed(1) + '%)').join('\n')}
-・ <strong>설치비 합계: ${W(c.total)} (${(c.total/1e8).toFixed(2)}억원)</strong>
+・ <strong>설치비 합계: ${W(c.total)}천원</strong>
 ${c.ess.cost ? '・ ESS 별도: ' + W(c.ess.cost) + '\n・ 총 사업비: ' + W(c.total + c.ess.cost) : ''}
 
       <h4>4. 자부담 확인</h4>
-・ 자부담 요건: 설치비의 15% 이상 = <strong>${W(c.own)}만원</strong>
+・ 자부담 요건: 설치비의 15% 이상 = <strong>${W(c.own)}천원</strong>
 ・ 부지 매입비와 ESS 설치비는 위 15% 산정에서 별도임
 ・ 업체 견적에 <strong>토목비와 계통비가 포함되어 있는지</strong> 반드시 확인 (별도 청구되는 경우가 많음)
 
       <h4>5. 예상 발전량</h4>
 ・ 적용 이용률: ${c.util.toFixed(1)}%
 ・ 연간 예상 발전량: ${Math.round(c.gen/1000).toLocaleString()}MWh
-・ 인버터 교체 적립 기준액(12년차, 단가의 80%): ${W(c.invAmt*0.8)}만원
+・ 인버터 교체 적립 기준액(12년차, 단가의 80%): ${W(c.invAmt*0.8)}천원
 
       <h4>6. 특이사항</h4>
 ${escapeHtml(v.note || '(계통 인입거리, 지반 조건, 부품 협의 내용 등 기재)')}
@@ -15287,7 +15305,7 @@ ${today}
 
       <h4>2. 신청 내용</h4>
 ・ 신청 금융기관: ${escapeHtml(v.bank || '(신협명 미입력)')}
-・ 신청 금액: ${mm(v.amount).toLocaleString()}백만원 (${won(v.amount)})
+・ 신청 금액: ${won(v.amount)}
 ・ 희망 상환기간: ${escapeHtml(String(v.term || '10'))}년 (원리금 균등상환 희망)
 ・ 자금 용도: 햇빛소득마을 태양광 발전사업 <strong>자부담분(설치비의 15% 이상)</strong> 조달
 ・ 상환 재원: 발전소 전력 판매수익 (한전 고정가격계약 기준)
@@ -15295,7 +15313,7 @@ ${today}
       <h4>3. 사업 개요</h4>
 ・ 사업명: 햇빛소득마을 태양광 발전사업
 ・ 발전설비 용량: ${escapeHtml(String(v.capacity || 'OOO'))}kW (공모 기준 300~1,000kW)
-・ 총 설치비: ${mm(v.total).toLocaleString()}백만원 (${won(v.total)})
+・ 총 설치비: ${won(v.total)}
 ・ 자금 조달 구조: 정책융자 85% + 자부담 15%(본 신청 포함)
 ・ 사업 근거: 햇빛소득마을 공모 선정 (선정 통보서 첨부)
 ・ 전력 판매: 한전 매입(SMP+REC 고정가격계약) — 20년 단가 확정 구조
@@ -15331,7 +15349,7 @@ ${today}
 아래 조건으로 금융기관 차입이 필요함을 설명하고 심의를 요청함.
 
 ・ 차입 금융기관: ${escapeHtml(v.bank || '(금융기관명)')}
-・ 차입 한도: ${mm(v.amount).toLocaleString()}백만원 (${won(v.amount)}) 이내
+・ 차입 한도: ${won(v.amount)} 이내
 ・ 상환기간: ${escapeHtml(String(v.term || '10'))}년 (원리금 균등상환)
 ・ 예상 금리: 연 ${escapeHtml(String(v.rate || 'O.O'))}% (실제 금리는 금융기관 심사로 확정)
 ・ 상환 재원: 발전소 전력 판매수익
@@ -15371,18 +15389,18 @@ ${today}
 ・ 전력 판매 방식: 한전 매입(SMP+REC 고정가격계약) 기준 산정
 ・ 계획 기간: 20년 (발전 개시 후)
 
-      <h4>2. 연간 수지 계획 (단위: 백만원)</h4>
-・ 수입 — 전력 판매수익: ${rev.toLocaleString()} (${won(v.revenue)})
+      <h4>2. 연간 수지 계획 (단위: 천원)</h4>
+・ 수입 — 전력 판매수익: ${rev.toLocaleString()}
 ・ 지출 — 정책융자 원리금: ${pP.toLocaleString()}
 ・ 지출 — 금융기관 융자 원리금: ${lP.toLocaleString()}
 ・ 지출 — 운영비 (유지관리·보험료·시설교체 적립·시스템비용 적립): ${op.toLocaleString()}
 ・ 지출 — 토지 임대료: ${rt.toLocaleString()}${rt === 0 ? ' (마을 소유 또는 국공유지 사용료 감면 적용)' : ''}
 ・ 지출 합계: ${cost.toLocaleString()}
-・ <strong>연간 수지(잉여): ${net.toLocaleString()} (${won(net)})</strong>
+・ <strong>연간 수지(잉여): ${net.toLocaleString()}</strong>
 
       <h4>3. 상환능력 검토</h4>
-・ 원리금 상환 전 영업현금흐름: ${(rev - op - rt).toLocaleString()}백만원
-・ 연간 원리금 합계: ${(pP + lP).toLocaleString()}백만원
+・ 원리금 상환 전 영업현금흐름: ${(rev - op - rt).toLocaleString()}천원
+・ 연간 원리금 합계: ${(pP + lP).toLocaleString()}천원
 ・ <strong>상환능력 배수(DSCR): ${dscr.toFixed(2)}</strong> ${dscr >= 1.2 ? '— 안정 범위(1.2 이상)' : '— 1.2 미만, 조달 구조 조정 검토 필요'}
 
       <h4>4. 수지 변동 요인과 대응</h4>
@@ -15413,14 +15431,14 @@ ${today}
       return `
       <h3>${coop} 자부담 조달계획서</h3>
       <h4>1. 자부담 요건</h4>
-・ 총 태양광 설치비: ${tot.toLocaleString()}백만원 (${won(v.total)})
-・ 자부담 총액: ${self.toLocaleString()}백만원 (${won(v.self)}) — 설치비의 <strong>${ratio.toFixed(1)}%</strong>
+・ 총 태양광 설치비: ${tot.toLocaleString()}천원
+・ 자부담 총액: ${self.toLocaleString()}천원 — 설치비의 <strong>${ratio.toFixed(1)}%</strong>
 ・ 공모 요건: 설치비의 <strong>15% 이상</strong> ${ratio >= 15 ? '→ 충족' : '→ 미달, 추가 확보 필요'}
 ・ 유의: <strong>부지 매입비와 ESS 설치비는 위 15% 산정에서 별도</strong>
 
-      <h4>2. 조달 구성 (단위: 백만원)</h4>
+      <h4>2. 조달 구성 (단위: 천원)</h4>
 ${parts.map(([n, amt, memo]) => `・ ${n}: ${amt.toLocaleString()} — ${memo}`).join('\n')}
-・ <strong>조달 합계: ${sum.toLocaleString()}</strong> ${Math.abs(sum - self) < 1 ? '(자부담 총액과 일치)' : `(자부담 총액과 ${(sum - self).toLocaleString()} 차이 — 확인 필요)`}
+・ <strong>조달 합계: ${sum.toLocaleString()}</strong> ${Math.abs(sum - self) < 1000 ? '(자부담 총액과 일치)' : `(자부담 총액과 ${(sum - self).toLocaleString()} 차이 — 확인 필요)`}
 
       <h4>3. 공모 인정 재원 확인</h4>
 본 조합은 자부담 재원을 <strong>마을 공동체(출자금·마을기금), 정부·지방정부 정책자금,
@@ -15525,7 +15543,7 @@ ${escapeHtml(v.summary || '(사업 요약 미입력)')}
       <h4>2. 설비 규모</h4>
 ・ 총 발전설비 용량: ${escapeHtml(v.capacity || 'OO')} kW
 ・ 예상 연간 발전량: ${v.capacity ? Math.round(Number(v.capacity)*24*365*0.15/1000).toLocaleString() : 'OOO'} MWh
-・ 예상 사업비: ${escapeHtml(v.budget || 'O.O')} 억원
+・ 예상 사업비: ${v.budget ? Number(v.budget).toLocaleString() + '천원' : 'OOO천원'}
 
       <h4>3. 추진 일정</h4>
 ・ 1분기: 조합 설립 및 정관 승인, 주민 동의 100% 확보
@@ -15572,9 +15590,9 @@ ${escapeHtml(v.agenda || '1. 전년도 결산 승인\n2. 당해년도 사업계�
       <h3>${coop} ${escapeHtml(v.year || 'OOOO')}회계연도 결산 보고서</h3>
 
       <h4>1. 손익계산</h4>
-・ 매출액: ${v.revenue ? Number(v.revenue).toLocaleString() : 'OOO'} 만원
-・ 총비용: ${v.expense ? Number(v.expense).toLocaleString() : 'OOO'} 만원
-・ 당기순이익: ${(v.revenue && v.expense) ? (Number(v.revenue)-Number(v.expense)).toLocaleString() : 'OOO'} 만원
+・ 매출액: ${v.revenue ? Number(v.revenue).toLocaleString() : 'OOO'}천원
+・ 총비용: ${v.expense ? Number(v.expense).toLocaleString() : 'OOO'}천원
+・ 당기순이익: ${(v.revenue && v.expense) ? (Number(v.revenue)-Number(v.expense)).toLocaleString() : 'OOO'}천원
 
       <h4>2. 잉여금 처분(안)</h4>
 ${settleDisposalText(v)}
@@ -16084,7 +16102,7 @@ function addMember(){
       <div class="form-row"><label>성명 <span style="color:var(--danger);">*</span></label><input class="input" id="am-name" placeholder="예: 홍길동"></div>
       <div class="form-row"><label>직위</label>
         <select class="select" id="am-role"><option>조합원</option><option>이사</option><option>감사</option><option>이사장</option></select></div>
-      <div class="form-row"><label>출자금 (만원)</label><input class="input" id="am-share" type="number" placeholder="예: 300"></div>
+      <div class="form-row"><label>출자금 (천원)</label><input class="input" id="am-share" type="number" placeholder="예: 3000"></div>
       <div class="form-row"><label>가입일</label><input class="input" id="am-date" type="date" value="${today}"></div>
       <div class="form-row"><label>연락처</label><input class="input" id="am-phone" placeholder="010-0000-0000"></div>
       <div class="form-row"><label><input type="checkbox" id="am-voting" checked> 의결권 부여</label></div>`,
@@ -16113,7 +16131,7 @@ function submitAddMember(){
     name,
     role: document.getElementById('am-role').value,
     joinDate: document.getElementById('am-date').value || new Date().toISOString().slice(0,10),
-    share: (share || '0') + '만원',
+    share: ((Number(share) || 0) / 10) + '만원',
     phone: formatPhone(document.getElementById('am-phone').value),
     voting: document.getElementById('am-voting').checked,
   };
@@ -16139,7 +16157,7 @@ function editMember(originalName){
           <option${m.role==='감사'?' selected':''}>감사</option>
           <option${m.role==='조합원'?' selected':''}>조합원</option>
         </select></div>
-      <div class="form-row"><label>출자금 (만원)</label><input class="input" id="em-share" type="number" value="${parseInt(m.share) || 0}"></div>
+      <div class="form-row"><label>출자금 (천원)</label><input class="input" id="em-share" type="number" value="${Math.round((parseFloat(m.share) || 0) * 10)}"></div>
       <div class="form-row"><label>가입일</label><input class="input" id="em-date" type="date" value="${m.joinDate}"></div>
       <div class="form-row"><label>연락처</label><input class="input" id="em-phone" value="${escapeHtml(m.phone || '')}"></div>
       <div class="form-row"><label><input type="checkbox" id="em-voting"${m.voting?' checked':''}> 의결권 부여</label></div>`,
@@ -16157,7 +16175,7 @@ function submitEditMember(originalName){
   }
   m.name = newName;
   m.role = document.getElementById('em-role').value;
-  m.share = (document.getElementById('em-share').value || '0') + '만원';
+  m.share = ((Number(document.getElementById('em-share').value) || 0) / 10) + '만원';
   m.joinDate = document.getElementById('em-date').value || m.joinDate;
   m.phone = formatPhone(document.getElementById('em-phone').value);
   m.voting = document.getElementById('em-voting').checked;
@@ -16195,7 +16213,7 @@ function downloadMembers(){
         <td>${escapeHtml(m.name)}</td>
         <td class="c">${escapeHtml(m.role)}</td>
         <td class="c">${escapeHtml(m.joinDate)}</td>
-        <td class="r">${shareNum.toLocaleString()}</td>
+        <td class="r">${(shareNum * 10).toLocaleString()}</td>
         <td class="r">${ratio.toFixed(2)}%</td>
         <td class="c phone">${escapeHtml(formatPhone(m.phone))}</td>
         <td class="c">${m.voting ? '○' : '—'}</td>
@@ -16305,7 +16323,7 @@ tfoot td.r { mso-number-format:"\\#\\,\\#\\#0"; }
 
 <div class="stats">
   <div class="stat"><div class="stat-n">${MOCK.members.length}명</div><div class="stat-l">전체 조합원</div></div>
-  <div class="stat"><div class="stat-n">${total.toLocaleString()} 만원</div><div class="stat-l">총 출자금</div></div>
+  <div class="stat"><div class="stat-n">${(total * 10).toLocaleString()}천원</div><div class="stat-l">총 출자금</div></div>
   <div class="stat"><div class="stat-n">${votingCount}명</div><div class="stat-l">의결권 보유</div></div>
 </div>
 
@@ -16316,7 +16334,7 @@ tfoot td.r { mso-number-format:"\\#\\,\\#\\#0"; }
       <th style="width:60pt;">성명</th>
       <th style="width:44pt;">직위</th>
       <th style="width:64pt;">가입일</th>
-      <th style="width:64pt;">출자금(만원)</th>
+      <th style="width:64pt;">출자금(천원)</th>
       <th style="width:52pt;">출자비중</th>
       <th style="width:82pt;">연락처</th>
       <th style="width:40pt;">의결권</th>
@@ -16326,7 +16344,7 @@ tfoot td.r { mso-number-format:"\\#\\,\\#\\#0"; }
   <tfoot>
     <tr>
       <td class="c" colspan="4">합계</td>
-      <td class="r">${total.toLocaleString()}</td>
+      <td class="r">${(total * 10).toLocaleString()}</td>
       <td class="r">100.00%</td>
       <td class="c">—</td>
       <td class="c">${votingCount}명</td>
@@ -19339,7 +19357,7 @@ function taxCheckReport(ym){
   const dup = rows.filter((t,i) => rows.findIndex(x => x.date===t.date && x.desc===t.desc && x.out===t.out && x.inn===t.inn) !== i);
   const items = [
     ['마감 차단', b.length ? b.map(x=>`${x.code} ${x.n}건`).join(', ') : '없음', b.length ? 'danger' : 'success'],
-    ['10만원 이상 출금 중 증빙 미연결', noEv.length ? `${noEv.length}건 — ${noEv.slice(0,3).map(t=>t.desc).join(', ')}${noEv.length>3?' 외':''}` : '없음', noEv.length ? 'gold' : 'success'],
+    ['100천원 이상 출금 중 증빙 미연결', noEv.length ? `${noEv.length}건 — ${noEv.slice(0,3).map(t=>t.desc).join(', ')}${noEv.length>3?' 외':''}` : '없음', noEv.length ? 'gold' : 'success'],
     ['중복 의심 거래', dup.length ? `${dup.length}건` : '없음', dup.length ? 'gold' : 'success'],
     ['보조금 집행 거래의 부가세 포함 여부', rows.filter(t=>t.grant).length ? `${rows.filter(t=>t.grant).length}건 — 교부기관에 부가세 포함 여부 확인` : '해당 없음', 'mute'],
     ['홈택스 수임동의', MOCK.tax.profile.hometax ? '완료' : '미완료 — 세금계산서·카드는 세무사가 조회 못 함', MOCK.tax.profile.hometax ? 'success' : 'danger'],
@@ -19693,7 +19711,7 @@ function taxLedgerView(key){
   const tbl = (head, rows) => rows.length ? `<table class="tbl" style="font-size:12.5px;"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '<p class="text-mute">아직 기록이 없습니다.</p>';
   const bankBy = pred => T.bank.filter(pred).map(t => [t.date, escapeHtml(t.desc), t.inn?t.inn.toLocaleString():'', t.out?t.out.toLocaleString():'', escapeHtml((taxVendor(t.vendorId)||{}).acct||'')]);
   switch(key){
-    case 'members': case 'shares': body = tbl(['성명','직위','가입일','출자금','의결권'], MOCK.members.map(m=>[escapeHtml(m.name), m.role, m.joinDate, m.share, m.voting?'✓':'—'])) + '<p class="text-mute" style="font-size:12.5px;">출자좌수·1좌 금액·변동내역은 조합원 관리에서 편집합니다. 조합원별 출자금과 사업수익은 섞지 않습니다.</p>'; break;
+    case 'members': case 'shares': body = tbl(['성명','직위','가입일','출자금','의결권'], MOCK.members.map(m=>[escapeHtml(m.name), m.role, m.joinDate, shareK(m.share), m.voting?'✓':'—'])) + '<p class="text-mute" style="font-size:12.5px;">출자좌수·1좌 금액·변동내역은 조합원 관리에서 편집합니다. 조합원별 출자금과 사업수익은 섞지 않습니다.</p>'; break;
     case 'revenue': body = tbl(['일자','적요','입금','출금','수익원'], bankBy(t => ['ven01','ven02'].includes(t.vendorId) || t.vendorId==='ven05' && t.inn)); break;
     case 'grants': case 'assets': body = tbl(['교부기관','결정일','보조금','취득가','내용연수','연 감가상각','연 보조금수익'], T.grants.map(g=>[escapeHtml(g.agency), g.decidedAt, g.grant.toLocaleString(), g.cost.toLocaleString(), g.years, Math.round(g.cost/g.years).toLocaleString(), Math.round(g.grant/g.years).toLocaleString()])); break;
     case 'lease': body = tbl(['거래일','임대인','금액','구분','사업자번호'], T.evidence.filter(e=>e.leaseType).map(e=>[e.date, escapeHtml(e.vendor), Number(e.amount).toLocaleString(), e.leaseType, escapeHtml(e.bizNo)])) + tbl(['일자','적요','입금','출금','계정'], bankBy(t=>t.vendorId==='ven05')); break;
