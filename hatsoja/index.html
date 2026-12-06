@@ -9522,7 +9522,7 @@ function memInbox(){
     + '<div id="inboxList"></div></div>'
 
     + '<div class="card mt-20"><div class="card-title"><h3 class="serif">🕵️ 확인 기다리는 값</h3>'
-    + '<span class="badge badge-warn">확정 전</span></div>'
+    + '<span><span class="badge badge-warn">확정 전</span> <button class="btn btn-outline btn-sm" onclick="inboxPropsAll()">🔍 목록 자세히 보기</button></span></div>'
     + '<p class="text-mute" style="font-size:13px;margin-top:0;">자료에서 읽어낸 값입니다. 원본과 맞는지 보고 확정하세요.</p>'
     + '<div id="inboxProps"></div></div>'
 
@@ -10848,12 +10848,13 @@ function inboxRender(){
     const L = loadLedger();
     const ps = L.제안 || [];
     pbox.innerHTML = ps.length ? '<table class="tbl"><thead><tr><th style="width:160px;">항목</th><th>값</th>'
-      + '<th style="width:150px;">출처</th><th style="width:150px;"></th></tr></thead><tbody>'
+      + '<th style="width:150px;">출처</th><th style="width:210px;"></th></tr></thead><tbody>'
       + ps.map(function(p){
           return '<tr><td><b>' + escapeHtml(p.field) + '</b></td>'
             + '<td>' + escapeHtml(String(p.value)) + ' <span class="badge badge-warn">제안</span></td>'
             + '<td class="text-mute" style="font-size:12px;">' + escapeHtml(p.src) + '<br>' + escapeHtml(p.note) + '</td>'
-            + '<td><button class="btn btn-primary btn-sm" onclick="inboxConfirm(\'' + escapeJs(p.id) + '\')">확정</button> '
+            + '<td><button class="btn btn-outline btn-sm" onclick="inboxPropDetail(\'' + escapeJs(p.id) + '\')">자세히</button> '
+            + '<button class="btn btn-primary btn-sm" onclick="inboxConfirm(\'' + escapeJs(p.id) + '\')">확정</button> '
             + '<button class="btn btn-outline btn-sm" onclick="inboxReject(\'' + escapeJs(p.id) + '\')">버림</button></td></tr>';
         }).join('')
       + '</tbody></table>'
@@ -10861,6 +10862,73 @@ function inboxRender(){
   }
 }
 function inboxConfirm(pid){ if(confirmProposal(pid)){ inboxRender(); toast('원장에 확정했습니다.'); } }
+/* 12-06 이사장 지시: 「확인 기다리는 값」 목록을 자세히 보는 단추 — 값 전체·출처 파일·쪽·확신·읽은 때·지금 원장 값과 비교·같은 값 겹침 */
+function _propBits(p, L){
+  const 쪼갬 = String(p.note || '').split(' · ');
+  const 방법 = 쪼갬.filter(function(x){ return !/^확신 |쪽$/.test(x); }).join(' · ') || '-';
+  const 확신 = (쪼갬.filter(function(x){ return /^확신 /.test(x); })[0] || '').replace('확신 ', '') || '-';
+  const 쪽 = 쪼갬.filter(function(x){ return /쪽$/.test(x); })[0] || '-';
+  const 지금 = (L.확정 || {})[p.field];
+  const 같은 = (L.제안 || []).filter(function(x){ return x.field === p.field && String(x.value) === String(p.value); }).length;
+  let 때 = '-'; try{ if(p.때) 때 = new Date(p.때).toLocaleString('ko-KR'); }catch(e){}
+  return {방법:방법, 확신:확신, 쪽:쪽, 지금:지금, 같은:같은, 때:때};
+}
+function _propNowHtml(p, b){
+  if(!b.지금) return '<span class="text-mute">아직 확정된 값 없음 — 확정하면 새로 들어갑니다</span>';
+  const 같음 = String(b.지금.값) === String(p.value);
+  return '<div style="white-space:pre-wrap;">' + escapeHtml(String(b.지금.값)) + '</div>'
+    + '<div class="text-mute" style="font-size:12px;">' + escapeHtml(b.지금.출처 || '') + '</div>'
+    + (같음 ? '<span class="badge badge-success">읽은 값과 같음</span>' : '<span class="badge badge-danger">읽은 값과 다름 — 확정하면 바뀝니다</span>');
+}
+function inboxPropDetail(pid){
+  const L = loadLedger();
+  const p = (L.제안 || []).filter(function(x){ return x.id === pid; })[0];
+  if(!p){ toast('이미 확정했거나 버린 값입니다.'); return; }
+  const b = _propBits(p, L);
+  const 줄 = function(k, v){ return '<tr><th style="width:150px;text-align:left;background:var(--paper-soft);">' + k + '</th><td>' + v + '</td></tr>'; };
+  showDyn({
+    title: '🔍 ' + p.field, sub: '확인 기다리는 값 — 원본과 맞는지 보고 확정하세요', size: 'md',
+    body: '<table class="tbl">'
+      + 줄('읽은 값', '<div style="white-space:pre-wrap;font-weight:600;">' + escapeHtml(String(p.value)) + '</div>')
+      + 줄('지금 원장 값', _propNowHtml(p, b))
+      + 줄('출처 파일', escapeHtml(p.src || '-'))
+      + 줄('원본 위치', escapeHtml(b.쪽))
+      + 줄('읽은 방법', escapeHtml(b.방법))
+      + 줄('확신도', escapeHtml(b.확신) + (b.확신 !== '-' && parseInt(b.확신) < 75 ? ' <span class="badge badge-warn">원본과 꼭 맞춰 보세요</span>' : ''))
+      + 줄('읽은 때', escapeHtml(b.때))
+      + (b.같은 > 1 ? 줄('겹침', '<span class="badge badge-warn">같은 값이 ' + b.같은 + '번 들어와 있습니다</span> 하나만 확정하고 나머지는 버리면 됩니다') : '')
+      + '</table>',
+    foot: '<button class="btn btn-outline" onclick="closeDyn()">닫기</button>'
+      + '<button class="btn btn-outline" onclick="closeDyn();inboxReject(\'' + escapeJs(p.id) + '\')">버림</button>'
+      + '<button class="btn btn-primary" onclick="closeDyn();inboxConfirm(\'' + escapeJs(p.id) + '\')">확정</button>'
+  });
+}
+function inboxPropsAll(){
+  const L = loadLedger();
+  const ps = L.제안 || [];
+  if(!ps.length){ if(document.getElementById('dynModal').classList.contains('on')) closeDyn(); toast('확인을 기다리는 값이 없습니다.'); return; }
+  const 묶음 = {};
+  ps.forEach(function(p){ (묶음[p.src || '(출처 없음)'] = 묶음[p.src || '(출처 없음)'] || []).push(p); });
+  const 본 = {};
+  showDyn({
+    title: '🔍 확인 기다리는 값 — 자세히 (' + ps.length + '건)', sub: '자료마다 읽어낸 값 전체와 지금 원장 값을 나란히 봅니다', size: 'xl',
+    body: Object.keys(묶음).map(function(src){
+      return '<h4 style="margin:14px 0 6px;">📄 ' + escapeHtml(src) + ' <span class="text-mute" style="font-size:12px;font-weight:400;">' + 묶음[src].length + '건</span></h4>'
+        + '<table class="tbl"><thead><tr><th style="width:120px;">항목</th><th>읽은 값</th><th style="width:220px;">지금 원장 값</th><th style="width:130px;">위치·확신</th><th style="width:150px;"></th></tr></thead><tbody>'
+        + 묶음[src].map(function(p){
+            const b = _propBits(p, L), 열쇠 = p.field + '|' + String(p.value), 겹 = 본[열쇠]; 본[열쇠] = 1;
+            return '<tr><td><b>' + escapeHtml(p.field) + '</b>' + (겹 ? '<div><span class="badge badge-warn">겹침</span></div>' : '') + '</td>'
+              + '<td style="white-space:pre-wrap;">' + escapeHtml(String(p.value)) + '</td>'
+              + '<td style="font-size:12.5px;">' + _propNowHtml(p, b) + '</td>'
+              + '<td class="text-mute" style="font-size:12px;">' + escapeHtml(b.쪽) + '<br>확신 ' + escapeHtml(b.확신) + '<br>' + escapeHtml(b.때) + '</td>'
+              + '<td><button class="btn btn-primary btn-sm" onclick="inboxConfirm(\'' + escapeJs(p.id) + '\');inboxPropsAll()">확정</button> '
+              + '<button class="btn btn-outline btn-sm" onclick="inboxReject(\'' + escapeJs(p.id) + '\');inboxPropsAll()">버림</button></td></tr>';
+          }).join('')
+        + '</tbody></table>';
+    }).join(''),
+    foot: '<button class="btn btn-outline" onclick="closeDyn()">닫기</button>'
+  });
+}
 function inboxReject(pid){ rejectProposal(pid); inboxRender(); toast('버렸습니다.'); }
 
 /* ==================== 자료함 · 원장 (2026-09-28 신설, 2단계) ====================
