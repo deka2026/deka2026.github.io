@@ -174,7 +174,7 @@
     window.confirm = function(m){ if(String(m).indexOf('예전에 저장된 자료') >= 0) return false; var x = dq.length ? dq.shift() : 'accept'; return x !== 'dismiss'; };
     window.prompt = function(m, d){ var x = dq.shift(); return x === undefined || x === 'dismiss' ? null : String(x); };
     window.alert = function(m){ say('ℹ ' + String(m).slice(0, 120)); };
-    running = true; draw(); say('▶ ' + no + '번 ' + st.title + ' — 입력 중');
+    running = true; cur = no; draw(); say('▶ ' + no + '번 ' + st.title + ' — 입력 중');
     var t0 = Date.now();
     try{
       if(st.route && !(st.actions[0] && st.actions[0].do === 'goto')) await act({do:'goto', route: st.route});
@@ -185,8 +185,56 @@
     }catch(e){
       say('⚠ ' + no + '번 멈춤: ' + e.message + ' — 이 칸은 손으로 눌러 주세요');
     }finally{
-      window.confirm = oc; window.alert = oa; window.prompt = op; dq = []; running = false; draw();
+      window.confirm = oc; window.alert = oa; window.prompt = op; dq = []; running = false; cur = 0; draw(); noteRender();
     }
+  }
+
+  /* 12-06 강의 설명 상자 — 슬라이드 대신 햇소자 화면을 직접 띄우는 강의(이사장 지시). 번호표 step.note(줄 목록)를
+     그 번호의 화면(#appMain) 맨 위에 그린다. 같은 화면을 쓰는 번호가 여럿이면 방금 돌린(또는 도는) 번호를, 없으면 모두 보인다. */
+  var cur = 0, NOTE_FOLD = 'hsj_player_note_fold';
+  function stepRoutes(s){
+    var r = [s.route];
+    (s.actions || []).forEach(function(a){ if(a.do === 'goto') r.push(a.route || a.value); });
+    return r;
+  }
+  function noteRender(){
+    if(!pack) return;
+    var main = document.getElementById('appMain');
+    var old = document.getElementById('dpNote');
+    var h = (location.hash || '').split('?')[0];
+    var steps = (pack.steps || []).filter(function(s){ return s.note && s.note.length; });
+    var f = steps.find(function(s){ return s.no === (cur || last); });
+    var hits = (f && stepRoutes(f).indexOf(h) >= 0) ? [f]   // 방금 돌린(도는) 번호가 거쳐 가는 화면이면 그 번호만
+      : steps.filter(function(s){ return s.route === h; });
+    if(!main || !hits.length){ if(old) old.remove(); return; }
+    var sig = h + '|' + hits.map(function(s){ return s.no; }).join(',');
+    if(old && old.parentNode === main && main.firstChild === old && old.getAttribute('data-sig') === sig) return;
+    if(old) old.remove();
+    var fold = false; try{ fold = sessionStorage.getItem(NOTE_FOLD) === '1'; }catch(e){}
+    var d = document.createElement('div');
+    d.id = 'dpNote'; d.setAttribute('data-sig', sig);
+    d.style.cssText = 'margin:0 0 14px;padding:12px 16px;border:1px solid #fcd34d;border-left:6px solid #f59e0b;border-radius:10px;background:#fffbeb;color:#1f2937;font-size:15px;line-height:1.6';
+    var top = document.createElement('div');
+    top.style.cssText = 'display:flex;align-items:center;gap:8px';
+    var t = document.createElement('b');
+    t.style.cssText = 'flex:1;font-size:16px';
+    t.textContent = '🎓 강의 설명 — ' + hits.map(function(s){ return '시연 ' + s.no + '번 ' + s.title; }).join(' · ');
+    var fb = document.createElement('button');
+    fb.type = 'button'; fb.textContent = fold ? '펼치기' : '접기';
+    fb.style.cssText = 'border:1px solid #f59e0b;background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;font-size:13px';
+    top.appendChild(t); top.appendChild(fb); d.appendChild(top);
+    var body = document.createElement('div');
+    body.style.display = fold ? 'none' : 'block';
+    hits.forEach(function(s){
+      if(hits.length > 1){ var st = document.createElement('div'); st.style.cssText = 'margin-top:8px;font-weight:600;color:#92400e'; st.textContent = s.no + '번 ' + s.title; body.appendChild(st); }
+      var ul = document.createElement('ul');
+      ul.style.cssText = 'margin:6px 0 0;padding-left:20px';
+      s.note.forEach(function(line){ var li = document.createElement('li'); li.textContent = line; ul.appendChild(li); });
+      body.appendChild(ul);
+    });
+    d.appendChild(body);
+    fb.onclick = function(){ var f = body.style.display !== 'none'; body.style.display = f ? 'none' : 'block'; fb.textContent = f ? '펼치기' : '접기'; try{ sessionStorage.setItem(NOTE_FOLD, f ? '1' : '0'); }catch(e){} };
+    main.insertBefore(d, main.firstChild);
   }
 
   var box, msg;
@@ -233,6 +281,9 @@
     }catch(e){ return; }
     window.hsjPlayer = {run: run, pack: pack, speed: function(x){ speed = x || 1; }};   // 「N번 진행해」(내 AI 갈래)도 hsjPlayer.run(N) 로 같은 번호표를 돌릴 수 있다
     ui();
+    window.addEventListener('hashchange', function(){ setTimeout(noteRender, 150); });
+    setInterval(noteRender, 1000);   // 화면이 #appMain 을 다시 그리면(저장·탭 전환) 상자를 다시 얹는다
+    setTimeout(noteRender, 300);
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
