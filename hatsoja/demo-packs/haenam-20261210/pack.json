@@ -71,7 +71,7 @@
    "no": 2,
    "title": "조합원 관리 — 명부 csv 올리기",
    "route": "#/mem/members",
-   "say": "조합원 관리 표 20줄, 출자금 각 1,000만원(합계 2억)",
+   "say": "조합원 관리 표 20줄, 출자금 임원 5명 1,500만원·나머지 15명 1,000만원(합계 2억 2,500만원)",
    "actions": [
     {
      "do": "goto",
@@ -528,7 +528,7 @@
     {
      "do": "type",
      "selector": "#fb-equity",
-     "value": "200000000",
+     "value": "225000000",
      "slow": true
     },
     {
@@ -697,7 +697,7 @@
     {
      "do": "type",
      "selector": "#sp-eq",
-     "value": "20000",
+     "value": "22500",
      "slow": false
     },
     {
