@@ -12886,6 +12886,33 @@ function askPreset(q){
 }
 
 let _chatHistory = [];
+/* 2026-12-06 회원 상담창 계획서 만들기 — 「…계획서/계획안 써 줘」이고 틀(마을식당·돌봄안부)이 있으면 말풍선 안에 질문지를 띄운다.
+   틀이 없거나 실패하면 false → 보통 상담으로 넘어간다. 숫자는 서버 코드가 셈하고 글은 Claude 가 쓴다(처리방침 5-1 ⑧). */
+let _chatPlanN = 0;
+async function chatPlanTry(q, body){
+  if(!/계획\s*(서|안)|사업\s*계획/.test(q)) return false;
+  const n = ++_chatPlanN, bid = 'cpb' + n;
+  body.insertAdjacentHTML('beforeend', `<div class="msg ai" id="${bid}">계획서 틀을 찾는 중…</div>`);
+  body.scrollTop = body.scrollHeight;
+  const box = document.getElementById(bid);
+  try{
+    const r = await fetch('/api/ai/plan/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({request: q}), credentials:'same-origin'});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok || !d.ok){
+      if(d.error === 'privacy' || r.status === 401){ box.innerHTML = '⚠️ ' + escapeHtml(d.answer || '계획서를 만들 수 없습니다.'); return true; }
+      box.remove(); return false;   // 틀 없음 등 → 보통 상담
+    }
+    LAB_PLAN = {req: q, 틀: d.틀, 질문: d.질문, api: '/api/ai/plan', pfx: 'cpf' + n + '_', msg: 'cpm' + n, btn: 'cpw' + n, doc: 'cpd' + n};
+    box.innerHTML = `<b>📝 ${escapeHtml(d.틀이름 || '계획서')} 만들기</b><p style="font-size:13px;margin:6px 0;">${escapeHtml(d.안내)}</p>`
+      + d.질문.map(c => labPlanField(c, LAB_PLAN.pfx)).join('')
+      + `<button class="btn btn-primary" type="button" id="cpw${n}" onclick="labPlanWrite()" style="margin-top:8px;">이 값으로 계획서 쓰기</button> <span id="cpm${n}" class="text-mute" style="font-size:12.5px;"></span>`
+      + `<p class="text-mute" style="font-size:11.5px;margin:6px 0 0;">비용·재원 숫자는 서버가 계산하고, 글은 Claude(Anthropic)가 공동체 우수사례를 근거로 씁니다. 요청·답·계획서는 저장하지 않습니다.</p>`
+      + `<div id="cpd${n}"></div>`;
+    _chatHistory.push({role:'user', content:q}, {role:'assistant', content:'(계획서 질문지를 보여 드렸습니다)'});
+  }catch(e){ box.remove(); return false; }
+  body.scrollTop = body.scrollHeight;
+  return true;
+}
 async function sendChat(){
   const inp = document.getElementById('chatIn');
   const body = document.getElementById('chatBody');
@@ -12895,6 +12922,7 @@ async function sendChat(){
   inp.value = '';
   body.scrollTop = body.scrollHeight;
 
+  if(REAL_API && !location.hash.startsWith('#/adm/lab') && await chatPlanTry(q, body)) return;
   if(REAL_API){
     // 자체서버 AI(/api/ai/chat) 실연동 — 서버에 AI 키가 없으면 서버가 안내 문구를 돌려준다
     body.insertAdjacentHTML('beforeend', `<div class="msg ai" id="chat-pending">답변 작성 중…</div>`);
@@ -18393,13 +18421,13 @@ async function labPlanAsk(){
     const r = await fetch('/api/ai/lab/plan/ask', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({request: req}), credentials:'same-origin'});
     const d = await r.json().catch(() => ({}));
     if(!r.ok || !d.ok){ out.innerHTML = `<p>⚠️ ${escapeHtml(d.answer || ('읽지 못했습니다(' + r.status + ')'))}</p>`; return; }
-    LAB_PLAN = {req, 틀: d.틀, 질문: d.질문};
-    out.innerHTML = `<p style="font-size:13px;margin:8px 0;">${escapeHtml(d.안내)}</p>` + d.질문.map(labPlanField).join('')
+    LAB_PLAN = {req, 틀: d.틀, 질문: d.질문, api: '/api/ai/lab/plan', pfx: 'lpf_', msg: 'labPlanMsg', btn: 'labPlanWriteBtn', doc: 'labPlanDoc'};
+    out.innerHTML = `<p style="font-size:13px;margin:8px 0;">${escapeHtml(d.안내)}</p>` + d.질문.map(c => labPlanField(c, 'lpf_')).join('')
       + `<button class="btn btn-primary" type="button" id="labPlanWriteBtn" onclick="labPlanWrite()" style="margin-top:8px;">이 값으로 계획서 쓰기</button> <span id="labPlanMsg" class="text-mute" style="font-size:12.5px;"></span>`;
   }catch(e){ out.innerHTML = '<p>⚠️ 읽지 못했습니다(연결 오류).</p>'; }
 }
-function labPlanField(c){
-  const id = 'lpf_' + c.key, v = c.value == null ? '' : String(c.value), 원칸 = c.unit === '원';
+function labPlanField(c, pfx){
+  const id = (pfx || 'lpf_') + c.key, v = c.value == null ? '' : String(c.value), 원칸 = c.unit === '원';
   const 표 = c.채움 ? `<span class="text-mute" style="font-size:11.5px;font-weight:400;"> · ${escapeHtml(c.채움)}</span>`
     : (c.type === 'text' || c.optional || /월액$/.test(c.key) ? (c.optional ? ' <span class="text-mute" style="font-size:11.5px;font-weight:400;">· 해당할 때만</span>' : '') : ' <span style="color:#c0392b;font-size:11.5px;font-weight:400;">· 여쭙니다</span>');
   let 칸;
@@ -18419,7 +18447,7 @@ function labPlanField(c){
 function labPlanAnswers(){
   const a = {}, 빠짐 = [];
   (LAB_PLAN.질문 || []).forEach(function(c){
-    const id = 'lpf_' + c.key; let v;
+    const id = (LAB_PLAN.pfx || 'lpf_') + c.key; let v;
     if(c.type === 'multi') v = Array.from(document.querySelectorAll(`input[name="${id}"]:checked`)).map(x => x.value);
     else{
       const el = document.getElementById(id); v = el ? el.value.trim() : '';
@@ -18432,18 +18460,19 @@ function labPlanAnswers(){
 }
 async function labPlanWrite(){
   if(!LAB_PLAN) return;
-  const {a, 빠짐} = labPlanAnswers(), msg = document.getElementById('labPlanMsg'), doc = document.getElementById('labPlanDoc'), btn = document.getElementById('labPlanWriteBtn');
+  const {a, 빠짐} = labPlanAnswers(), msg = document.getElementById(LAB_PLAN.msg || 'labPlanMsg'), doc = document.getElementById(LAB_PLAN.doc || 'labPlanDoc'), btn = document.getElementById(LAB_PLAN.btn || 'labPlanWriteBtn');
+  if(!doc) return;
   if(빠짐.length){ if(msg) msg.textContent = '⚠️ 아직 비어 있습니다: ' + 빠짐.join(', '); return; }
   if(msg) msg.textContent = ''; if(btn) btn.disabled = true;
   doc.innerHTML = '<p class="text-mute">비용을 셈하고 우수사례를 찾아 계획서를 쓰는 중…(30초 안팎)</p>';
   try{
-    const r = await fetch('/api/ai/lab/plan/write', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({request: LAB_PLAN.req, answers: a}), credentials:'same-origin'});
+    const r = await fetch((LAB_PLAN.api || '/api/ai/lab/plan') + '/write', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({request: LAB_PLAN.req, answers: a}), credentials:'same-origin'});
     const d = await r.json().catch(() => ({}));
     if(!r.ok || !d.ok){ doc.innerHTML = `<p>⚠️ ${escapeHtml(d.answer || ('쓰지 못했습니다(' + r.status + ')'))}</p>`; return; }
     LAB_PLAN.md = d.markdown; LAB_PLAN.제목 = d.제목;
     doc.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"><button class="btn btn-primary" type="button" onclick="labPlanHwpx()">한글(.hwpx)로 받기</button>`
       + `<button class="btn btn-outline" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(LAB_PLAN.md).then(()=>toast('마크다운을 복사했습니다'))">마크다운 복사</button>`
-      + `<span class="text-mute" style="font-size:12px;align-self:center;">${(Number(d.ms) / 1000).toFixed(0)}초 · 근거 사례 ${(d.근거 || []).length}건</span></div>`
+      + `<span class="text-mute" style="font-size:12px;align-self:center;">${(Number(d.ms) / 1000).toFixed(0)}초 · 근거 사례 ${(d.근거 || []).length}건${d.오늘남은횟수 != null ? ' · 오늘 ' + d.오늘남은횟수 + '번 더 쓸 수 있음' : ''}</span></div>`
       + `<p class="text-mute" style="font-size:12.5px;margin:0 0 8px;">${escapeHtml(d.주의 || '')}</p>`
       + `<div class="card" style="background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.7;">${labPlanHtml(d.markdown)}</div>`;
   }catch(e){ doc.innerHTML = '<p>⚠️ 쓰지 못했습니다(연결 오류).</p>'; }
@@ -18457,7 +18486,7 @@ function labPlanHtml(md){   // 화면용: 가운데 줄 표시(-> )를 떼고, �
 async function labPlanHwpx(){
   if(!LAB_PLAN || !LAB_PLAN.md) return;
   try{
-    const r = await fetch('/api/ai/lab/plan/hwpx', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({markdown: LAB_PLAN.md, title: LAB_PLAN.제목}), credentials:'same-origin'});
+    const r = await fetch((LAB_PLAN.api || '/api/ai/lab/plan') + '/hwpx', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({markdown: LAB_PLAN.md, title: LAB_PLAN.제목}), credentials:'same-origin'});
     if(!r.ok){ toast('한글 파일로 바꾸지 못했습니다(' + r.status + ')'); return; }
     const b = await r.blob(), u = URL.createObjectURL(b), x = document.createElement('a');
     x.href = u; x.download = (LAB_PLAN.제목 || '계획서') + '.hwpx'; document.body.appendChild(x); x.click(); x.remove();
