@@ -174,7 +174,7 @@
     window.confirm = function(m){ if(String(m).indexOf('예전에 저장된 자료') >= 0) return false; var x = dq.length ? dq.shift() : 'accept'; return x !== 'dismiss'; };
     window.prompt = function(m, d){ var x = dq.shift(); return x === undefined || x === 'dismiss' ? null : String(x); };
     window.alert = function(m){ say('ℹ ' + String(m).slice(0, 120)); };
-    running = true; cur = no; draw(); say('▶ ' + no + '번 ' + st.title + ' — 입력 중');
+    running = true; cur = no; shown = 0; draw(); say('▶ ' + no + '번 ' + st.title + ' — 입력 중');
     var t0 = Date.now();
     try{
       if(st.route && !(st.actions[0] && st.actions[0].do === 'goto')) await act({do:'goto', route: st.route});
@@ -191,7 +191,19 @@
 
   /* 12-06 강의 설명 상자 — 슬라이드 대신 햇소자 화면을 직접 띄우는 강의(이사장 지시). 번호표 step.note(줄 목록)를
      그 번호의 화면(#appMain) 맨 위에 그린다. 같은 화면을 쓰는 번호가 여럿이면 방금 돌린(또는 도는) 번호를, 없으면 모두 보인다. */
-  var cur = 0, NOTE_FOLD = 'hsj_player_note_fold';
+  var cur = 0, shown = 0, NOTE_FOLD = 'hsj_player_note_fold';
+  /* 12-06 「N번 화면」(이사장 지시): 입력하기 전에 그 번호의 화면과 기능 예시 설명만 먼저 보여 준다. 아무것도 넣지 않는다. */
+  function show(no){
+    if(running) return;
+    var st = (pack.steps || []).find(function(s){ return s.no === no; });
+    if(!st) return;
+    var h = st.route || (st.actions || []).map(function(a){ return a.do === 'goto' ? (a.route || a.value) : ''; }).filter(Boolean)[0];
+    shown = no;
+    if(h && location.hash !== h) location.hash = h; else noteRender();
+    try{ window.scrollTo(0, 0); }catch(e){}
+    say('👀 ' + no + '번 화면 — ' + st.title + ' (아직 넣지 않음. 「' + no + '번 진행해」로 입력)');
+    return new Promise(function(r){ setTimeout(r, 800); });
+  }
   function stepRoutes(s){
     var r = [s.route];
     (s.actions || []).forEach(function(a){ if(a.do === 'goto') r.push(a.route || a.value); });
@@ -203,7 +215,7 @@
     var old = document.getElementById('dpNote');
     var h = (location.hash || '').split('?')[0];
     var steps = (pack.steps || []).filter(function(s){ return s.note && s.note.length; });
-    var f = steps.find(function(s){ return s.no === (cur || last); });
+    var f = steps.find(function(s){ return s.no === (cur || shown || last); });
     var hits = (f && stepRoutes(f).indexOf(h) >= 0) ? [f]   // 방금 돌린(도는) 번호가 거쳐 가는 화면이면 그 번호만
       : steps.filter(function(s){ return s.route === h; });
     if(!main || !hits.length){ if(old) old.remove(); return; }
@@ -279,7 +291,7 @@
       if(!r.ok) throw 0;
       pack = await r.json();
     }catch(e){ return; }
-    window.hsjPlayer = {run: run, pack: pack, speed: function(x){ speed = x || 1; }};   // 「N번 진행해」(내 AI 갈래)도 hsjPlayer.run(N) 로 같은 번호표를 돌릴 수 있다
+    window.hsjPlayer = {run: run, show: show, pack: pack, speed: function(x){ speed = x || 1; }};   // 「N번 진행해」(내 AI 갈래)도 hsjPlayer.run(N) 로 같은 번호표를 돌릴 수 있다
     ui();
     window.addEventListener('hashchange', function(){ setTimeout(noteRender, 150); });
     setInterval(noteRender, 1000);   // 화면이 #appMain 을 다시 그리면(저장·탭 전환) 상자를 다시 얹는다
