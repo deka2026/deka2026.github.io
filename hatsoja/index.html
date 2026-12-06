@@ -17632,7 +17632,7 @@ async function labAB(){
   const q = inp.value.trim();
   if(!q) return;
   const A = labConfig();
-  const B = {엔진: A.엔진, 프롬프트: A.프롬프트 === '간결' ? '기본' : '간결'};
+  const B = {엔진: A.엔진, 프롬프트: A.프롬프트 === '기본' ? '간결' : '기본'};   // 캔버스·간결을 고르면 기본과 맞대 본다
   body.insertAdjacentHTML('beforeend', `<div class="msg user">${escapeHtml(q)} <span class="text-mute" style="font-size:12px;">(A/B 비교)</span></div>`);
   inp.value = '';
   if(!REAL_API){ body.insertAdjacentHTML('beforeend', `<div class="msg ai">(체험 화면) 실제 서버에서만 A/B 비교를 돌립니다.</div>`); return; }
@@ -18623,7 +18623,7 @@ function admLab(){
         <label style="font-size:13px;display:flex;align-items:center;gap:6px;">엔진
           <select class="select" id="labEngine" style="width:auto;"><option value="hpc">HPC(기본)</option><option value="template">템플릿(엔진 0회)</option></select></label>
         <label style="font-size:13px;display:flex;align-items:center;gap:6px;">프롬프트
-          <select class="select" id="labPrompt" style="width:auto;"><option value="기본">기본(3~6문장)</option><option value="간결">간결(2문장·숫자 먼저)</option></select></label></div>
+          <select class="select" id="labPrompt" style="width:auto;"><option value="기본">기본(3~6문장)</option><option value="간결">간결(2문장·숫자 먼저)</option><option value="캔버스">캔버스(사업 설계 9칸 틀·일반상담만)</option></select></label></div>
       <div id="labHealth" class="text-mute" style="font-size:13px;">상태 확인 중…</div>
     </div>
     <div class="card" style="margin-bottom:14px;">
