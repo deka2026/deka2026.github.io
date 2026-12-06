@@ -10702,11 +10702,18 @@ function _rosterBuild(rows){
 function _rosterApply(recs){
   loadUserMembers();
   let 새로 = 0, 갱신 = 0;
+  // 12-06 이사장: 체험 모드에서 명부를 올리면, 처음부터 들어 있던 체험 명부 사람들에게 「예시」 표시를 단다(합계가 섞여 보이는 문제)
+  try{ const cu = currentUser(); if(cu && !cu.unified){
+    MOCK.members.forEach(function(m){
+      const 올림 = recs.some(function(rec){ return m.name === rec.name && (!rec.joinDate || !m.joinDate || m.joinDate === rec.joinDate); });
+      if(!올림 && !m.uploaded) m.example = true;
+    });
+  } }catch(e){}
   recs.forEach(function(rec){
     const 같음 = MOCK.members.filter(function(m){
       return m.name === rec.name && (!rec.joinDate || !m.joinDate || m.joinDate === rec.joinDate);
     })[0];
-    if(같음){ Object.assign(같음, rec); 갱신++; } else { MOCK.members.push(rec); 새로++; }
+    if(같음){ Object.assign(같음, rec); delete 같음.example; 같음.uploaded = true; 갱신++; } else { rec.uploaded = true; MOCK.members.push(rec); 새로++; }
   });
   persistMembers();
   return {새로: 새로, 갱신: 갱신};
@@ -10744,6 +10751,7 @@ function inboxParseRoster(file, fid){
     _inboxFinish(fid, '완료',
       '조합원 ' + (새로 + 갱신) + '명 (새로 ' + 새로 + ', 갱신 ' + 갱신 + ')'
       + ' · 총 출자금 ' + 총출자.toLocaleString() + '만원'
+      + (MOCK.members.some(function(m){ return m.example; }) ? ' · 체험 예시 ' + MOCK.members.filter(function(m){ return m.example; }).length + '명 포함(조합원 관리에 「예시」 표시)' : '')
       + (버린열.length ? ' · 안 쓰는 열 ' + 버린열.length + '개 버림(' + 버린열.slice(0, 3).join(', ') + (버린열.length > 3 ? ' 외' : '') + ')' : '')
       + (건너뜀 ? ' · 성명이 비어 건너뜀 ' + 건너뜀 + '줄' : '')
       + ' · 🔒 파일 원본은 서버로 보내지 않았습니다',
@@ -11899,6 +11907,8 @@ function memMembers(){
       <div class="kpi"><div class="kpi-n">${MOCK.members.reduce((s,m)=>s+parseInt(m.share),0).toLocaleString()}만원</div><div class="kpi-l">총 출자금</div></div>
       <div class="kpi"><div class="kpi-n">${MOCK.members.filter(m=>m.voting).length}</div><div class="kpi-l">의결권 보유</div></div>
     </div>
+    ${(() => { const ex = MOCK.members.filter(m => m.example); if(!ex.length) return ''; const up = MOCK.members.filter(m => !m.example);
+      return `<div class="card" style="margin-top:12px;background:#FFF7E0;border:1px solid #EAD9A0;padding:10px 14px;font-size:13.5px;">🌱 체험 모드: 「예시」 표시는 처음부터 들어 있던 체험용 예시 조합원 ${ex.length}명입니다. 올린 명부만 보면 ${up.length}명 · 출자금 ${up.reduce((s,m)=>s+(parseInt(m.share)||0),0).toLocaleString()}만원입니다.</div>`; })()}
 
     <div class="card mt-20">
       <div class="card-title">
@@ -11915,7 +11925,7 @@ function memMembers(){
         <tbody>
           ${MOCK.members.map(m => `
             <tr>
-              <td><strong>${escapeHtml(m.name)}</strong></td>
+              <td><strong>${escapeHtml(m.name)}</strong>${m.example ? ' <span class="badge badge-mute" title="체험 모드에 처음부터 들어 있던 예시 조합원">예시</span>' : ''}</td>
               <td>${m.role}</td>
               <td>${m.joinDate}</td>
               <td>${m.share}</td>

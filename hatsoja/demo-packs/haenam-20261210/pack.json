@@ -537,7 +537,7 @@
    "no": 10,
    "title": "재무제표·컨설팅(재무상태표)",
    "route": "#/mem/finstat",
-   "say": "손익·재무상태표 탭 — 월별 손익·재무상태표",
+   "say": "자본·진단·컨설팅 탭 — 이익과 통장은 다르다 · 자본 나눔",
    "actions": [
     {
      "do": "goto",
@@ -582,6 +582,12 @@
      "do": "click",
      "selector": "button:has-text(\"손익·재무상태표\")",
      "ms": 2000
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"자본·진단·컨설팅\")",
+     "optional": true,
+     "note": "교재 16·21쪽 — 「💡 이익과 통장은 다르다」·「🏛 자본 나눔」"
     }
    ],
    "note": [
@@ -678,7 +684,7 @@
     {
      "do": "click",
      "selector": "input[name=\"pw-repay\"][value=\"1-19\"]",
-     "note": "상환 방식 5년 거치 10년 상환"
+     "note": "상환 방식 1년 거치 19년 상환"
     },
     {
      "do": "type",
@@ -779,7 +785,7 @@
      "selector": "#sp-ir2",
      "value": "10",
      "slow": true,
-     "note": "배당·마을공동기금(배분) 30% — 실습자료집 10/30/30. 사이트 기본값은 10·30·10·50"
+     "note": "배당·마을공동기금(배분) 10% — 도림 정관 10·30·10·50(교재·사이트 기본값 같음)"
     },
     {
      "do": "type",
@@ -798,6 +804,17 @@
      "selector": "#sp-de",
      "value": "200",
      "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#sp-year",
+     "value": "2027",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#sp-state",
+     "value": "처분안(총회 전)"
     },
     {
      "do": "click",
@@ -829,7 +846,7 @@
     {
      "do": "click",
      "selector": "input[name=\"pw-repay\"][value=\"1-19\"]",
-     "note": "상환 방식 5년 거치 10년 상환"
+     "note": "상환 방식 1년 거치 19년 상환"
     },
     {
      "do": "type",
