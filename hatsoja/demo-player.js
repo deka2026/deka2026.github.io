@@ -218,7 +218,7 @@
     top.style.cssText = 'display:flex;align-items:center;gap:8px';
     var t = document.createElement('b');
     t.style.cssText = 'flex:1;font-size:16px';
-    t.textContent = '🎓 강의 설명 — ' + hits.map(function(s){ return '시연 ' + s.no + '번 ' + s.title; }).join(' · ');
+    t.textContent = '🎓 기능 예시 설명 — ' + hits.map(function(s){ return s.title; }).join(' · ');
     var fb = document.createElement('button');
     fb.type = 'button'; fb.textContent = fold ? '펼치기' : '접기';
     fb.style.cssText = 'border:1px solid #f59e0b;background:#fff;border-radius:6px;padding:2px 10px;cursor:pointer;font-size:13px';
