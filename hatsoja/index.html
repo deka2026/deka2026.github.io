@@ -8280,6 +8280,9 @@ async function gwBoot(force){
   gwRerender();
 }
 function gwIsMember(){ return !!(_gw.me && _gw.me.role === '조합원'); }
+/* 12-06 이사장 「그룹웨어 컨설턴트에게 열어」: 컨설턴트는 읽기·의견·기안(작성 지원)만 — 회의 운영·공지·지급 명세·출석·표결·구성원 관리는 조합 임원 */
+function gwConsultant(me){ return !!(me && me.can && me.can.consultant); }
+function gwOfficer(me){ return !!(me && me.can && me.can.draft && !gwConsultant(me)); }
 function gwMemberPage(p){ return p === 'gw' || p === 'mypage'; }
 async function gwLoad(key, path){
   if(_gw.busy[key]) return; _gw.busy[key] = true;
@@ -8309,7 +8312,7 @@ function memGw(){
       const on = tab === k || (k === 'docs' && tab === 'doc') || (k === 'meetings' && tab === 'meeting');
       const n = k === 'docs' && me.my_turn ? ` <span class="badge badge-danger">${me.my_turn}</span>` : k === 'home' && me.unread ? ` <span class="badge badge-danger">${me.unread}</span>` : '';
       return `<a class="btn btn-sm ${on ? 'btn-primary' : 'btn-outline'}" href="#/mem/gw/${k === 'home' ? '' : k}">${e} ${l}${n}</a>`; }).join('')}</div>`;
-  const 머리 = `<div class="sec-head"><h1>🏢 조합 그룹웨어</h1><p class="sec-desc">${gwE(me.village)} · 내 역할 <strong>${gwE(me.role)}</strong> — 결재·총회·공지·구성원을 한곳에서. 돈·장부는 결재가 끝나야 대장에 들어갑니다.</p></div>`;
+  const 머리 = `<div class="sec-head"><h1>🏢 조합 그룹웨어</h1><p class="sec-desc">${gwE(me.village)} · 내 역할 <strong>${gwE(me.role)}</strong>${gwConsultant(me) ? ' (맡은 조합을 돕는 자리: 읽기·의견·기안만, 결재·표결은 조합 사람)' : ''} — 결재·총회·공지·구성원을 한곳에서. 돈·장부는 결재가 끝나야 대장에 들어갑니다.</p></div>`;
   let 몸 = '';
   if(gwIsMember() && ['home','meetings','meeting','notices'].indexOf(tab) === -1) 몸 = gwHome(me);
   else if(tab === 'docs') 몸 = gwDocs(me);
@@ -8360,7 +8363,7 @@ async function gwReadAll(){ gwAfter(await gwApi('/api/gw/alerts/read', 'POST', {
 function gwDocs(me){
   const box = (location.hash.split('?')[1] || '').replace('box=', '') || (me.my_turn ? 'todo' : 'all');
   const d = gwGet('docs:' + box, '/api/gw/docs?box=' + box);
-  const 단추 = me.can.draft ? `<button class="btn btn-primary btn-sm" onclick="gwNewDoc()">+ 새 기안</button> <button class="btn btn-outline btn-sm" onclick="gwPayout()">배당·지급 명세 만들기</button>` : '';
+  const 단추 = me.can.draft ? `<button class="btn btn-primary btn-sm" onclick="gwNewDoc()">+ 새 기안${gwConsultant(me) ? '(작성 지원)' : ''}</button>${gwOfficer(me) ? ` <button class="btn btn-outline btn-sm" onclick="gwPayout()">배당·지급 명세 만들기</button>` : ''}` : '';
   const 거르기 = [['todo','내 차례'], ['all','전체'], ['mine','내가 올린 것'], ['ai','AI 제안']].map(([k, l]) =>
     `<a class="btn btn-sm ${box === k ? 'btn-primary' : 'btn-ghost'}" href="#/mem/gw/docs?box=${k}">${l}</a>`).join('');
   return `<div class="card"><div class="card-title"><h3 class="serif">✍ 전자결재</h3><div>${단추}</div></div>
@@ -8423,7 +8426,7 @@ function gwDoc(me, id){
   if(x.my_turn) 할수.push(`<button class="btn btn-primary btn-sm" onclick="gwAct(${x.id},'approve')">승인</button>`, `<button class="btn btn-outline btn-sm" onclick="gwAct(${x.id},'reject')">반려</button>`);
   if(x.status === '진행' && (x.drafter_id === me.user_id || me.role === '대표')) 할수.push(`<button class="btn btn-ghost btn-sm" onclick="gwAct(${x.id},'withdraw')">회수</button>`);
   if(x.status === '승인' && /적지 못함|^다시 적는 중$/.test(x.apply_note || '') && ['대표','이사','사무국'].includes(me.role)) 할수.push(`<button class="btn btn-primary btn-sm" onclick="gwReapply(${Number(x.id)})">📒 대장에 다시 적기</button>`);
-  if(me.role !== '조합원') 할수.push(`<button class="btn btn-ghost btn-sm" onclick="gwAct(${x.id},'comment')">${me.role === '감사' ? '감사 의견' : '의견'}</button>`);
+  if(me.role !== '조합원') 할수.push(`<button class="btn btn-ghost btn-sm" onclick="gwAct(${x.id},'comment')">${me.role === '감사' ? '감사 의견' : me.role === '컨설턴트' ? '컨설턴트 의견' : '의견'}</button>`);
   return `<div class="card"><div class="card-title"><h3 class="serif">#${x.id} [${gwE(x.kind_name)}] ${gwE(x.title)}</h3>${gwBadge(x.status)}</div>
     <p class="text-small text-mute" style="margin-top:0;">기안 ${gwE(x.drafter_label)} · ${gwDt(x.created_at)}${x.src === 'AI' ? ' · <strong>조합 AI 가 올린 문서</strong> — 내용을 꼭 확인하세요' : ''}${x.amount != null ? ' · 금액 ' + gwWon(x.amount) : ''}</p>
     ${본문}<h4 style="margin:16px 0 8px;">결재선</h4>${선}
@@ -8450,7 +8453,7 @@ async function gwAct(id, action){
 /* ── 총회·이사회 ── */
 function gwMeetings(me){
   const d = gwGet('meetings', '/api/gw/meetings');
-  return `<div class="card"><div class="card-title"><h3 class="serif">🏛 총회·이사회</h3>${me.can.draft ? '<button class="btn btn-primary btn-sm" onclick="gwNewMeeting()">+ 회의 만들기</button>' : ''}</div>
+  return `<div class="card"><div class="card-title"><h3 class="serif">🏛 총회·이사회</h3>${gwOfficer(me) ? '<button class="btn btn-primary btn-sm" onclick="gwNewMeeting()">+ 회의 만들기</button>' : ''}</div>
     ${!d ? gwLoading() : !d.ok ? gwErr(d) : d.items.length ? `<table class="tbl" style="font-size:13px;"><thead><tr><th>날짜</th><th>종류</th><th>이름</th><th>상태</th><th>안건</th></tr></thead><tbody>${d.items.map(m =>
       `<tr style="cursor:pointer;" onclick="location.hash='#/mem/gw/meeting/${Number(m.id)}'"><td>${gwE(m.date)}</td><td>${gwE(m.mtype)}</td><td>${gwE(m.title)}</td><td>${gwBadge(m.status)}</td><td>${m.agenda.length}건</td></tr>`).join('')}</tbody></table>`
       : '<p class="text-mute" style="margin:0;">회의가 없습니다.</p>'}
@@ -8475,15 +8478,15 @@ function gwMeeting(me, id){
   const d = gwGet('meeting:' + id, '/api/gw/meetings/' + Number(id));
   if(!d) return `<div class="card">${gwLoading()}</div>`;
   if(!d.ok) return `<div class="card">${gwErr(d)}<p><a href="#/mem/gw/meetings">← 목록</a></p></div>`;
-  const m = d.meeting, 임원 = me.can.draft, mid = Number(m.id), 개회 = m.status === '개회';
+  const m = d.meeting, 임원 = gwOfficer(me), mid = Number(m.id), 개회 = m.status === '개회';
   const 단계 = [];
   if(임원 && m.status === '준비') 단계.push(`<button class="btn btn-primary btn-sm" onclick="gwMAct(${mid},'convene')">소집 통지</button>`);
   if(임원 && m.status === '소집') 단계.push(`<button class="btn btn-primary btn-sm" onclick="gwMAct(${mid},'open')">개회</button>`);
   if(임원 && 개회) 단계.push(`<button class="btn btn-primary btn-sm" onclick="gwMAct(${mid},'close')">종료하고 회의록 만들기</button>`);
   if(임원 && ['준비','소집','개회'].indexOf(m.status) !== -1) 단계.push(`<button class="btn btn-ghost btn-sm" onclick="gwMAct(${mid},'cancel')">취소</button>`);
   const 내출석 = (m.attend || []).find(a => a.who_key === 'u:' + me.user_id);
-  const 출석단추 = ['소집','개회'].indexOf(m.status) !== -1 ? `<button class="btn btn-outline btn-sm" onclick="gwMAct(${mid},'attend',{mode:'${내출석 ? '취소' : '출석'}'})">${내출석 ? '내 출석 취소' : '나 출석'}</button>` : '';
-  const 투표권 = m.mtype !== '이사회' || me.role === '대표' || me.role === '이사';
+  const 출석단추 = !gwConsultant(me) && ['소집','개회'].indexOf(m.status) !== -1 ? `<button class="btn btn-outline btn-sm" onclick="gwMAct(${mid},'attend',{mode:'${내출석 ? '취소' : '출석'}'})">${내출석 ? '내 출석 취소' : '나 출석'}</button>` : '';
+  const 투표권 = !gwConsultant(me) && (m.mtype !== '이사회' || me.role === '대표' || me.role === '이사');
   const 안건 = m.agenda.map(a => { const t = m.tally[a.no] || m.tally[String(a.no)] || {찬성:0, 반대:0, 기권:0}, 내 = (m.my_votes || {})[a.no] || (m.my_votes || {})[String(a.no)];
     return `<tr><td>제${a.no}호</td><td>${gwE(a.title)}${a.special ? ' <span class="badge badge-gold">특별결의</span>' : ''}${a.desc ? `<div class="text-small text-mute">${gwE(a.desc)}</div>` : ''}</td>
       <td>찬 ${t.찬성} · 반 ${t.반대} · 기 ${t.기권}${(m.over_count || []).map(Number).indexOf(Number(a.no)) !== -1 ? `<div class="text-small" style="color:var(--danger,#c0392b);">⚠ 표가 의결권 인원(${Number(m.voting_members)}명)보다 많습니다 — 같은 사람이 계정과 명부로 두 번 들어갔는지 확인</div>` : ''}</td>
@@ -8522,11 +8525,11 @@ function gwRosterVote(id){ gwMAct(id, 'vote_for', {name: document.getElementById
 /* ── 공지 ── */
 function gwNotices(me){
   const d = gwGet('notices', '/api/gw/notices');
-  return `<div class="card"><div class="card-title"><h3 class="serif">📣 조합 공지</h3>${me.can.draft ? '<button class="btn btn-primary btn-sm" onclick="gwNewNotice()">+ 공지 쓰기</button>' : ''}</div>
+  return `<div class="card"><div class="card-title"><h3 class="serif">📣 조합 공지</h3>${gwOfficer(me) ? '<button class="btn btn-primary btn-sm" onclick="gwNewNotice()">+ 공지 쓰기</button>' : ''}</div>
     ${!d ? gwLoading() : !d.ok ? gwErr(d) : d.items.length ? d.items.map(n => `<div style="border-top:1px solid var(--line);padding:10px 0;">
       <div style="display:flex;justify-content:space-between;gap:8px;"><strong>${n.pinned ? '📌 ' : ''}${gwE(n.title)}</strong><span>${gwBadge(n.status)} <span class="badge badge-mute">${n.audience === 'officers' ? '임원' : '전체'}</span></span></div>
       <div style="white-space:pre-wrap;margin:6px 0;">${gwE(n.body)}</div><div class="text-small text-mute">${gwE(n.by_label)} · ${gwDt(n.posted_at || n.created_at)}
-      ${me.can.draft && n.status === 'draft' ? ` · <a href="javascript:void(0)" onclick="gwNoticePost(${Number(n.id)})">게시</a>` : ''}${me.can.draft ? ` · <a href="javascript:void(0)" onclick="gwNoticeDel(${Number(n.id)})">지우기</a>` : ''}</div></div>`).join('')
+      ${gwOfficer(me) && n.status === 'draft' ? ` · <a href="javascript:void(0)" onclick="gwNoticePost(${Number(n.id)})">게시</a>` : ''}${gwOfficer(me) ? ` · <a href="javascript:void(0)" onclick="gwNoticeDel(${Number(n.id)})">지우기</a>` : ''}</div></div>`).join('')
       : '<p class="text-mute" style="margin:0;">공지가 없습니다.</p>'}</div>`;
 }
 function gwNewNotice(){
@@ -8587,7 +8590,7 @@ async function gwSettings(){
 function gwAi(me){
   const d = gwGet('docs:ai', '/api/gw/docs?box=ai'), ev = gwGet('events', '/api/gw/events');
   const 최근 = ev && ev.ok ? ev.items.slice(-30).reverse() : [];
-  return `<div class="card"><div class="card-title"><h3 class="serif">🤖 조합 AI 가 올린 결재</h3><a class="text-small" href="#/mem/ai">내 AI 연결·열쇠 →</a></div>
+  return `<div class="card"><div class="card-title"><h3 class="serif">🤖 조합 AI 가 올린 결재</h3>${gwConsultant(me) ? '' : '<a class="text-small" href="#/mem/ai">내 AI 연결·열쇠 →</a>'}</div>
     <p class="text-small text-mute" style="margin-top:0;">조합이 연결한 AI(열쇠)는 일정·업무·임원 알림은 바로 넣고, 지출결의·계약·회의록·원장 값·배당 명세는 결재 문서로만 올립니다. 사람이 결재해야 대장에 들어갑니다.</p>
     ${!d ? gwLoading() : !d.ok ? gwErr(d) : d.items.length ? `<table class="tbl" style="font-size:13px;"><tbody>${d.items.map(x => `<tr style="cursor:pointer;" onclick="location.hash='#/mem/gw/doc/${Number(x.id)}'"><td>#${x.id}</td><td>${gwE(x.kind_name)}</td><td>${gwE(x.title)}</td><td>${gwE(x.drafter_label)}</td><td>${gwBadge(x.status)}</td></tr>`).join('')}</tbody></table>`
       : '<p class="text-mute" style="margin:0;">아직 없습니다.</p>'}</div>
