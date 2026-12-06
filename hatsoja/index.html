@@ -18477,7 +18477,13 @@ async function labPlanWrite(){
     const r = await fetch((LAB_PLAN.api || '/api/ai/lab/plan') + '/write', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({request: LAB_PLAN.req, answers: a}), credentials:'same-origin'});
     const d = await r.json().catch(() => ({}));
     if(!r.ok || !d.ok){ doc.innerHTML = `<p>⚠️ ${escapeHtml(d.answer || ('쓰지 못했습니다(' + r.status + ')'))}</p>`; return; }
-    LAB_PLAN.md = d.markdown; LAB_PLAN.제목 = d.제목;
+    LAB_PLAN.md = d.markdown; LAB_PLAN.제목 = d.제목; LAB_PLAN.d = d;
+    if(LAB_PLAN.api === '/api/ai/plan'){   // 12-06 상담창: 칸이 좁아 계획서는 넓은 창으로 띄우고 말풍선엔 단추만
+      doc.innerHTML = `<p style="font-size:13px;margin:8px 0 6px;">✅ 「${escapeHtml(d.제목 || '계획서')}」를 썼습니다(${(Number(d.ms) / 1000).toFixed(0)}초${d.오늘남은횟수 != null ? ' · 오늘 ' + d.오늘남은횟수 + '번 더 쓸 수 있음' : ''}).</p>`
+        + `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-primary" type="button" onclick="chatPlanOpen()">계획서 크게 보기</button><button class="btn btn-outline" type="button" onclick="labPlanHwpx()">한글(.hwpx)로 받기</button></div>`;
+      chatPlanOpen();
+      return;
+    }
     doc.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"><button class="btn btn-primary" type="button" onclick="labPlanHwpx()">한글(.hwpx)로 받기</button>`
       + `<button class="btn btn-outline" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(LAB_PLAN.md).then(()=>toast('마크다운을 복사했습니다'))">마크다운 복사</button>`
       + `<span class="text-mute" style="font-size:12px;align-self:center;">${(Number(d.ms) / 1000).toFixed(0)}초 · 근거 사례 ${(d.근거 || []).length}건${d.오늘남은횟수 != null ? ' · 오늘 ' + d.오늘남은횟수 + '번 더 쓸 수 있음' : ''}</span></div>`
@@ -18485,6 +18491,15 @@ async function labPlanWrite(){
       + `<div class="card" style="background:var(--bg-soft,#fafafa);font-size:14px;line-height:1.7;">${labPlanHtml(d.markdown)}</div>`;
   }catch(e){ doc.innerHTML = '<p>⚠️ 쓰지 못했습니다(연결 오류).</p>'; }
   finally{ if(btn) btn.disabled = false; }
+}
+function chatPlanOpen(){
+  if(!LAB_PLAN || !LAB_PLAN.md) return;
+  const d = LAB_PLAN.d || {};
+  showDyn({size:'xl', title: '📝 ' + (LAB_PLAN.제목 || '계획서'),
+    sub: (d.주의 || '초안입니다. 마을 사정에 맞게 고쳐 쓰세요.') + ` · 근거 사례 ${(d.근거 || []).length}건`,
+    body: `<div style="font-size:14.5px;line-height:1.75;max-height:62vh;overflow:auto;padding-right:6px;">${labPlanHtml(LAB_PLAN.md)}</div>`,
+    foot: `<button class="btn btn-outline" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(LAB_PLAN.md).then(()=>toast('마크다운을 복사했습니다'))">마크다운 복사</button>`
+      + `<button class="btn btn-primary" type="button" onclick="labPlanHwpx()">한글(.hwpx)로 받기</button><button class="btn btn-ghost" type="button" onclick="closeDyn()">닫기</button>`});
 }
 function labPlanHtml(md){   // 화면용: 가운데 줄 표시(-> )를 떼고, 주소는 밑줄이 기울임으로 바뀌지 않게 따로 링크로
   const 주소 = [];
