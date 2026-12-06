@@ -7141,6 +7141,7 @@ function spResultHtml(v){
   items.filter(x => x[2] === '이월').forEach(([n, r]) => { const a = B * r / 100; used += a; carry += a; cName.push((n || '이월') + ' ' + r + '%'); });
   const rest = avail - used;
   if(rest > 0.05){ carry += rest; cName.push('비율 밖 남은 금액'); }
+  if(!social && div > bSum && div - bSum <= 0.05) carry -= div - bSum;   // 12-06 배당을 천원 단위로 올린 반올림 몫(0.5천원 이하)은 이월에서 덜어 합계를 맞춘다
   if(rest < -0.05) warn.push('나눈 금액이 처분 전 잉여금보다 ' + f(-rest) + ' 많습니다. 비율을 줄이세요.');
   if(social) rows.push(['2', '④ 남은 잉여금 → 임의적립(복지·장학 목적)', carry, cName.join(' · ') + ' · 사회적협동조합 법 제98조②']);
   else rows.push(['5', '④ 다음 회계연도로 이월(복지·장학·마을연금 재원)', carry, cName.join(' · ') + ' · 총회 결의, 정관 제72조④']);
