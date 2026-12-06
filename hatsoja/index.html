@@ -7171,7 +7171,8 @@ function spToDoc(y, name){
     const set = (k, v) => { const el = document.querySelector('#dfForm [data-k="' + k + '"]'); if(el && v != null && v !== '') el.value = v; };
     set('year', y);
     if(name === '결산 보고서'){
-      set('coop_type', p.input.type); set('prior', Math.round((Number(p.input.prior) || 0) * 10));   // 12-06 서식 칸은 천원 set('legal_rate', p.input.rate);
+      set('coop_type', p.input.type); set('prior', Math.round((Number(p.input.prior) || 0) * 10));   // 12-06 서식 칸은 천원
+      set('legal_rate', p.input.rate);
       set('reserve', p.input.items.map(([n, r]) => n + ' ' + r + '%').join(', ') + (p.input.free ? ', 임의적립 ' + p.input.free + '%' : ''));
       set('note', '잉여금 처분안(' + p.state + '):\n' + spPlanText(p));
     } else {
@@ -10580,9 +10581,15 @@ async function powerSubmitAll(){
    자료함(#/mem/inbox)과 조합원 관리(#/mem/members) 두 곳이 같은 함수를 쓴다. */
 const _RRN = /\b\d{6}\s*[-–—]\s*[1-4]\d{6}\b/;           // 주민등록번호 형태
 
-function _rosterWon(v){
-  /* '500만원' · '5,000,000' · '500' 을 모두 만원 단위 정수로 */
+function _rosterWon(v, 열단위){
+  /* '500만원' · '5,000,000' · '500' 을 모두 만원 단위 정수로. 12-06: 값에 단위가 없으면 머리글 단위(「출자금(천원)」 등)를 먼저 따른다 */
   const s = String(v == null ? '' : v).trim();
+  if(s && 열단위 && !/[억만천원]/.test(s)){
+    const m = Number(s.replace(/[^\d.]/g, '')) || 0;
+    if(열단위 === '천') return Math.round(m / 10);
+    if(열단위 === '만') return Math.round(m);
+    if(열단위 === '원') return Math.round(m / 10000);
+  }
   if(!s) return 0;
   const n = Number(s.replace(/[^\d.]/g, '')) || 0;
   if(/억/.test(s)) return Math.round(n * 10000);
@@ -10698,11 +10705,12 @@ function _rosterBuild(rows){
   // ② 최소수집 — 쓰는 열 말고는 전부 버린다. 무엇을 버렸는지 사람에게 알린다
   const 쓰는열 = [iName, iRole, iJoin, iShare, iUnit].filter(function(i){ return i >= 0; });
   const 버린열 = head.filter(function(h, i){ return 쓰는열.indexOf(i) === -1 && h; });
+  const 열단위 = iShare >= 0 ? ((head[iShare].match(/(천|만|백만|억)?원/) || [])[1] === '천' ? '천' : (head[iShare].match(/(천|만|백만|억)?원/) || [])[1] === '만' ? '만' : /\(원\)|단위:?원/.test(head[iShare]) ? '원' : '') : '';
   const recs = []; let 건너뜀 = 0;
   본문.forEach(function(r){
     const name = String(r[iName] || '').trim();
     if(!name || /^(합계|소계|계|총계)$/.test(name.replace(/\s/g, ''))){ 건너뜀++; return; }
-    const 만원 = iShare >= 0 ? _rosterWon(r[iShare]) : 0;
+    const 만원 = iShare >= 0 ? _rosterWon(r[iShare], 열단위) : 0;
     const rec = {
       name: name,
       role: (iRole >= 0 ? String(r[iRole] || '').trim() : '') || '조합원',
