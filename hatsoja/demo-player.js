@@ -74,6 +74,17 @@
       setTimeout(function(){ el.style.outline = o; el.style.outlineOffset = s; }, 1600);
     }catch(e){}
   }
+  /* 12-07 김민수 실장 지시: 시연에서 재생기가 입력하는 글자는 빨간색으로 보여 준다(교육생이 「무엇을 넣었나」를 바로 알아보게).
+     재생기가 채운 칸에만 붙고, 화면이 다시 그려지면 원래 색으로 돌아간다. */
+  function red(el){
+    try{
+      if(!el || !el.style) return;
+      el.style.setProperty('color', '#dc2626', 'important');
+      el.style.setProperty('-webkit-text-fill-color', '#dc2626', 'important');
+      el.style.setProperty('font-weight', '700', 'important');
+      el.setAttribute('data-hsj-typed', '1');
+    }catch(e){}
+  }
   function setVal(el, v){
     var proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : el.tagName === 'SELECT' ? HTMLSelectElement.prototype : HTMLInputElement.prototype;
     var d = Object.getOwnPropertyDescriptor(proto, 'value');
@@ -119,7 +130,7 @@
           el = await waitFor(a.selector, a.optional ? 2000 : tmo); mark(el); await sleep(300);
           el.click(); return w(700);
         case 'type':
-          el = await waitFor(a.selector, tmo); mark(el); el.focus();
+          el = await waitFor(a.selector, tmo); mark(el); el.focus(); red(el);
           var v = String(a.value == null ? '' : a.value);
           if(a.slow){
             setVal(el, '');
@@ -128,7 +139,7 @@
           el.dispatchEvent(new Event('change', {bubbles:true}));
           return w(250);
         case 'select':
-          el = await waitFor(a.selector, tmo); mark(el);
+          el = await waitFor(a.selector, tmo); mark(el); red(el);
           setVal(el, pickOption(el, String(a.value))); el.dispatchEvent(new Event('change', {bubbles:true}));
           return w(400);
         case 'upload':
