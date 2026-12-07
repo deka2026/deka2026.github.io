@@ -9482,6 +9482,18 @@ function settlePrefill(form){
    사람 이름은 넣지 않는다: 통장은 적요 대신 확정·추천 거래처 이름(업체)으로 묶고, 명부는 인원·출자 합만. 서버가 한 번 더 가린다. */
 function coopScreenSummary(){
   const out = [];
+  try{   // 12-07 김민수 실장 지시: 저장한 잉여금 처분안(배당 금액)을 상담이 읽게. 요약이 2,500자에서 잘리므로 맨 앞에 둔다
+    const o = spPlans(), ys = Object.keys(o.plans).sort().reverse().slice(0, 2);
+    ys.forEach(function(y){
+      const p = o.plans[y];
+      const 줄 = (p.rows || []).filter(function(r){ return r[2] || r[0] !== ''; }).map(function(r){ return r[1] + ' ' + fmtManK(r[2]); }).join(' / ');
+      out.push('[잉여금 처분안 ' + y + '회계연도 · ' + (p.state || '') + ' · 잉여금 처분 계산 화면에 저장] ' + 줄);
+    });
+  }catch(e){}
+  try{
+    if(typeof _MY_STRAT !== 'undefined' && _MY_STRAT && _MY_STRAT.mix)
+      out.push('[우리 조합 배분 전략] ' + (_MY_STRAT.base || '직접 정함') + ' — ' + pwMixText(_MY_STRAT.mix));
+  }catch(e){}
   try{
     const L = loadLedger(), c = L.확정 || {};
     const 확정 = Object.keys(c).map(function(k){ return k + ': ' + String(c[k].값).slice(0, 160); });
