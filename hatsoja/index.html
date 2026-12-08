@@ -7072,6 +7072,7 @@ function memSurplus(){
         <button class="btn btn-primary" onclick="spSavePlan()">저장</button></div>
       ${spPlansHtml()}
     </div>
+    <div id="sp-strat" class="mt-20">${spStratHtml()}</div>
     <div class="card mt-20" style="background:var(--paper-soft);box-shadow:none;">
       <div class="card-title"><h3 class="serif">읽는 법</h3></div>
       <ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.8;">
@@ -7184,7 +7185,7 @@ function spSavePlan(){
   if(L.warn.length && !confirm('경고 ' + L.warn.length + '건이 있습니다. 그래도 저장할까요?\n\n' + L.warn.join('\n'))) return;
   const o = spPlans(), u = currentUser();
   o.plans[y] = {input: spRead(false), rows: L.rows, state: (document.getElementById('sp-state') || {}).value || '처분안(총회 전)', by: u ? u.name : '', at: new Date().toISOString()};
-  _save(SURPLUS_KEY, o); spCalc(); const box = document.querySelector('#sp-plans'); if(box) box.outerHTML = spPlansHtml();
+  _save(SURPLUS_KEY, o); spCalc(); const box = document.querySelector('#sp-plans'); if(box) box.outerHTML = spPlansHtml(); spStratRefresh();
   toast(y + '회계연도 처분안을 저장했습니다.');
 }
 function spPlansHtml(){
@@ -7193,10 +7194,64 @@ function spPlansHtml(){
   return `<div id="sp-plans" style="margin-top:12px;"><table class="tbl" style="font-size:13px;"><thead><tr><th>회계연도</th><th>상태</th><th>저장</th><th></th></tr></thead><tbody>
     ${ys.map(y => { const p = o.plans[y]; return `<tr><td><b>${escapeHtml(y)}</b></td><td>${escapeHtml(p.state)}</td><td class="text-mute">${escapeHtml(p.by || '')} ${String(p.at).slice(0, 10)}</td>
       <td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="spToDoc('${escapeJs(y)}','결산 보고서')">결산 보고서</button>
-      <button class="btn btn-outline btn-sm" onclick="spToDoc('${escapeJs(y)}','정기총회 회의록')">총회 안건·회의록</button></td></tr>`; }).join('')}</tbody></table></div>`;
+      <button class="btn btn-outline btn-sm" onclick="spToDoc('${escapeJs(y)}','정기총회 회의록')">총회 안건·회의록</button>
+      <button class="btn btn-outline btn-sm" onclick="spToDoc('${escapeJs(y)}','잉여금 처분 제안서')">처분 제안서</button></td></tr>`; }).join('')}</tbody></table></div>`;
 }
 function spPlanText(p){
   return p.rows.filter(r => r[2] || r[0] !== '').map(r => '・ ' + r[1] + ': ' + fmtManK(r[2])).join('\n');
+}
+/* 12-08 실장님: 처분 계산 → 결과 → 배분 전략 선택 → 다시 처분 결과(전략 반영) → 총회 상정 잉여금 처분 제안서.
+   처분 금액은 정관 비율(제27조의3) 그대로 두고, 우리 조합 전략으로 「쓰임」을 나눈다 —
+   이월금은 전략의 마을연금 : 공동사업 비율로, 배당은 조합원 출자 배당 · 주민 이용실적 배당으로. 정관 변경이 필요 없다. */
+function spStratUse(p, s){
+  if(!p || !p.rows || !s || !s.mix) return null;
+  const sum = n => p.rows.filter(r => r[0] === n).reduce((a, r) => a + (Number(r[2]) || 0), 0);
+  const legal = sum('1'), reserve = sum('2'), fund = sum('3'), carry = sum('5');
+  const i = p.input || {}, de = Number(i.divEq) || 0, du = Number(i.divUse) || 0, dn = Number(i.divN) || 0;
+  const mp = Number(s.mix.마을연금) || 0, mc = Number(s.mix.공동사업) || 0;
+  const pens = (mp + mc) > 0 ? carry * mp / (mp + mc) : 0, comm = carry - pens;
+  const inp = s.inputs || {}, eld = Number(inp.eld) || [1, 2, 3].reduce((a, k) => a + (Number(inp['eld' + k]) || 0), 0);
+  return {legal, reserve, fund, carry, de, du, dn, pens, comm, eld, mp, mc, total: legal + reserve + fund + de + du + carry};
+}
+function spStratText(p, s){
+  const u = spStratUse(p, s); if(!u) return '';
+  const k = n => numManK(n);
+  return '우리 조합 배분 전략 「' + s.name + '」(' + pwMixText(s.mix) + ')을 반영한 쓰임(처분 금액은 정관 제27조의3 비율 그대로, 단위 천원):\n'
+    + '・ 법정적립금 ' + k(u.legal) + ' — 법 제50조\n'
+    + '・ 임의적립금 ' + k(u.reserve) + ' — 시설 유지보수·교체, 운영비·제세공과금(전략의 재투자·조기상환 몫은 이 적립과 통장 유보로)\n'
+    + (u.de || u.du ? '・ 배당 ' + k(u.de + u.du) + ' — 조합원 출자 배당 ' + k(u.de) + '(출자금 비율로) · 주민 이용실적 배당 ' + k(u.du) + (u.dn ? '(주민 ' + u.dn + '명 × 1인당 ' + spPerHead(u.du, u.dn) + ')' : '') + '\n' : '')
+    + (u.fund ? '・ 마을공동기금 ' + k(u.fund) + '\n' : '')
+    + '・ 다음 회계연도 이월 ' + k(u.carry) + ' → 마을연금 몫 ' + k(u.pens) + (u.eld ? '(대상 ' + u.eld + '명, 1인당 월 약 ' + Math.round(u.pens * 1e4 / u.eld / 12 / 1e3).toLocaleString('ko-KR') + ')' : '') + ' · 공동사업·복지 몫 ' + k(u.comm) + ' (전략 비율 마을연금 ' + u.mp + ' : 공동사업 ' + u.mc + ')\n'
+    + '・ 합계 ' + k(u.total) + ' (처분 전 잉여금과 같음)';
+}
+function spStratHtml(){
+  const p = spLatest(), s = _MY_STRAT, k = n => numManK(n);
+  const head = '<div class="card"><div class="card-title"><h3 class="serif">🧭 우리 조합 전략 반영 — 처분 결과 다시 보기</h3><span class="badge badge-info">총회 상정 전 마지막 확인</span></div>';
+  if(!p) return head + '<p class="text-mute" style="margin:0;font-size:13.5px;">먼저 위에서 처분안을 회계연도를 붙여 「저장」하세요. 그다음 「🧭 배분 전략 선택」에서 우리 조합 전략을 정하면, 여기서 처분 결과를 전략에 맞춰 다시 봅니다.</p></div>';
+  if(s === undefined){ setTimeout(spStratRefresh, 0); return head + '<p class="text-mute" style="margin:0;font-size:13.5px;">우리 조합 전략을 읽는 중입니다…</p></div>'; }
+  if(!s) return head + '<p class="text-mute" style="margin:0;font-size:13.5px;">아직 우리 조합 배분 전략을 정하지 않았습니다. <a href="#/mem/revenue" onclick="return rvGo(\'strat\')">🧭 배분 전략 선택</a>에서 네 모델을 비교하고 정한 뒤 이 화면으로 돌아오세요.</p></div>';
+  const u = spStratUse(p, s);
+  const row = (a, b, c, st) => '<tr' + (st ? ' style="background:var(--paper-soft);"' : '') + '><td>' + a + '</td><td class="num">' + b + '</td><td class="text-mute" style="font-size:12.5px;">' + c + '</td></tr>';
+  return head + '<p style="margin:0 0 8px;font-size:13.5px;"><b>' + escapeHtml(p.year) + ' 처분안</b>(' + escapeHtml(p.state) + ')에 우리 조합 전략 <b>「' + escapeHtml(s.name) + '」</b>(' + escapeHtml(pwMixText(s.mix)) + ')을 반영했습니다. 처분 금액은 정관 비율 그대로이고, 전략은 <b>쓰임</b>을 나눕니다 — 정관 변경 없이 총회에 올릴 수 있습니다.</p>'
+    + '<table class="tbl" style="font-size:13.5px;"><thead><tr><th>항목</th><th class="num">금액(천원)</th><th>쓰임 · 근거</th></tr></thead><tbody>'
+    + row('① 법정적립금', k(u.legal), '법 제50조 — 손실 보전·해산 외 못 씀')
+    + row('② 임의적립금', k(u.reserve), '시설 유지보수·교체, 운영비·제세공과금 — 전략의 재투자 ' + (s.mix.재투자 || 0) + '% · 조기상환 ' + (s.mix.조기상환 || 0) + '% 몫은 이 적립과 통장 유보로')
+    + (u.de || u.du ? row('③ 배당', k(u.de + u.du), '조합원 출자 배당 ' + k(u.de) + ' · 주민 이용실적 배당 ' + k(u.du) + (u.dn ? ' — 주민 ' + u.dn + '명 × 1인당 ' + spPerHead(u.du, u.dn) + '천원' : '')) : '')
+    + (u.fund ? row('③ 마을공동기금', k(u.fund), '정관 제27조의4①3') : '')
+    + row('④ 다음 회계연도 이월', k(u.carry), '복지사업·마을연금 재원 — 아래 두 몫으로', true)
+    + row('　└ 마을연금 몫', k(u.pens), '전략 비율 마을연금 ' + u.mp + ' : 공동사업 ' + u.mc + (u.eld ? ' · 대상 ' + u.eld + '명이면 1인당 월 약 ' + Math.round(u.pens * 1e4 / u.eld / 12 / 1e3).toLocaleString('ko-KR') + '천원' : ''))
+    + row('　└ 공동사업·복지 몫', k(u.comm), '공동식사·돌봄·주거 환경 등 — 사업별 금액은 총회가 정함')
+    + row('<b>합계</b>', '<b>' + k(u.total) + '</b>', '처분 전 잉여금과 같음', true)
+    + '</tbody></table>'
+    + '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="spToDoc(\'' + escapeJs(p.year) + '\',\'잉여금 처분 제안서\')">📄 총회 상정 잉여금 처분 제안서 만들기</button>'
+    + '<a class="btn btn-ghost btn-sm" href="#/mem/revenue" onclick="return rvGo(\'strat\')">🧭 전략 다시 고르기</a></div></div>';
+}
+async function spStratRefresh(){
+  if(_MY_STRAT === undefined){
+    if(!REAL_API) _MY_STRAT = null;
+    else try{ const j = await fetch('/api/my/strategy', {credentials:'same-origin'}).then(r => r.json()); _MY_STRAT = j.ok ? j.strategy : null; }catch(e){ _MY_STRAT = null; }
+  }
+  const box = document.getElementById('sp-strat'); if(box) box.innerHTML = spStratHtml();
 }
 function spToDoc(y, name){
   const p = spPlans().plans[y]; if(!p) return;
@@ -7209,6 +7264,8 @@ function spToDoc(y, name){
       set('legal_rate', p.input.rate);
       set('reserve', (p.input.base === 'net' ? '(당기순이익 기준) ' : '') + p.input.items.map(([n, r]) => n + ' ' + r + '%').join(', ') + (p.input.free ? ', 임의적립 ' + p.input.free + '%' : ''));
       set('note', '잉여금 처분안(' + p.state + '):\n' + spPlanText(p));
+    } else if(name === '잉여금 처분 제안서'){
+      set('proposal', y + '년도 잉여금 처분(안)\n' + spPlanText(p) + (_MY_STRAT ? '\n\n' + spStratText(p, _MY_STRAT) : ''));
     } else {
       set('agenda', '1. ' + y + '년도 결산보고서 및 감사보고서 승인의 건\n2. ' + y + '년도 잉여금 처분(안) 승인의 건\n' + spPlanText(p) + '\n3. ' + (Number(y) + 1) + '년도 사업계획 및 수지예산 승인의 건');
     }
@@ -7560,7 +7617,7 @@ function todoStrip(village){
 
 /* 2026-11-26 업무 시작 — 회원조합 첫 화면. 업무 세 창만 둔다(이사장 지시).
    상담은 AI 상담과 같은 chatIn/chatBody/sendChat 을 쓴다. 자료 입력은 자료함으로 넘겨 확정까지 거기서 한다. */
-const HOME_DOCS = ['결산 보고서','정기총회 회의록','이사회 회의록','사업계획서','자금수지계획서','조합 정관','창립총회 회의록','차입 의결 총회 의사록','분양 계약서',
+const HOME_DOCS = ['결산 보고서','잉여금 처분 제안서','정기총회 회의록','이사회 회의록','사업계획서','자금수지계획서','조합 정관','창립총회 회의록','차입 의결 총회 의사록','분양 계약서',
   /* 11-26: 「문서 자동 생성」 메뉴를 사이드바에서 빼며 그 화면에만 있던 셋을 더했다 — 업무 시작에서 12종 전부 쓴다 */
   '발전사업 허가 신청서','신협 여신 신청서','자부담 조달계획서'];
 /* ==================== 조합 대장 · 업무 달력 (2026-11-26 이사장 지시) ====================
@@ -14703,6 +14760,7 @@ const DOC_PROMPTS = {
   '조합 정관': v => '다음 정보로 햇빛소득마을 협동조합 정관 전문 초안을 협동조합기본법에 맞게 작성해 주세요. 공고문상 정관 5대 필수요건(재생에너지사업 명시, 수익배분, 의사결정, 투명성, 배분방식)을 반드시 반영하세요. 수익금 적립은 도림햇빛마을협동조합 정관을 기준으로 — 법정적립금(잉여금의 10% 이상, 출자금 3배까지)을 뺀 잔액의 필수 운영비·제세공과금 100분의 10, 태양광 시설 유지보수·교체 100분의 30, 조합원 배당·마을공동기금 100분의 10, 돌봄 등 마을복지·장학 100분의 50 적립 조항, 각 적립금의 용도와 목적 외 사용 금지(전용은 총회 의결) 조항, 적립 뒤 잔여의 마을주민 배분(이용실적 50% 이상, 출자 배분 10% 이하)과 다음 회계연도 이월 조항, 수익 배분 구조·적립 비율 변경 때 마을총회 의견수렴 조항을 넣으세요.\n조합명: ' + (v.coop_name||'') + '\n주 사무소: ' + (v.address||'') + '\n사업 목적: ' + (v.purpose||'') + '\n예상 조합원 수: ' + (v.members||'') + '명\n출자 1좌 금액: ' + (v.share||'') + '원',
   '창립총회 회의록': v => '다음 정보로 협동조합 창립총회 회의록을 협동조합기본법에 맞는 법정 형식(성원 확인, 안건별 의결, 서명·날인란)으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n장소: ' + (v.place||'') + '\n참석: ' + (v.attendees||'') + '명\n안건:\n' + (v.agenda||''),
   '사업계획서': v => '다음 정보를 바탕으로 2026년 햇빛소득마을 사업계획서(서식3) 초안을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n사업연도: ' + (v.year||'') + '\n발전설비 용량: ' + (v.capacity||'') + 'kW\n예상 사업비: ' + (v.budget||'') + '천원\n사업 요약: ' + (v.summary||'') + '\n\n서식3의 6개 항목(1.협동조합현황 2.마을공동체현황 3.협동조합세부현황(의사결정·운영·수익배분) 4.태양광발전사업추진계획(부지·설치비·기자재) 5.태양광발전사업관리계획 6.햇빛소득마을사업관리계획(수익활용·회계·관리자)) 순서로 실무에서 바로 활용 가능한 수준으로 작성해 주세요.',
+  '잉여금 처분 제안서': v => '다음 정보로 정기총회에 상정할 「' + (v.year || '') + ' 회계연도 잉여금 처분(안)」 제안서(의안)를 작성해 주세요. 구성: 1. 제안 이유 2. 처분안 표(순서 · 항목 · 금액 · 근거 조항, 처분 합계가 처분 전 잉여금과 같은지) 3. 배당 계획(조합원 출자 배당은 출자금 비율로, 주민 이용실적 배당은 공동작업 등 이용실적 기준으로 주민 몇 명에게 1인당 얼마) 4. 이월금 쓰임 계획(우리 조합 배분 전략 반영 — 마을연금 몫과 공동사업·복지 몫) 5. 의결 방법(정기총회 의결, 마을총회 의견수렴) 6. 첨부(결산보고서·감사보고서). 맨 아래에 제안자(이사회)와 날짜 칸을 두세요. 금액은 아래 숫자를 그대로 옮기고 새로 계산하지 마세요.\n조합명: ' + (v.coop_name||'') + '\n정기총회 예정: ' + (v.date ? String(v.date).replace('T', ' ') : '(미정)') + '\n이사회 의결일: ' + (v.board || '(미정)') + '\n처분안과 쓰임:\n' + (v.proposal||''),
   '정기총회 회의록': v => '다음 정보로 협동조합 정기총회 회의록을 법정 형식으로 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date ? String(v.date).replace('T', ' ') : '(미정)') + '\n회계연도: ' + (v.year||'') + '\n안건:\n' + (v.agenda||'') + '\n서명란은 의장과 총회에서 선출한 조합원 3인 이상의 기명날인(협동조합 기본법 제30조②)으로 만드세요.' + GM_RULES,
   '결산 보고서': v => '다음 정보로 협동조합 회계연도 결산 보고서를 작성해 주세요. 수입·지출 총괄표, 유보금 적립, 감사 의견란을 포함하세요.\n조합명: ' + (v.coop_name||'') + '\n회계연도: ' + (v.year||'') + '\n매출: ' + (v.revenue||'') + '천원\n비용(법인세 등 포함): ' + (v.expense||'') + '천원\n조합 유형: ' + (v.coop_type||'일반') + '\n전기 이월 잉여금: ' + (v.prior||'0') + '천원\n법정적립 비율(정관): ' + (v.legal_rate||'') + '%\n정관 적립·임의적립: ' + (v.reserve||'') + '\n특이사항: ' + (v.note||'') + '\n잉여금 처분(안)은 협동조합 기본법 순서(손실 보전 → 법정적립금[일반 10% 이상·사회적 30% 이상] → 정관 적립 → 임의적립금 → 배당[이용실적 50% 이상·출자 배당 10% 이하, 사회적협동조합은 배당 불가] → 이월)로 쓰고, 정관 비율을 모르면 빈칸으로 두세요.',
   '이사회 회의록': v => '다음 정보로 협동조합 이사회 회의록을 작성해 주세요.\n조합명: ' + (v.coop_name||'') + '\n일시: ' + (v.date||'') + '\n참석 이사: ' + (v.attendees||'') + '\n안건: ' + (v.agenda||''),
@@ -14746,7 +14804,7 @@ function spDocFacts(p){
 function buildDocPrompt(name, v){
   const f = DOC_PROMPTS[name];
   /* 11-26: 조합이 정한 배분 전략을 정기총회 회의록 안건에 넣는다 */
-  const 처분숫자 = (name === '정기총회 회의록' && v && v.year && typeof spPlans === 'function') ? spDocFacts(spPlans().plans[String(v.year).trim()]) : '';
+  const 처분숫자 = ((name === '정기총회 회의록' || name === '잉여금 처분 제안서') && v && v.year && typeof spPlans === 'function') ? spDocFacts(spPlans().plans[String(v.year).trim()]) : '';
   const 꼴 = '\n(서식은 제목·표·목록으로만 쓰고, 코드 상자(```)는 쓰지 마세요.' + (name === '결산 보고서' ? ' 감사 의견란은 감사일자·감사 의견·감사 서명 칸만 둔 짧은 빈칸 서식으로 쓰세요.' : '') + ')';
   if(f && name === '정기총회 회의록' && _MY_STRAT) return f(v) + 처분숫자 + '\n안건에 「수익 배분 원칙」을 넣으세요: 우리 조합 배분 전략은 「' + _MY_STRAT.name + '」(' + pwMixText(_MY_STRAT.mix) + ')'
     + (_MY_STRAT.resolved_on ? ', ' + _MY_STRAT.resolved_on + ' 총회 의결.' : ' — 이번 총회에서 의결할 안건으로 쓰세요.') + 꼴;
@@ -14871,6 +14929,13 @@ const DOC_FIELDS = {
     {k:'capacity',  label:'발전설비 용량 (kW)', type:'number', ph:'예: 500'},
     {k:'budget',    label:'예상 사업비 (천원)', type:'number', step:'1000', ph:'예: 750000'},
     {k:'summary',   label:'주요 사업 요약', type:'textarea', ph:'예: 저수지 수면 3ha에 500kW 규모 수상태양광을 설치하여 25년간 발전 판매 수익을 조합원에게 배당한다.'},
+  ],
+  '잉여금 처분 제안서': [
+    {k:'coop_name', label:'조합 이름', req:true},
+    {k:'year',      label:'회계연도', type:'number', ph:'예: 2027', req:true},
+    {k:'date',      label:'정기총회 예정 일시', type:'datetime-local'},
+    {k:'board',     label:'이사회 의결일', type:'date'},
+    {k:'proposal',  label:'처분안과 쓰임(처분 계산·우리 조합 전략에서 자동)', type:'textarea', ph:'「🧮 잉여금 처분 계산」 저장 목록의 「처분 제안서」를 누르면 채워집니다'},
   ],
   '정기총회 회의록': [
     {k:'coop_name', label:'조합 이름', req:true},
@@ -15780,6 +15845,7 @@ const DOC_TYPE_MAP = {
   '사업계획서':'사업계획서',
   '정기총회 회의록':'회의록',
   '결산 보고서':'결산서',
+  '잉여금 처분 제안서':'결산서',
   '이사회 회의록':'회의록',
   '발전사업 허가 신청서':'신청서',
   '분양 계약서':'계약서',
