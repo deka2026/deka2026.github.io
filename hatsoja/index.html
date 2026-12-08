@@ -5524,11 +5524,12 @@ function pwStrategyCard(){
       <label style="display:flex;align-items:center;gap:6px;" title="비우면 세후 잉여의 10%(일반 협동조합 법정 최저, 법 제50조)로 계산합니다. 사회적협동조합은 30% 이상(법 제97조)이니 「🧮 잉여금 처분 계산」에서 구한 값을 넣으세요">법정적립금 <input class="input" id="pw-legal" type="number" min="0" step="100" placeholder="비우면 법정 비율(10%)로 계산" style="width:15em;max-width:100%;"> 천원</label>
         <div style="flex-basis:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px;">
           <b style="font-size:13.5px;">마을연금 대상 (3가지 유형까지)</b>
-          <span class="text-mute" style="font-size:12.5px;"> — 한 사람은 한 칸에만 셉니다(예: 70~79세는 「70세 이상」 칸, 80세부터는 「80세 이상」 칸). 1인당 월 지급액을 넣으면 필요한 돈과 전략별 연금 몫을 맞대 봅니다.</span>
+          <span class="text-mute" style="font-size:12.5px;"> — 「몇 세부터 몇 세까지 · 몇 명에게 · 1인당 월 얼마씩」으로 넣습니다. 한 사람은 한 유형에만 셉니다(예: 유형 1 70~84세, 유형 2 85세부터). 「까지」를 비우면 「○세 이상」입니다. 1인당 월 지급액을 넣으면 필요한 돈과 전략별 연금 몫을 맞대 봅니다.</span>
           ${[1, 2, 3].map(i => `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:14px;">유형 ${i}
-            <input class="input" id="pw-age${i}" type="number" min="0" max="120" placeholder="나이" style="width:5em;"> 세 이상
-            <input class="input" id="pw-eld${i}" type="number" min="0" placeholder="인원" style="width:5em;"> 명 · 1인당 월
-            <input class="input" id="pw-amt${i}" type="number" min="0" step="10" placeholder="지급액" style="width:6em;"> 천원</div>`).join('')}
+            <input class="input" id="pw-age${i}" type="number" min="0" max="120" placeholder="나이" style="width:5em;"> 세부터
+            <input class="input" id="pw-top${i}" type="number" min="0" max="120" placeholder="끝 나이" title="비우면 「○세 이상」" style="width:5.5em;"> 세까지
+            <input class="input" id="pw-eld${i}" type="number" min="0" placeholder="인원" style="width:5em;"> 명에게 1인당 월
+            <input class="input" id="pw-amt${i}" type="number" min="0" step="10" placeholder="지급액" style="width:6em;"> 천원씩</div>`).join('')}
         </div>
         <button class="btn btn-primary" onclick="pwStrategy()">배분 비교</button>
       </div>
@@ -5551,7 +5552,7 @@ async function pwStratLoad(){
   }catch(e){ _MY_STRAT = null; }
   pwMineRender();
   if(_MY_STRAT && _MY_STRAT.inputs){   // 정할 때 넣었던 값으로 비교 칸을 채운다(비어 있는 칸만)
-    const m = {rev:'pw-rev', debt:'pw-debt', mem:'pw-mem', opex:'pw-opex', tax:'pw-tax', legal:'pw-legal', age1:'pw-age1', eld1:'pw-eld1', amt1:'pw-amt1', age2:'pw-age2', eld2:'pw-eld2', amt2:'pw-amt2', age3:'pw-age3', eld3:'pw-eld3', amt3:'pw-amt3'};
+    const m = {rev:'pw-rev', debt:'pw-debt', mem:'pw-mem', opex:'pw-opex', tax:'pw-tax', legal:'pw-legal', age1:'pw-age1', top1:'pw-top1', eld1:'pw-eld1', amt1:'pw-amt1', age2:'pw-age2', top2:'pw-top2', eld2:'pw-eld2', amt2:'pw-amt2', age3:'pw-age3', top3:'pw-top3', eld3:'pw-eld3', amt3:'pw-amt3'};
     const inp = Object.assign({}, _MY_STRAT.inputs);
     if(inp.age1 == null && inp.eld1 == null && (inp.eld != null || inp.age != null)){ inp.age1 = inp.age; inp.eld1 = inp.eld; }   // 옛 저장값(연령 하나·인원 하나)
     const 돈칸 = /^(rev|debt|opex|tax|legal|amt\d)$/;   // 12-06 저장값은 만원, 칸은 천원
@@ -5578,7 +5579,7 @@ function _pwInputs(){
   const g = function(id){ const el = document.getElementById(id); return el && el.value !== '' ? Number(el.value) : null; };
   const gm = function(id){ const v = g(id); return v == null ? null : Math.round(v / 10 * 1000) / 1000; };   // 12-06 칸은 천원, 저장은 예전대로 만원
   const o = {rev:gm('pw-rev'), debt:gm('pw-debt'), mem:g('pw-mem'), opex:gm('pw-opex'), tax:gm('pw-tax'), legal:gm('pw-legal')};
-  [1, 2, 3].forEach(function(i){ o['age' + i] = g('pw-age' + i); o['eld' + i] = g('pw-eld' + i); o['amt' + i] = gm('pw-amt' + i); });
+  [1, 2, 3].forEach(function(i){ o['age' + i] = g('pw-age' + i); o['top' + i] = g('pw-top' + i); o['eld' + i] = g('pw-eld' + i); o['amt' + i] = gm('pw-amt' + i); });
   const gs = pwPenGroups(); o.eld = gs.reduce(function(a, x){ return a + x.n; }, 0) || null; o.age = gs.length ? Math.min.apply(null, gs.map(function(x){ return x.age; })) : null;   // 옛 화면·서류가 읽는 합계
   return o;
 }
@@ -5690,8 +5691,8 @@ const PW_STRAT = [
 
 function pwPenGroups(){   // 연금 대상 유형: 인원이 있는 줄만
   const v = function(id){ const el = document.getElementById(id); return el && el.value !== '' ? Math.max(0, Number(el.value) || 0) : null; };
-  return [1, 2, 3].map(function(i){ return {i: i, age: v('pw-age' + i), n: v('pw-eld' + i) || 0, amt: v('pw-amt' + i)}; })
-    .filter(function(x){ return x.n > 0; }).map(function(x){ if(x.age == null) x.age = 0; return x; });
+  return [1, 2, 3].map(function(i){ return {i: i, age: v('pw-age' + i), top: v('pw-top' + i), n: v('pw-eld' + i) || 0, amt: v('pw-amt' + i)}; })
+    .filter(function(x){ return x.n > 0; }).map(function(x){ if(x.age == null) x.age = 0; if(x.top != null && x.top < x.age) x.top = null; return x; });   // 12-08 실장님: 몇 세부터 몇 세까지
 }
 function pwStrategy(){
   const box0 = document.getElementById('pw-strategy');
@@ -5809,7 +5810,7 @@ function pwPenRows(avail){
   const eld = pens.reduce((a, x) => a + x.n, 0);
   const need = pens.reduce((a, x) => a + (x.amt ? x.n * x.amt * 12 * 1e3 : 0), 0);
   const share = s => avail * (s.mix.마을연금 || 0) / 100;
-  const lab = x => (x.age ? x.age + '세 이상 ' : '') + x.n + '명';
+  const lab = x => (x.age && x.top != null ? x.age + '~' + x.top + '세 ' : x.top != null ? x.top + '세까지 ' : x.age ? x.age + '세 이상 ' : '') + x.n + '명';
   let h = '<tr><td><b>마을연금 대상</b></td><td colspan="' + PW_STRAT.length + '" style="font-size:13px;">' + pens.map(x => lab(x) + (x.amt ? ' · 월 ' + Number(x.amt).toLocaleString('ko-KR') + '천원' : '')).join(' / ') + ' — 모두 ' + eld + '명</td></tr>';
   if(need > 0){
     h += '<tr><td><b>마을연금 필요액 (연)</b><div class="text-mute" style="font-size:11.5px;font-weight:400;">인원 × 월 지급액 × 12</div></td>' + PW_STRAT.map(() => '<td ' + tdM + '>' + fmtWon(need) + '</td>').join('') + '</tr>';
