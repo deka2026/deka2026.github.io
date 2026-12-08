@@ -10057,18 +10057,26 @@ function powerLocalMonths(){
     const hit = CLOSING_RULES.filter(function(x){ return x[0].test(desc); })[0];
     return hit ? [hit[1], hit[2]] : ['(분류필요)', ''];
   };
-  const 담기 = function(ym, acct, biz, out, bal){
+  // 12-08 이자: 통장 적요로 이자와 원금이 갈리면(「대출이자」 줄만 있고 「원리금」처럼 섞인 줄이 없으면)
+  // 낸 이자를 달마다 보내 서버가 그대로 이자비용으로 쓴다. 예금 이자(입금)는 영업외수익으로 따로 보낸다.
+  let 섞인상환 = false;
+  const 담기 = function(ym, acct, biz, out, bal, inn, desc){
     if(!/^\d{4}-\d{2}$/.test(ym)) return;
     byM[ym] = byM[ym] || {month:ym, kwh:0, smp:0, rec:0, revenue:0, expense:0, debt:0, balance:0, 일수:0};
+    byM[ym].이자지급 = byM[ym].이자지급 || 0; byM[ym].이자수익 = byM[ym].이자수익 || 0;
     // 원리금은 두 모습으로 나온다 — 통장에서 바로 빠지거나(융자원리금),
     // 융자상환 계좌로 배분이체되거나. 둘 다 상환 재원이므로 debt 로 잡는다.
-    if(acct === '융자원리금' || biz === '융자상환(20%)') byM[ym].debt += out;
+    if(acct === '융자원리금' || biz === '융자상환(20%)'){
+      byM[ym].debt += out;
+      if(out){ if(acct === '융자원리금' && /이자/.test(desc || '') && !/원리금/.test(desc || '')) byM[ym].이자지급 += out; else 섞인상환 = true; }
+    }
     else if(acct !== '내부이체' && acct !== '전월이월') byM[ym].expense += out;
+    if(acct === '이자수익' && inn) byM[ym].이자수익 += inn;
     if(bal) byM[ym].balance = bal;
   };
   ((MOCK.tax && MOCK.tax.bank) || []).forEach(function(t){
     const c = 분류(t.desc || '');
-    담기(String(t.date).slice(0,7), c[0], c[1], t.out || 0, t.bal || 0);
+    담기(String(t.date).slice(0,7), c[0], c[1], t.out || 0, t.bal || 0, t.inn || 0, t.desc || '');
   });
   (MOCK.uploads || []).filter(function(f){ return f.kind === 'bank' && f._text; }).forEach(function(f){
     const rows = _closingCsvParse(f._text);
@@ -10076,16 +10084,17 @@ function powerLocalMonths(){
     const head = rows[0].map(function(h){ return String(h).trim(); });
     const col = function(names, def){ const i = head.findIndex(function(h){ return names.some(function(n){ return h.indexOf(n) !== -1; }); }); return i >= 0 ? i : def; };
     const iDate = col(['일자','날짜','거래일'], 0), iDesc = col(['적요','내용'], 1),
-          iOut = col(['출금'], 2), iBal = col(['잔액'], 4);
+          iOut = col(['출금'], 2), iBal = col(['잔액'], 4), iIn = col(['입금'], 3);
     rows.slice(1).forEach(function(r){
       const date = String(r[iDate] || '').trim().replace(/[./]/g, '-');
       const ym = date.slice(0,7);
       if(!/^\d{4}-\d{2}$/.test(ym)) return;
       const c2 = 분류(String(r[iDesc] || '').trim());
-      담기(ym, c2[0], c2[1], _closingNum(r[iOut]), _closingNum(r[iBal]));
+      담기(ym, c2[0], c2[1], _closingNum(r[iOut]), _closingNum(r[iBal]), _closingNum(r[iIn]), String(r[iDesc] || '').trim());
     });
   });
-  return Object.keys(byM).sort().map(function(k){ return byM[k]; });
+  const 이자갈림 = !섞인상환 && Object.keys(byM).some(function(k){ return byM[k].이자지급 > 0; });
+  return Object.keys(byM).sort().map(function(k){ const m = byM[k]; m.이자갈림 = 이자갈림; return m; });
 }
 
 function powerSubmitCard(){
@@ -10579,7 +10588,7 @@ async function powerSubmitMonth(ym, 조용히){
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({month:ym, kwh:m.kwh, smp:m.smp, rec:m.rec, revenue:m.revenue,
         expense:m.expense, debt:m.debt, balance:m.balance, dist:배분, status:'마감',
-        detail:powerMonthFlags(ym, m.일수)})});
+        detail:Object.assign(powerMonthFlags(ym, m.일수), m.이자갈림 ? {이자지급: m.이자지급 || 0} : {}, m.이자수익 ? {이자수익: m.이자수익} : {})})});
     const j = await res.json();
     if(!j.ok){ toast('제출하지 못했습니다: ' + (j.error || res.status)); return false; }
     if(!조용히){ toast(ym + ' 실적을 제출했습니다.'); await powerLoadMine(); }
@@ -12289,7 +12298,8 @@ const CLOSING_RULES = [
   [/배분이체.*적립/,        '내부이체', '내부적립(20%)'],
   [/배분이체.*(상환|융자)/, '내부이체', '융자상환(20%)'],
   // 융자 원리금 자동이체 — 배분이체가 아니라 실제 지출이다. 이 줄이 없으면 '(분류필요)'로 빠진다(2026-09-29 시험에서 확인)
-  [/원리금|융자상환|대출상환|차입금상환/, '융자원리금', '재무'],
+  // 12-08 대출이자(정책자금 대출이자 등)도 상환 재원 — 아래 /이자/(예금 이자수익)에 먼저 걸리면 운영비로 잘못 잡힌다
+  [/원리금|융자상환|대출상환|차입금상환|(대출|융자|차입금)\s*이자/, '융자원리금', '재무'],
   [/한전.*(판매|정산)|전력판매/, '전력판매수입', '매출'],
   [/출자금/,               '출자금 수입', '자본'],
   [/보조금/,               '보조금 수입', '수입'],
