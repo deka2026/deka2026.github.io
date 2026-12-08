@@ -5494,7 +5494,7 @@ function pwStrategyCard(){
       <div class="card-title"><h3 class="serif">수익금 배분 전략 — 네 가지 모델 비교</h3>
         <span class="badge badge-info">총회 의결 사항</span></div>
       <p class="text-mute" style="margin-top:0;">발전수익에서 운영비를 뺀 돈을
-      <b>① 조합원 배당 ② 주민 마을연금 ③ 공동사업 기금 ④ 차입금 상환 ⑤ 재투자 기금</b>
+      <b>① 배당(조합원 출자 배당 · 주민 이용실적 배당) ② 주민 마을연금 ③ 공동사업 기금 ④ 차입금 상환 ⑤ 재투자 기금</b>
       다섯 가지로 나눠 씁니다. 차입금 원리금은 <b>의무 지출</b>이라 먼저 확보하고, 남는 잉여를 어떻게 배분할지가 마을의 선택입니다.
       정답은 없고, <b>주민이 정해 20년간 유지할 수 있는 원칙</b>이 중요합니다.</p>
       <div id="pw-mine"></div>
@@ -5523,6 +5523,13 @@ function pwStrategyCard(){
       <label style="display:flex;align-items:center;gap:6px;" title="비우면 법정 세율로 어림합니다 — (매출−운영비−원리금) 200,000천원 이하 10%·넘는 부분 20%, 지방소득세(법인세의 10%) 포함">법인세 등 <input class="input" id="pw-tax" type="number" min="0" step="100" placeholder="비우면 법정 세율로 계산" style="width:14em;max-width:100%;"> 천원</label>
       <label style="display:flex;align-items:center;gap:6px;" title="비우면 세후 잉여의 10%(일반 협동조합 법정 최저, 법 제50조)로 계산합니다. 사회적협동조합은 30% 이상(법 제97조)이니 「🧮 잉여금 처분 계산」에서 구한 값을 넣으세요">법정적립금 <input class="input" id="pw-legal" type="number" min="0" step="100" placeholder="비우면 법정 비율(10%)로 계산" style="width:15em;max-width:100%;"> 천원</label>
         <div style="flex-basis:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px;">
+          <b style="font-size:13.5px;">배당 대상</b>
+          <span class="text-mute" style="font-size:12.5px;"> — 배당 몫은 <b>조합원 출자 배당</b>(납입출자금의 10% 이하)과 <b>주민 이용실적 배당</b>(공동작업 등, 배당의 50% 이상)으로 나눕니다(정관 제72조). 출자 배당을 넣으면 나머지를 주민 인원으로 나눈 1인당 금액이 나옵니다.</span>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:14px;">조합원 출자 배당
+            <input class="input" id="pw-deq" type="number" min="0" step="100" placeholder="비우면 0" style="width:7em;"> 천원 · 이용실적 배당은 주민
+            <input class="input" id="pw-dn" type="number" min="0" placeholder="인원" style="width:5em;"> 명에게 나눔</div>
+        </div>
+        <div style="flex-basis:100%;border:1px solid var(--line);border-radius:8px;padding:8px 12px;">
           <b style="font-size:13.5px;">마을연금 대상 (3가지 유형까지)</b>
           <span class="text-mute" style="font-size:12.5px;"> — 「몇 세부터 몇 세까지 · 몇 명에게 · 1인당 월 얼마씩」으로 넣습니다. 한 사람은 한 유형에만 셉니다(예: 유형 1 70~84세, 유형 2 85세부터). 「까지」를 비우면 「○세 이상」입니다. 1인당 월 지급액을 넣으면 필요한 돈과 전략별 연금 몫을 맞대 봅니다.</span>
           ${[1, 2, 3].map(i => `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:14px;">유형 ${i}
@@ -5542,7 +5549,7 @@ function pwStrategyCard(){
    정한 전략은 수익 배분 계획(③공동사업 몫)·정기총회 회의록 안건·공개 현황판(「우리 조합 배분 원칙」)에서 쓴다. */
 let _MY_STRAT;              // undefined = 아직 안 읽음, null = 정한 것 없음
 const PW_USES = ['조합원배당','마을연금','공동사업','조기상환','재투자'];
-const PW_USE_LABEL = {조합원배당:'조합원 배당', 마을연금:'주민 마을연금', 공동사업:'공동사업 기금', 조기상환:'차입금 조기상환', 재투자:'재투자 기금'};
+const PW_USE_LABEL = {조합원배당:'배당(출자·주민 이용실적)', 마을연금:'주민 마을연금', 공동사업:'공동사업 기금', 조기상환:'차입금 조기상환', 재투자:'재투자 기금'};
 function pwMixText(mix){ return PW_USES.filter(function(k){ return mix[k]; }).map(function(k){ return PW_USE_LABEL[k] + ' ' + mix[k] + '%'; }).join(' · '); }
 async function pwStratLoad(){
   if(!REAL_API){ _MY_STRAT = null; pwMineRender(); return; }
@@ -5552,10 +5559,10 @@ async function pwStratLoad(){
   }catch(e){ _MY_STRAT = null; }
   pwMineRender();
   if(_MY_STRAT && _MY_STRAT.inputs){   // 정할 때 넣었던 값으로 비교 칸을 채운다(비어 있는 칸만)
-    const m = {rev:'pw-rev', debt:'pw-debt', mem:'pw-mem', opex:'pw-opex', tax:'pw-tax', legal:'pw-legal', age1:'pw-age1', top1:'pw-top1', eld1:'pw-eld1', amt1:'pw-amt1', age2:'pw-age2', top2:'pw-top2', eld2:'pw-eld2', amt2:'pw-amt2', age3:'pw-age3', top3:'pw-top3', eld3:'pw-eld3', amt3:'pw-amt3'};
+    const m = {rev:'pw-rev', debt:'pw-debt', mem:'pw-mem', opex:'pw-opex', tax:'pw-tax', legal:'pw-legal', deq:'pw-deq', dn:'pw-dn', age1:'pw-age1', top1:'pw-top1', eld1:'pw-eld1', amt1:'pw-amt1', age2:'pw-age2', top2:'pw-top2', eld2:'pw-eld2', amt2:'pw-amt2', age3:'pw-age3', top3:'pw-top3', eld3:'pw-eld3', amt3:'pw-amt3'};
     const inp = Object.assign({}, _MY_STRAT.inputs);
     if(inp.age1 == null && inp.eld1 == null && (inp.eld != null || inp.age != null)){ inp.age1 = inp.age; inp.eld1 = inp.eld; }   // 옛 저장값(연령 하나·인원 하나)
-    const 돈칸 = /^(rev|debt|opex|tax|legal|amt\d)$/;   // 12-06 저장값은 만원, 칸은 천원
+    const 돈칸 = /^(rev|debt|opex|tax|legal|deq|amt\d)$/;   // 12-06 저장값은 만원, 칸은 천원
     Object.keys(m).forEach(function(k){ const el = document.getElementById(m[k]); if(el && inp[k] != null){ el.value = 돈칸.test(k) ? manToK(inp[k]) : inp[k]; if(el.dataset.auto !== undefined) el.dataset.auto = '0'; } });
   }
   pwRepayCalc();
@@ -5578,7 +5585,7 @@ function pwMineRender(){
 function _pwInputs(){
   const g = function(id){ const el = document.getElementById(id); return el && el.value !== '' ? Number(el.value) : null; };
   const gm = function(id){ const v = g(id); return v == null ? null : Math.round(v / 10 * 1000) / 1000; };   // 12-06 칸은 천원, 저장은 예전대로 만원
-  const o = {rev:gm('pw-rev'), debt:gm('pw-debt'), mem:g('pw-mem'), opex:gm('pw-opex'), tax:gm('pw-tax'), legal:gm('pw-legal')};
+  const o = {rev:gm('pw-rev'), debt:gm('pw-debt'), mem:g('pw-mem'), opex:gm('pw-opex'), tax:gm('pw-tax'), legal:gm('pw-legal'), deq:gm('pw-deq'), dn:g('pw-dn')};
   [1, 2, 3].forEach(function(i){ o['age' + i] = g('pw-age' + i); o['top' + i] = g('pw-top' + i); o['eld' + i] = g('pw-eld' + i); o['amt' + i] = gm('pw-amt' + i); });
   const gs = pwPenGroups(); o.eld = gs.reduce(function(a, x){ return a + x.n; }, 0) || null; o.age = gs.length ? Math.min.apply(null, gs.map(function(x){ return x.age; })) : null;   // 옛 화면·서류가 읽는 합계
   return o;
@@ -5727,7 +5734,7 @@ function pwStrategy(){
       <a href="#/mem/finance">자부담·융자 신청</a> 화면에서 조달 구조를 다시 검토하세요.</p></div>`;
     return;
   }
-  const label = {조합원배당:'조합원 배당', 마을연금:'주민 마을연금', 공동사업:'공동사업 기금', 조기상환:'차입금 조기상환', 재투자:'재투자 기금'};
+  const label = PW_USE_LABEL;
   const order = ['조합원배당','마을연금','공동사업','조기상환','재투자'];
   box.innerHTML = `
     <div style="margin:0 0 10px;padding:9px 13px;border-radius:8px;background:#FFF6DD;border-left:4px solid #E0A800;font-size:13.5px;">
@@ -5759,8 +5766,7 @@ function pwStrategy(){
             return `<td style="text-align:right;">${p ? fmtWon(avail*p/100) : '—'}
               <div class="text-mute" style="font-size:11.5px;">${p ? p + '%' : ''}</div></td>`;
           }).join('')}</tr>`).join('')}
-        <tr style="background:var(--paper-soft);"><td><b>조합원 1인당 연 배당</b></td>
-          ${PW_STRAT.map(s => `<td style="text-align:right;"><b>${fmtWon(avail*(s.mix.조합원배당||0)/100/mem)}</b></td>`).join('')}</tr>
+        ${pwDivRows(avail, mem)}
         ${pwPenRows(avail)}
         <tr><td><b>재투자 기금 20년 누계</b></td>
           ${PW_STRAT.map(s => `<td style="text-align:right;">${fmtWon(avail*(s.mix.재투자||0)/100*20)}</td>`).join('')}</tr>
@@ -5801,6 +5807,21 @@ function pwStrategy(){
     위 네 전략은 <b>참고 모델</b>이며 비율은 마을이 조정합니다 — 최종 결정은 조합 총회 의결 사항입니다.</p>`;
 }
 
+/* 12-08 실장님: 배당 몫 = 조합원 출자 배당 + 주민 이용실적 배당(주민 N명). 인원이 없으면 예전처럼 조합원 1인당 평균 */
+function pwDivRows(avail, mem){
+  const g = id => { const el = document.getElementById(id); return el && el.value !== '' ? Number(el.value) : null; };
+  const deq = (g('pw-deq') || 0) * 1e3, dn = g('pw-dn') || 0, td = 'style="text-align:right;"';
+  const share = s => avail * (s.mix.조합원배당 || 0) / 100;
+  if(!dn) return '<tr style="background:var(--paper-soft);"><td><b>조합원 1인당 연 배당</b><div class="text-mute" style="font-size:11.5px;font-weight:400;">배당 대상 주민 인원을 넣으면 주민 1인당 이용실적 배당이 나옵니다</div></td>'
+    + PW_STRAT.map(s => '<td ' + td + '><b>' + fmtWon(share(s) / mem) + '</b></td>').join('') + '</tr>';
+  let h = '<tr><td><b>조합원 출자 배당</b><div class="text-mute" style="font-size:11.5px;font-weight:400;">출자금 비율로 · 납입출자금의 10% 이하</div></td>'
+    + PW_STRAT.map(s => { const y = share(s); return '<td ' + td + '>' + (y ? fmtWon(Math.min(deq, y)) : '—') + '</td>'; }).join('') + '</tr>';
+  h += '<tr style="background:var(--paper-soft);"><td><b>주민 ' + dn + '명 이용실적 배당</b><div class="text-mute" style="font-size:11.5px;font-weight:400;">배당 몫 − 출자 배당 · 1인당 연(월)</div></td>'
+    + PW_STRAT.map(s => { const y = share(s), u = Math.max(0, y - deq); if(!y) return '<td ' + td + '>—</td>';
+      const warn = deq > 0 && u < y * 0.5 ? '<div style="font-size:11px;color:var(--danger);">이용실적 50% 미만</div>' : '';
+      return '<td ' + td + '>' + fmtWon(u) + '<div><b>1인당 ' + fmtWon(u / dn) + '</b></div><div class="text-mute" style="font-size:11.5px;">월 ' + fmtWon(u / dn / 12) + '</div>' + warn + '</td>'; }).join('') + '</tr>';
+  return h;
+}
 /* 마을연금 줄: 유형별 1인당 월 지급액이 있으면 필요한 돈과 전략별 연금 몫을 맞대고(모자라면 비율대로 줄여 지급),
    지급액이 없으면 연금 몫을 인원수로 똑같이 나눈다. */
 function pwPenRows(avail){
@@ -6997,7 +7018,7 @@ const SP_DEFAULT = {net:7491, prior:0, type:'일반', equity:22500, legalSum:0, 
   /* 12-06 이사장 지시(해남 교재): 당기순이익 기준 법정 10 · 시설 10 · 기타 10 · 배당 15 · 이월(복지사업·마을연금) 55. 「비율 기준」 칸으로 도림 정관 꼴(법정 뒤 잔액)도 고를 수 있다 */
   base:'net',
   items:[['시설 유지보수·교체 적립',10,'임의적립'],['기타 적립(운영비·제세공과금)',10,'임의적립'],['조합원 배당',15,'배분'],['이월(복지사업·마을연금)',55,'이월']],
-  keep:0, dep:6000, divUse:923.7, divEq:200, free:0};
+  keep:0, dep:6000, divUse:923.7, divEq:200, divN:100, free:0};   // 12-08 실장님: 이용실적 배당은 주민 전체(햇살마을 100명 = 조합원 20 + 주민 80)
 const SP_BASES = [['net','당기순이익 기준'],['avail','법정적립 뒤 남은 금액 기준(도림 정관 꼴)']];
 const SP_KINDS = ['임의적립', '배분', '이월'];
 function memSurplus(){
@@ -7035,9 +7056,10 @@ function memSurplus(){
         <label style="display:flex;gap:6px;align-items:center;" title="통장에는 남지만 잉여금 처분 대상이 아닌 돈입니다. 설비 취득원가 ÷ 내용연수">한 해 감가상각비 ${inp('sp-dep', k(d.dep), 100)}</label>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:10px;">
-        <span class="text-mute" style="font-size:12.5px;flex-basis:100%;">배분 갈래 가운데 조합원 배당으로 줄 금액(나머지는 마을공동기금). 사회적협동조합은 배당할 수 없습니다.</span>
-        <label style="display:flex;gap:6px;align-items:center;">그중 이용실적 배당 ${inp('sp-du', k(d.divUse), 100)}</label>
-        <label style="display:flex;gap:6px;align-items:center;">그중 출자 배당 ${inp('sp-de', k(d.divEq), 100)}</label>
+        <span class="text-mute" style="font-size:12.5px;flex-basis:100%;">배분 갈래(배당 몫)를 정관에 따라 나눕니다 — <b>출자 배당은 조합원</b>에게 출자금 비율로(납입출자금의 10% 이하), <b>이용실적 배당은 공동작업 등 이용실적에 따라 주민 전체</b>(조합원 포함)에게(배당 총액의 50% 이상, 기준은 규약으로). 배당 몫에서 두 배당을 빼고 남는 돈은 마을공동기금입니다. 사회적협동조합은 배당할 수 없습니다.</span>
+        <label style="display:flex;gap:6px;align-items:center;">그중 출자 배당(조합원) ${inp('sp-de', k(d.divEq), 100)}</label>
+        <label style="display:flex;gap:6px;align-items:center;">그중 이용실적 배당(주민) ${inp('sp-du', k(d.divUse), 100)}</label>
+        <label style="display:flex;gap:6px;align-items:center;">→ 주민 ${inp('sp-dn', d.divN, 70, 'min="0" step="1" placeholder="인원"')} 명에게 1인당 <b id="sp-dpp">${spPerHead(d.divUse, d.divN)}</b> 천원씩</label>
       </div>
     </div>
     <div id="sp-out" class="mt-20">${spResultHtml(spRead(true))}</div>
@@ -7075,9 +7097,11 @@ function spRead(useDefault){
   return {net:gm('sp-net', d.net), prior:gm('sp-prior', d.prior), type:gs('sp-type', d.type), equity:gm('sp-eq', d.equity),
     legalSum:gm('sp-lsum', d.legalSum), rate:g('sp-rate', d.rate), base:gs('sp-base', d.base) || 'avail',
     items:d.items.map(([n, r, k], i) => [gs('sp-in' + i, n), g('sp-ir' + i, r), gs('sp-ik' + i, k) || k]).filter(([n, r]) => n || r),
-    keep:gm('sp-keep', d.keep), dep:gm('sp-dep', d.dep), free:0, divUse:gm('sp-du', d.divUse), divEq:gm('sp-de', d.divEq)};
+    keep:gm('sp-keep', d.keep), dep:gm('sp-dep', d.dep), free:0, divUse:gm('sp-du', d.divUse), divEq:gm('sp-de', d.divEq), divN:g('sp-dn', d.divN)};
 }
-function spCalc(){ const o = document.getElementById('sp-out'); if(o) o.innerHTML = spResultHtml(spRead(false)); }
+function spCalc(){ const v = spRead(false), o = document.getElementById('sp-out'); if(o) o.innerHTML = spResultHtml(v); const pp = document.getElementById('sp-dpp'); if(pp) pp.textContent = spPerHead(v.divUse, v.divN); }
+/* 12-08 이용실적 배당 1인당(천원) — 안쪽 만원 × 10 ÷ 인원, 소수 둘째 자리까지 */
+function spPerHead(du, n){ n = Number(n) || 0; if(!n || !du) return '—'; return (Math.round(du * 10 / n * 100) / 100).toLocaleString('ko-KR'); }
 function spResultHtml(v){
   const f = n => fmtManK(n);   // 12-06 안쪽 만원 → 화면 천원
   const social = v.type === '사회적', minRate = social ? 30 : 10;
@@ -7131,11 +7155,12 @@ function spResultHtml(v){
     const fund = bSum - div;
     if(div > bSum + 0.05) warn.push('배당 합계(' + f(div) + ')가 배분 몫(' + f(bSum) + ')보다 많습니다.');
     if(fund > 0.05) rows.push(['3', '마을공동기금', fund, '정관 제27조의4①3 — 공용 시설·주거 환경 등']);
-    if(v.divUse) rows.push(['4', '이용실적 배당', v.divUse, '배당 총액의 50% 이상 · 법 제51조③, 정관 제72조②1']);
-    if(v.divEq) rows.push(['4', '출자 배당', v.divEq, '납입출자금의 10% 이하 · 법 제51조③, 정관 제72조②2']);
+    if(v.divEq) rows.push(['4', '출자 배당(조합원, 출자금 비율로)', v.divEq, '납입출자금' + (v.equity > 0 ? ' ' + f(v.equity) + '의 ' + Math.round(v.divEq / v.equity * 1000) / 10 + '%' : '') + ' · 10% 이하 · 법 제51조③, 정관 제72조②2']);
+    if(v.divUse) rows.push(['4', '이용실적 배당(주민' + (v.divN ? ' ' + v.divN + '명 × 1인당 ' + spPerHead(v.divUse, v.divN) + '천원' : '') + ')', v.divUse, '배당 총액의 50% 이상 · 공동작업 등 이용실적 기준은 규약으로 · 법 제51조③, 정관 제72조②1·③']);
     if(div > 0 && v.divUse < div * 0.5 - 0.05) warn.push('이용실적 배당(' + f(v.divUse) + ')이 배당 총액의 50%(' + f(div * 0.5) + ')보다 적습니다(법 제51조③).');
     if(v.equity > 0 && v.divEq > v.equity * 0.1 + 0.05) warn.push('출자 배당(' + f(v.divEq) + ')이 납입출자금의 10%(' + f(v.equity * 0.1) + ')를 넘습니다(법 제51조③).');
-    if(div > 0) ok.push('배당은 적립 뒤입니다. 무엇을 「이용실적」으로 볼지는 규약으로 정합니다(정관 제72조③).');
+    if(div > 0) ok.push('배당은 적립 뒤입니다. 출자 배당은 조합원에게 출자금 비율로, 이용실적 배당은 공동작업 등 이용실적에 따라 주민 전체에게 줍니다 — 무엇을 「이용실적」으로 볼지는 규약으로 정합니다(정관 제72조③).');
+    if(v.divUse && !v.divN) warn.push('이용실적 배당을 받을 주민 인원을 넣으면 1인당 금액이 나옵니다.');
   }
   let carry = 0;
   const cName = [];
@@ -14712,7 +14737,8 @@ function spDocFacts(p){
       const 충족 = du >= d * 0.5 - 0.05 && (출자율 === null || de <= eq * 0.1 + 0.05);
       t += '\n배당 요건 확인: 이용실적 배당 ' + f(du) + '천원은 배당 총액 ' + f(d) + '천원의 ' + 이용비 + '%로 50% 이상이어야 하는 요건' + (du >= d * 0.5 - 0.05 ? '을 충족하고' : '에 못 미치고')
         + (출자율 === null ? '' : ', 출자 배당 ' + f(de) + '천원은 납입출자금 ' + f(eq) + '천원의 ' + 출자율 + '%로 10% 이하여야 하는 요건' + (de <= eq * 0.1 + 0.05 ? '을 충족합니다' : '을 넘습니다'))
-        + '(법 제51조③). ' + (충족 ? '' : '요건을 다시 확인해야 합니다.');
+        + '(법 제51조③). ' + (충족 ? '' : '요건을 다시 확인해야 합니다.')
+        + '\n배당 받는 사람: 출자 배당은 조합원에게 출자금 비율로' + (du > 0 ? ', 이용실적 배당은 공동작업 등 이용실적에 따라 주민 전체' + (Number(i.divN) > 0 ? ' ' + i.divN + '명에게 1인당 ' + spPerHead(du, i.divN) + '천원' : '') + '에게 준다(정관 제72조, 이용실적 기준은 규약).' : '.');
     } else t += '\n배당 요건 확인: 이번 처분안에는 배당이 없습니다.';
   }
   return t;
