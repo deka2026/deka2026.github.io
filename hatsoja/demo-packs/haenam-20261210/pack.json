@@ -9,7 +9,7 @@
  "steps": [
   {
    "no": 1,
-   "title": "내 페이지 → 조합 원장(조합 기본정보)",
+   "title": "내 페이지 → 조합 원장(조합 기본정보) → 가상 조합원 명부",
    "route": "#/mem/state",
    "actions": [
     {
@@ -61,98 +61,45 @@
      "value": "20"
     },
     {
+     "do": "remember",
+     "selector": "[data-st='조합원수']",
+     "as": "n"
+    },
+    {
      "do": "click",
      "selector": "#stSaveBtn"
-    }
-   ],
-   "expect": "PUT /api/my/store/ledger ok — 원장 「출처」 칸이 채워짐",
-   "say": "조합 원장 표 — 조합 이름·해남군·지상형·1000kW·20명, 「💾 저장」 뒤 갱신일",
-   "seconds": 10.2,
-   "note": [
-    "조합 기본 정보(이름·지역·설비·조합원 수)는 한 번만 넣으면 문서·신고서·보고서에 저절로 따라갑니다.",
-    "자료에서 읽은 값은 사람이 「확정」해야 원장에 남습니다.",
-    "교재 예시: 햇살마을협동조합 · 해남군 · 지상형 1MW · 조합원 20명"
-   ],
-   "v18_no": 1,
-   "v19_no": 1,
-   "v20_no": 1
-  },
-  {
-   "no": 2,
-   "title": "조합원 관리 — 명부 csv 올리기",
-   "route": "#/mem/members",
-   "actions": [
+    },
+    {
+     "do": "wait",
+     "ms": 2500
+    },
     {
      "do": "goto",
      "value": "#/mem/members"
     },
     {
-     "do": "upload",
-     "selector": "input[type=file][onchange*='memRosterUpload']",
-     "file": "조합원명부_햇살마을협동조합(가상).csv"
+     "do": "genroster",
+     "n": "n",
+     "selector": "input[type=file][onchange*='memRosterUpload']"
     },
     {
      "do": "click",
      "selector": "#dynFoot button:has-text(\"명부에 넣기\")"
     }
    ],
-   "expect": "PUT members ok — 명부 20명",
-   "say": "조합원 관리 표 20줄, 출자금 임원 5명 각 15,000천원·나머지 15명 각 10,000천원(합계 225,000천원)",
-   "seconds": 6.3,
+   "expect": "PUT /api/my/store/ledger ok — 원장 「출처」 칸이 채워짐",
+   "say": "조합 원장 표(조합 이름·해남군·지상형·1000kW·20명) 저장 뒤, 「조합원 관리」에 입력한 조합원 수만큼 가상 명부가 만들어집니다 — 20명, 출자금 임원 5명 각 15,000천원·나머지 각 10,000천원(합계 225,000천원)",
+   "seconds": 10.2,
    "note": [
-    "조합원 명부가 배당·총회 정족수·의결권의 바탕입니다.",
-    "출자금 225,000천원 = 임원 5명 × 15,000천원 + 조합원 15명 × 10,000천원 (1인 평균 11,250천원)",
-    "출자 배당은 납입출자금의 10%(22,500천원)를 넘을 수 없습니다(정관 제72조)."
+    "조합 기본 정보(이름·지역·설비·조합원 수)는 한 번만 넣으면 문서·신고서·보고서에 저절로 따라갑니다.",
+    "자료에서 읽은 값은 사람이 「확정」해야 원장에 남습니다.",
+    "교재 예시: 햇살마을협동조합 · 해남군 · 지상형 1MW · 조합원 20명",
+    "입력한 조합원 수만큼 가상 명부가 자동으로 만들어집니다(이름은 조합원01~, 직위는 이사장·이사·감사·조합원).",
+    "조합원 명부가 배당·총회 정족수·의결권의 바탕입니다. 출자 배당은 납입출자금의 10%를 넘을 수 없습니다(정관 제72조)."
    ],
-   "v18_no": 2,
-   "v19_no": 2,
-   "v20_no": 2
-  },
-  {
-   "no": 3,
-   "title": "업무 시작 → 자료 입력(정관 pdf)",
-   "route": "#/mem/inbox",
-   "actions": [
-    {
-     "do": "goto",
-     "value": "#/mem/home"
-    },
-    {
-     "do": "upload",
-     "selector": "#homeFile",
-     "file": "정관_햇살마을협동조합_발췌(가상).pdf",
-     "ms": 2500
-    },
-    {
-     "do": "click",
-     "selector": "#inboxList tbody tr:first-child button.btn-primary",
-     "ms": 1500,
-     "note": "맨 윗줄(방금 올린 파일)의 「처리」"
-    },
-    {
-     "do": "wait",
-     "selector": "#inboxList tbody tr:first-child .badge-success",
-     "timeout": 90000,
-     "optional": true
-    },
-    {
-     "do": "click",
-     "selector": "#inboxProps button.btn-primary",
-     "all": true,
-     "note": "확인 기다리는 값 「확정」 전부"
-    }
-   ],
-   "expect": "POST /api/docs/ingest 200 → 확인 기다리는 값 확정 → PUT ledger ok",
-   "say": "자료함 맨 윗줄 정관 「완료」, 「확인 기다리는 값」이 비고 원장에 확정",
-   "seconds": 15,
-   "note": [
-    "정관이 잉여금을 나누는 규칙을 정합니다.",
-    "파일을 넣으면 햇소자가 조항을 읽어 「확인 기다리는 값」으로 올리고, 사람이 확정합니다.",
-    "햇살마을 정관(실습용): 당기순이익의 법정적립 10 · 시설 10 · 기타(운영비·제세) 10 · 조합원 배당 15 · 이월(복지사업·마을연금) 55"
-   ],
-   "v18_no": 3,
-   "v19_no": 3,
-   "v20_no": 3
+   "v18_no": 1,
+   "v19_no": 1,
+   "v20_no": 1
   },
   {
    "no": 4,
