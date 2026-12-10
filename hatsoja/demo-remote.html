@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>강의 시연 리모컨</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:14px;background:#0f172a;color:#fff}h1{font-size:17px;margin:0 0 10px}
+#steps{display:flex;flex-wrap:wrap;gap:6px}button{min-width:44px;height:40px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;font-weight:700;font-size:16px;cursor:pointer}
+button.done{background:#dcfce7}.row{margin:12px 0;display:flex;gap:8px}.msg{margin-top:12px;color:#cbd5e1;font-size:14px;white-space:pre-wrap}.sm{font-size:13px;height:32px;padding:0 10px}p.h{color:#94a3b8;font-size:12px}</style></head>
+<body><h1 id="t">🎓 강의 시연 리모컨</h1>
+<div class="row"><button class="sm" id="next">다음 ▶</button><button class="sm" id="show">화면만 보기(선택 번호)</button></div>
+<div id="steps"></div><div class="msg" id="msg">번호를 누르면 빔프로젝터 쪽 햇소자 창에서 그 기능을 입력합니다.</div>
+<p class="h">같은 크롬의 다른 창에 햇소자 시연 화면(주소에 &amp;panel=0)이 열려 있어야 합니다. 이 창은 빔프로젝터가 아닌 3호기 화면에 두십시오.</p>
+<script>
+var id=new URLSearchParams(location.search).get('player')||'haenam-20261210',sel=0,last=0,ch=new BroadcastChannel('hsj-player');
+fetch('/hatsoja/demo-packs/'+encodeURIComponent(id)+'/pack.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(p){
+ document.getElementById('t').textContent='🎓 '+(p.title||'강의 시연')+' 리모컨';
+ var box=document.getElementById('steps');
+ (p.steps||[]).forEach(function(s){var b=document.createElement('button');b.textContent=s.no;b.title=s.no+'. '+s.title;
+  b.onclick=function(){sel=s.no;last=s.no;b.className='done';ch.postMessage({cmd:'run',no:s.no});document.getElementById('msg').textContent=s.no+'번 보냄 — '+s.title};box.appendChild(b)});
+ document.getElementById('next').onclick=function(){var n=last+1;var b=box.children[n-1];if(b)b.click()};
+ document.getElementById('show').onclick=function(){if(sel)ch.postMessage({cmd:'show',no:sel})};
+});
+ch.onmessage=function(e){if(e.data&&e.data.say)document.getElementById('msg').textContent=e.data.say};
+ch.postMessage({cmd:'hello'});
+</script></body></html>

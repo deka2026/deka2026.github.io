@@ -261,7 +261,9 @@
   }
 
   var box, msg;
-  function say(t){ if(msg) msg.textContent = t; }
+  // 12-10 이사장 지시: 빔프로젝터 화면에서는 번호판을 숨기고(주소에 &panel=0, 또는 Alt+Shift+P), 3호기 다른 창의 demo-remote.html 에서 번호를 누른다(같은 브라우저 안 BroadcastChannel).
+  var chan = null; try{ chan = new BroadcastChannel('hsj-player'); }catch(e){}
+  function say(t){ if(msg) msg.textContent = t; if(chan){ try{ chan.postMessage({say: t}); }catch(e){} } }
   function draw(){
     if(!box) return;
     var list = box.querySelector('.dp-steps');
@@ -304,6 +306,10 @@
     }catch(e){ return; }
     window.hsjPlayer = {run: run, show: show, pack: pack, speed: function(x){ speed = x || 1; }};   // 「N번 진행해」(내 AI 갈래)도 hsjPlayer.run(N) 로 같은 번호표를 돌릴 수 있다
     ui();
+    var hide = qs.get('panel'); try{ if(hide !== null) sessionStorage.setItem('hsj_panel', hide); else hide = sessionStorage.getItem('hsj_panel'); }catch(e){}
+    if(hide === '0' && box) box.style.display = 'none';
+    document.addEventListener('keydown', function(e){ if(e.altKey && e.shiftKey && (e.key === 'P' || e.key === 'p') && box){ box.style.display = box.style.display === 'none' ? '' : 'none'; } });
+    if(chan) chan.onmessage = function(e){ var m = e.data || {}; if(m.cmd === 'run') run(m.no); else if(m.cmd === 'show') show(m.no); else if(m.cmd === 'hello') say(msg ? msg.textContent : ''); };
     window.addEventListener('hashchange', function(){ setTimeout(noteRender, 150); });
     setInterval(noteRender, 1000);   // 화면이 #appMain 을 다시 그리면(저장·탭 전환) 상자를 다시 얹는다
     setTimeout(noteRender, 300);
