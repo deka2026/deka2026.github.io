@@ -11601,8 +11601,8 @@ async function calcRevenue(){
   const reserve = kSum('임의적립'), divPool = kSum('배분'), carry = Math.max(0, after - reserve - divPool);
   const perMember = mem > 0 ? divPool / mem : 0;
   const cash = annualRev - opex - interest;
-  /* 통장 세 줄 — 장부 순이익 / 원금 갚기 전 통장 / 원금 갚은 뒤 통장. 상환은 5년 거치 10년 균등(배분 전략 기본), 이자는 거치 이자로 어림 */
-  const preCash = net + dep, principal = loan / 10;
+  /* 통장 세 줄 — 장부 순이익 / 원금 갚기 전 통장 / 원금 갚은 뒤 통장. 상환은 1년 거치 19년 균등(12-10 이사장 지시), 이자는 거치 이자로 어림 */
+  const preCash = net + dep, principal = loan / 19;
   const tax16 = Math.max(0, (annualRev - opex - dep) * A.taxPct / 100);
   const cash16 = annualRev - opex - tax16;
   const payback = cash > 0 ? invest / cash : Infinity;
@@ -11635,14 +11635,14 @@ async function calcRevenue(){
     <div class="card" style="margin-top:12px;background:var(--paper-soft);box-shadow:none;">
       <h4 style="margin:0 0 6px;">💡 장부 이익과 통장은 다릅니다 — 세 줄로 보기</h4>
       <table class="tbl" style="font-size:13px;">
-        <thead><tr><th></th><th style="text-align:right;">1~5년 차 (거치)</th><th style="text-align:right;">6~15년 차 (원금 상환)</th><th style="text-align:right;">16년 차부터 (빚 없음)</th></tr></thead>
+        <thead><tr><th></th><th style="text-align:right;">1년 차 (거치)</th><th style="text-align:right;">2~20년 차 (원금 상환)</th><th style="text-align:right;">21년 차부터 (빚 없음)</th></tr></thead>
         <tbody>
           <tr><td>① 장부 순이익 <span class="text-mute" style="font-size:12px;">(총회가 나누는 잉여금)</span></td><td style="text-align:right;">${man(net)}</td><td style="text-align:right;">약 ${man(net)}</td><td style="text-align:right;">약 ${man(annualRev - opex - dep - tax16)}</td></tr>
           <tr><td>② 원금 갚기 전 통장 <span class="text-mute" style="font-size:12px;">(① + 감가상각 ${man(dep)})</span></td><td style="text-align:right;">${man(preCash)}</td><td style="text-align:right;">약 ${man(preCash)}</td><td style="text-align:right;">약 ${man(cash16)}</td></tr>
           <tr style="font-weight:700;"><td>③ 원금 갚은 뒤 통장 <span class="text-mute" style="font-size:12px;font-weight:400;">(② − 원금 ${man(principal)}/년)</span></td><td style="text-align:right;">${man(preCash)}</td><td style="text-align:right;color:${preCash - principal < 0 ? 'var(--danger)' : 'inherit'};">약 ${man(preCash - principal)}</td><td style="text-align:right;">약 ${man(cash16)}</td></tr>
         </tbody>
       </table>
-      <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">「순이익 100,000천원이 넘는다」는 말은 보통 ②(감가상각 빼기 전·원금 갚기 전 통장)를 가리킵니다. 실제로 배당·복지로 나눌 수 있는 잉여금은 ①이고, 6년 차부터는 ③이 크게 줄어듭니다. 그래서 1~5년 차에 감가상각만큼 남는 돈(해마다 ${man(dep)})은 나누지 말고 <b>원금 상환 대비 통장 유보</b>로 쌓아 두어야 합니다. 상환은 5년 거치·10년 균등으로, 6~15년 차 이자 감소는 빼고 어림했습니다.</p>
+      <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">「순이익 100,000천원이 넘는다」는 말은 보통 ②(감가상각 빼기 전·원금 갚기 전 통장)를 가리킵니다. 실제로 배당·복지로 나눌 수 있는 잉여금은 ①이고, 2년 차부터는 ③이 크게 줄어듭니다. 그래서 1년 차에 감가상각만큼 남는 돈(해마다 ${man(dep)})은 나누지 말고 <b>원금 상환 대비 통장 유보</b>로 쌓아 두어야 합니다. 상환은 1년 거치·19년 균등으로, 2~20년 차 이자 감소는 빼고 어림했습니다.</p>
     </div>
     <div class="divider"></div>
     <div style="text-align:center;">
