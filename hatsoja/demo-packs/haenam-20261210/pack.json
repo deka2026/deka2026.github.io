@@ -140,7 +140,7 @@
     },
     {
      "do": "check",
-     "value": "document.getElementById('rv-cap').scrollIntoView({block:'start'}); window.scrollBy(0,-120)"
+     "value": "document.getElementById('rv-cap').scrollIntoView({block:'start'}); window.scrollBy(0,-330)"
     }
    ],
    "expect": "저장 없음(계산 화면)",
