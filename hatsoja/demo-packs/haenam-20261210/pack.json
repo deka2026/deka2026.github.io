@@ -458,6 +458,15 @@
      "do": "click",
      "selector": "#dynFoot button.btn-primary",
      "ms": 2500
+    },
+    {
+     "do": "check",
+     "value": "if(document.getElementById('ps-조합원배당')){ try{ pwStratSave() }catch(e){} }",
+     "note": "단추 클릭이 한 번에 안 먹는 경우 대비"
+    },
+    {
+     "do": "wait",
+     "ms": 1800
     }
    ],
    "expect": "",
