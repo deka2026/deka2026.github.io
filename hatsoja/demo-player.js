@@ -294,6 +294,21 @@
     box.querySelector('.dp-next').onclick = function(){ run(last + 1); };
     box.querySelector('.dp-side').onclick = function(){ var r = box.style.left === 'auto'; box.style.left = r ? '12px' : 'auto'; box.style.right = r ? 'auto' : '84px'; };
     box.querySelector('.dp-fold').onclick = function(){ var s = box.querySelector('.dp-steps'); s.style.display = s.style.display === 'none' ? 'flex' : 'none'; };
+    // 12-10 이사장 지시: 번호판을 화면 어디로든 — 윗줄(제목)을 잡고 끈다. 위치는 이 탭에 기억하고 화면 안으로 되돌린다.
+    var hd = box.firstChild, SK = 'hsj_player_pos';
+    function place(x, y){ var w = box.offsetWidth, h = box.offsetHeight; x = Math.max(0, Math.min(innerWidth - w, x)); y = Math.max(0, Math.min(innerHeight - h, y)); box.style.left = x + 'px'; box.style.top = y + 'px'; box.style.right = 'auto'; box.style.bottom = 'auto'; return [x, y]; }
+    try{ var sv = JSON.parse(sessionStorage.getItem(SK) || 'null'); if(sv) place(sv[0], sv[1]); }catch(e){}
+    hd.style.cursor = 'move'; hd.style.touchAction = 'none'; hd.title = '끌어서 옮기기';
+    hd.addEventListener('pointerdown', function(e){
+      if(e.target.closest('button')) return;
+      var r = box.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      try{ hd.setPointerCapture(e.pointerId); }catch(_){}
+      function mv(ev){ place(ev.clientX - dx, ev.clientY - dy); }
+      function up(){ hd.removeEventListener('pointermove', mv); hd.removeEventListener('pointerup', up); try{ var q = box.getBoundingClientRect(); sessionStorage.setItem(SK, JSON.stringify([q.left, q.top])); }catch(_){} }
+      hd.addEventListener('pointermove', mv); hd.addEventListener('pointerup', up);
+      e.preventDefault();
+    });
+    window.addEventListener('resize', function(){ var q = box.getBoundingClientRect(); if(box.style.top) place(q.left, q.top); });
     box.querySelector('.dp-x').onclick = function(){ try{ sessionStorage.removeItem(KEY); }catch(e){} box.remove(); };
     draw();
   }
