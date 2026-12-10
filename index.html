@@ -1772,7 +1772,7 @@ $('#campBody').addEventListener('click', async e => {
 const CAMP_POP_KEY = 'sk_axcamp_pop_until';
 function campPopMaybe() {
   let until = 0; try { until = +localStorage.getItem(CAMP_POP_KEY) || 0; } catch (_) {}
-  if (Date.now() < until || window._campPopShown) return;
+  if (Date.now() < until || window._campPopShown || new Date().toLocaleDateString('sv-SE') === '2026-12-10') return;   // 12-10 이사장 지시: 오늘(교육일)만 팝업 내림
   window._campPopShown = true;
   const p = $('#campPop'); if (!p) return;
   p.innerHTML = `<div class="cpx">
