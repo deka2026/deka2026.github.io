@@ -137,6 +137,10 @@
      "do": "click",
      "selector": "button:has-text(\"계산하기\")",
      "ms": 4000
+    },
+    {
+     "do": "check",
+     "value": "document.getElementById('rv-cap').scrollIntoView({block:'start'}); window.scrollBy(0,-120)"
     }
    ],
    "expect": "저장 없음(계산 화면)",
