@@ -102,6 +102,55 @@
    "v20_no": 1
   },
   {
+   "no": 2,
+   "title": "수익 시뮬레이션 — 입력 네 칸과 예상 수익",
+   "route": "#/mem/revenue",
+   "actions": [
+    {
+     "do": "goto",
+     "value": "#/mem/revenue"
+    },
+    {
+     "do": "type",
+     "selector": "#rv-cap",
+     "value": "1000",
+     "slow": true
+    },
+    {
+     "do": "type",
+     "selector": "#rv-addr",
+     "value": "해남군",
+     "slow": true
+    },
+    {
+     "do": "select",
+     "selector": "#rv-type",
+     "value": "지상형"
+    },
+    {
+     "do": "type",
+     "selector": "#rv-mem",
+     "value": "20",
+     "slow": true
+    },
+    {
+     "do": "click",
+     "selector": "button:has-text(\"계산하기\")",
+     "ms": 4000
+    }
+   ],
+   "expect": "저장 없음(계산 화면)",
+   "say": "오른쪽 예상 수익 — 이용률 14.1%·1,235MWh·연 매출 약 210,000천원",
+   "seconds": 10,
+   "note": [
+    "설비 용량 · 주소 · 설치 유형 · 조합원 수 네 칸으로 한 해 수익을 어림합니다.",
+    "이용률은 해남 실측을 바탕으로 한 어림값입니다. 실제 결산과는 다를 수 있습니다."
+   ],
+   "v18_no": 2,
+   "v19_no": 2,
+   "v20_no": 2
+  },
+  {
    "no": 4,
    "title": "자료 입력(통장 csv)",
    "route": "#/mem/inbox",
