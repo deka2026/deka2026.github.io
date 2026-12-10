@@ -27,7 +27,7 @@
   if(!id) return;
 
   var BASE = '/hatsoja/demo-packs/' + id + '/';
-  var pack = null, running = false, last = 0, speed = parseFloat(qs.get('speed')) || 0.5;   // 12-06 이사장 지시: 교육생이 따라오게 기본을 2배 느리게(0.5). 주소에 &speed=1 이면 옛 속도
+  var pack = null, running = false, last = 0, speed = parseFloat(qs.get('speed')) || 0.25;   // 12-10 이사장 지시: 2배 더 느리게(0.25). 주소에 &speed=1 이면 옛 속도
 
   function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms / speed); }); }
   function visible(el){ return !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length)); }
