@@ -102,52 +102,6 @@
    "v20_no": 1
   },
   {
-   "no": 3,
-   "title": "업무 시작 → 자료 입력(정관 pdf)",
-   "route": "#/mem/inbox",
-   "actions": [
-    {
-     "do": "goto",
-     "value": "#/mem/home"
-    },
-    {
-     "do": "upload",
-     "selector": "#homeFile",
-     "file": "정관_햇살마을협동조합_발췌(가상).pdf",
-     "ms": 2500
-    },
-    {
-     "do": "click",
-     "selector": "#inboxList tbody tr:first-child button.btn-primary",
-     "ms": 1500,
-     "note": "맨 윗줄(방금 올린 파일)의 「처리」"
-    },
-    {
-     "do": "wait",
-     "selector": "#inboxList tbody tr:first-child .badge-success",
-     "timeout": 90000,
-     "optional": true
-    },
-    {
-     "do": "click",
-     "selector": "#inboxProps button.btn-primary",
-     "all": true,
-     "note": "확인 기다리는 값 「확정」 전부"
-    }
-   ],
-   "expect": "POST /api/docs/ingest 200 → 확인 기다리는 값 확정 → PUT ledger ok",
-   "say": "자료함 맨 윗줄 정관 「완료」, 「확인 기다리는 값」이 비고 원장에 확정",
-   "seconds": 15,
-   "note": [
-    "정관이 잉여금을 나누는 규칙을 정합니다.",
-    "파일을 넣으면 햇소자가 조항을 읽어 「확인 기다리는 값」으로 올리고, 사람이 확정합니다.",
-    "햇살마을 정관(실습용): 당기순이익의 법정적립 10 · 시설 10 · 기타(운영비·제세) 10 · 조합원 배당 15 · 이월(복지사업·마을연금) 55"
-   ],
-   "v18_no": 3,
-   "v19_no": 3,
-   "v20_no": 3
-  },
-  {
    "no": 4,
    "title": "자료 입력(통장 csv)",
    "route": "#/mem/inbox",
