@@ -162,6 +162,23 @@
           }
           if(a.selector){ await waitFor(a.selector, a.timeout || 30000); return; }
           return sleep(+a.ms || 1000);
+        case 'remember':   // 12-10: 칸에 넣은 값을 기억해 뒀다가 뒤 동작이 쓴다(1번 조합원수 → 가상 명부)
+          el = await waitFor(a.selector, tmo); window.__hsjMem = window.__hsjMem || {}; window.__hsjMem[a.as || 'v'] = el.value;
+          return;
+        case 'genroster':  // 기억한 조합원 수만큼 가상 명부 csv 를 만들어 명부 올리기 칸에 넣는다(임원 5명 15,000천원·그 밖 10,000천원)
+          el = await waitFor(a.selector, tmo);
+          var nn = Math.max(1, Math.min(200, parseInt(((window.__hsjMem || {})[a.n || 'n'])) || 0));
+          var rows = ['\ufeff성명,직위,가입일,출자좌수,출자금(원)'];
+          for(var q = 1; q <= nn; q++){
+            var role = q === 1 ? '이사장' : q <= 5 ? '이사' : q === 6 ? '감사' : '조합원';
+            var big = role === '이사장' || role === '이사';
+            rows.push('조합원' + (q < 10 ? '0' : '') + q + ',' + role + ',2025-03-15,' + (big ? 150 : 100) + ',' + (big ? 15000000 : 10000000));
+          }
+          var dt2 = new DataTransfer();
+          dt2.items.add(new File([rows.join('\n')], '조합원명부_가상(' + nn + '명).csv', {type: 'text/csv'}));
+          el.files = dt2.files;
+          el.dispatchEvent(new Event('change', {bubbles:true}));
+          return w(1500);
         case 'check':
           try{ await (new Function('return (' + a.value + ')'))(); }catch(e){}
           return;
