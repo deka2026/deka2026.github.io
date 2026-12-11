@@ -7710,11 +7710,11 @@ const HS_PROMPTS = [
     {이름:'발전 실적',     글:'최근 석 달 발전량과 수익을 알려 줘.', coop:true},
   ]],
   ['📒 대장·업무에 넣기', [
-    {이름:'계약서 넣기',     글:'계약서 대장에 한 줄 넣어 줘. 제목·상대방·금액·시작일·끝일을 물어봐 줘.', coop:true},
-    {이름:'회의록 넣기',     글:'회의록 대장에 오늘 이사회 회의록을 넣어 줘.', coop:true},
-    {이름:'지출결의 넣기',   글:'지출결의 한 줄 넣어 줘. 날짜·거래처·내용·금액·계정을 물어봐 줘.', coop:true},
-    {이름:'업무 달력에 넣기', 글:'매달 25일 경로당 난방비 지급 확인을 업무 달력에 넣어 줘.', coop:true},
-    {이름:'원장 값 제안',    글:'출자금 총액을 조합 원장에 제안해 줘.', coop:true},
+    {이름:'계약서 — 결재로 올리기',   글:'계약서 대장에 넣을 내용을 결재로 올려 줘. 제목·상대방·금액·시작일·끝일을 물어봐 줘.', coop:true},
+    {이름:'회의록 — 결재로 올리기',   글:'오늘 이사회 회의록을 결재로 올려 줘.', coop:true},
+    {이름:'지출결의 — 결재로 올리기', 글:'지출결의 한 건을 결재로 올려 줘. 날짜·거래처·내용·금액·계정을 물어봐 줘.', coop:true},
+    {이름:'업무 달력에 넣기',        글:'매달 25일 경로당 난방비 지급 확인을 업무 달력에 넣어 줘.', coop:true},
+    {이름:'원장 값 제안',           글:'출자금 총액을 조합 원장에 제안해 줘.', coop:true},
   ]],
   ['📝 문서 만들기', HOME_DOCS.map(function(n){ return {이름:n, 글:n + ' 초안을 우리 조합 확정 값으로 만들어 줘.', 문서:n, coop:true}; })],
   ['⚖️ 법령·서류·진단', [
@@ -9189,7 +9189,7 @@ function memHome(u){
         ${docsReopenHtml()}
         <input class="input" id="hsPq" placeholder="찾기 — 예: 총회, 계약, 법령" oninput="hsPromptFilter(this.value)">
         <div class="hs-plist" id="hsPlist">${hsPromptsHtml('')}</div>
-        <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">이름을 누르면 상담창에 들어갑니다. <b>📋</b> 복사 · <b>✎</b> 칸을 채우는 폼 · <b>→</b> 그 화면으로.</p>
+        <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">이름을 누르면 상담창에 들어갑니다. <b>📋</b> 복사 · <b>✎</b> 칸을 채우는 폼 · <b>→</b> 그 화면으로.${m === 'coop' ? '<br>계약서·회의록·지출결의는 대장에 바로 적히지 않고 <b>결재 문서</b>로 올라갑니다 — 조합 그룹웨어에 대표 결재선이 있어야 합니다.' : ''}</p>
       </div>
     </div>`;
 }
@@ -13380,7 +13380,7 @@ async function chatPlanTry(q, body){
    공용 상담 실행기(server/ai_exec.py · 도구대장)를 그대로 쓴다. 도구 판별·권한·확인·기록·되돌리기는 모두 서버가 하고,
    여기서는 햇소자 말풍선 꼴로 그리기만 한다. 읽기는 바로 실행하고, 쓰기·발송·삭제는 확인 카드를 거친다.
    도구가 아니면 false → 지금까지처럼 상담(/api/ai/chat)으로 간다(후보가 없으면 서버가 엔진을 부르지 않는다). */
-let _hsExecN = 0, _hsExecThread = null;
+let _hsExecN = 0, _hsExecThread = null, _hsPend = null;   // _hsPend — 빠진 칸을 물었을 때 다음 말을 같은 도구로 잇는다
 async function hsExecPost(url, payload){
   try{
     const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify(payload)});
@@ -13388,6 +13388,8 @@ async function hsExecPost(url, payload){
   }catch(e){ return null; }
 }
 async function hsExecTry(q, body, toolHint, given){
+  // 빠진 칸을 물어본 뒤 사람이 답했으면, 앞 말과 합쳐 같은 도구로 다시 간다(그러지 않으면 처음부터 다시 판별해 상담으로 샌다)
+  if(!toolHint && _hsPend){ toolHint = _hsPend.tool; q = _hsPend.prev + ' ' + q; _hsPend = null; }
   const payload = {message: q, thread_id: _hsExecThread || null};
   if(toolHint){ payload.tool = toolHint; if(given) payload.fields = given; }
   const r = await hsExecPost('/api/ai/exec/plan', payload);
@@ -13440,9 +13442,32 @@ function hsExecDraw(box, r, q){
   }
   if(r.kind === 'locked'){
     box.innerHTML = '🔒 ' + escapeHtml(r.text || '') + (r.screen ? ' <a href="' + escapeHtml(r.screen) + '">화면으로 ↗</a>' : '');
+    if(r.can_request){
+      const b = document.createElement('button');
+      b.className = 'btn btn-outline btn-sm';
+      b.style.marginTop = '8px';
+      b.textContent = '권한 요청 보내기';
+      b.onclick = async function(){
+        b.disabled = true;
+        const body2 = box.parentNode;
+        const ok = await hsExecTry(String(r.need || '').replace(/^perm:/, '').split('|')[0] + ' 권한 요청', body2, 'perm.request');
+        if(!ok) body2.insertAdjacentHTML('beforeend', '<div class="msg ai">요청을 보내지 못했습니다.</div>');
+      };
+      box.appendChild(document.createElement('br'));
+      box.appendChild(b);
+    }
     return;
   }
-  if(r.kind === 'need'){ box.innerHTML = escapeHtml(r.text || '무엇을 할지 조금 더 알려 주세요.'); return; }
+  if(r.kind === 'need'){
+    _hsPend = {tool: r.tool, prev: q};   // 다음 말을 이 도구로 잇는다
+    box.innerHTML = escapeHtml(r.text || '무엇을 할지 조금 더 알려 주세요.');
+    return;
+  }
+  if(r.kind === 'geo'){   // 출퇴근 찍기 — 햇소자 화면에서는 위치를 받지 않는다, 근태 화면으로 보낸다
+    box.innerHTML = '📍 이 화면에서는 위치를 알 수 없습니다. 근태 화면에서 찍어 주세요. '
+      + '<a href="' + escapeHtml(r.screen || 'https://work.sakyowon.co.kr/') + '" target="_blank" rel="noopener">근태 화면 열기 ↗</a>';
+    return;
+  }
   if(r.kind === 'login'){ box.innerHTML = escapeHtml(r.text || '로그인하면 바로 실행할 수 있습니다.'); return; }
   box.innerHTML = (r.kind === 'refused' ? '⚠️ ' : '') + escapeHtml(r.text || '처리하지 못했습니다.');
 }
@@ -13557,6 +13582,7 @@ async function sendChat(){
 
   if(REAL_API && !location.hash.startsWith('#/adm/lab') && await chatPlanTry(q, body)) return;
   const 건너뛰기 = _hsSkipExec; _hsSkipExec = false;   // 「그냥 질문이에요」로 돌아온 말
+  if(건너뛰기) _hsPend = null;
   if(REAL_API && !건너뛰기 && !location.hash.startsWith('#/adm/lab') && await hsExecTry(q, body)) return;   // 12-11 상담창에서 사이트 기능 실행
   if(REAL_API){
     // 자체서버 AI(/api/ai/chat) 실연동 — 서버에 AI 키가 없으면 서버가 안내 문구를 돌려준다
