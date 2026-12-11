@@ -7668,6 +7668,39 @@ function hsSubject(){
   return v && v.name ? v.name : '우리 조합';
 }
 /* 목록 정본 — [묶음, [{이름, 글, 문서?, 화면?, coop?, fed?}]] */
+/* ── 내 AI 고르기 (12-11 「나 안」) ─────────────────────────────
+   조합이 「내 AI 연결」에서 열쇠를 등록해 두었으면 상담창 머리에 고르기가 뜬다. 등록이 없으면 아무것도 안 보인다.
+   고른 값은 이 브라우저에만 기억한다(서버 설정이 아니다 — 같은 조합의 다른 사람에게 옮지 않는다).
+   분류·근거 찾기·도구·개인정보 검사는 어느 쪽을 골라도 사교원 서버가 한다. 바뀌는 것은 글 쓰는 한 단계뿐. */
+let _hsMyAi = null;   // null 아직 안 물어봄 · false 등록 없음 · {provider,model,tail}
+function hsMyAiOn(){
+  if(!_hsMyAi) return false;
+  try{ return localStorage.getItem('hsMyAi') === '1'; }catch(e){ return false; }
+}
+function hsAiPickDraw(){
+  const box = document.getElementById('hsAiPick');
+  if(!box) return;
+  if(!_hsMyAi){ box.innerHTML = ''; return; }
+  box.innerHTML = '<label style="cursor:pointer;" title="글 쓰는 단계만 우리 조합 AI 가 합니다. 근거 찾기·도구·개인정보 검사는 사교원 서버 그대로입니다.">'
+    + '<input type="checkbox" id="hsMyAiCb"' + (hsMyAiOn() ? ' checked' : '') + '> 내 AI('
+    + escapeHtml(_hsMyAi.provider === 'anthropic' ? 'Claude' : 'OpenAI') + ')</label> · ';
+  const cb = document.getElementById('hsMyAiCb');
+  if(cb) cb.onchange = function(){
+    try{ localStorage.setItem('hsMyAi', cb.checked ? '1' : '0'); }catch(e){}
+    toast(cb.checked ? '이제 우리 조합 AI 가 답을 씁니다(요금은 그 AI 회사에 직접 내십니다).' : '사교원 AI 로 돌아왔습니다.');
+  };
+}
+async function hsAiPickLoad(){
+  if(_hsMyAi !== null){ setTimeout(hsAiPickDraw, 0); return; }
+  _hsMyAi = false;
+  if(!REAL_API){ return; }
+  try{
+    const d = await (await fetch('/api/my/ai-provider', {credentials:'same-origin'})).json();
+    if(d && d.ok && d.등록) _hsMyAi = d.등록;
+  }catch(e){}
+  hsAiPickDraw();
+}
+
 const HS_PROMPTS = [
   ['📊 우리 자료 보기', [
     {이름:'재무 요약',     글:'우리 조합 재무 요약을 보여 줘.', coop:true},
@@ -9033,12 +9066,80 @@ function memAi(){
     <p class="text-mute" style="font-size:13px;margin-top:0;">AI 가 만든 칸은 현황 대시보드의 「내 기능」에 보입니다. 사람이 끄거나 지울 수 있고, 지워도 서버에 이력이 남습니다.</p>
     ${ext.tiles.length ? ext.tiles.map(t => `<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;"><label style="padding-top:14px;"><input type="checkbox" ${ext.off[t.id] ? '' : 'checked'} onchange="extToggle('${escapeJs(String(t.id))}', this.checked)"></label>
       <div style="flex:1;">${extTileHtml(t)}</div><button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="extDelete('${escapeJs(String(t.id))}')">지우기</button></div>`).join('') : '<p class="text-mute" style="margin:0;">아직 없습니다. 연결한 AI 에게 「현황에 ○○ 칸을 만들어 줘」라고 시켜 보세요.</p>'}</div>`;
-  return `<div class="sec-head"><h1>🤖 내 AI 연결 안내</h1><p class="sec-desc">우리 조합이 쓰는 AI 를 연결해, 우리 조합만의 칸·업무·대장을 AI 와 함께 키웁니다. 사이트의 기본 기능은 바뀌지 않습니다.</p></div>${연결}${열쇠}${내기능}`;
+  return `<div class="sec-head"><h1>🤖 내 AI 연결 안내</h1><p class="sec-desc">우리 조합이 쓰는 AI 를 연결해, 우리 조합만의 칸·업무·대장을 AI 와 함께 키웁니다. 사이트의 기본 기능은 바뀌지 않습니다.</p></div>${연결}${열쇠}${상담AI()}${내기능}`;
+}
+
+/* ── 상담창에서 쓸 우리 조합 AI (12-11 「나 안」) ──────────────────────────
+   위 「열쇠」는 우리 조합 AI 가 햇소자를 읽고 쓰는 길(밖 → 안)이고, 이것은 그 반대 — 햇소자 상담창의
+   글 쓰는 단계를 우리 조합 AI 가 맡는 길(안 → 밖)이다. 둘은 서로 없어도 된다. */
+let _hsProv = {state: null, loading: false};
+async function 상담AI로드(){
+  if(_hsProv.loading || _hsProv.state !== null) return;
+  _hsProv.loading = true;
+  try{
+    const d = await (await fetch('/api/my/ai-provider', {credentials:'same-origin'})).json();
+    _hsProv.state = (d && d.ok) ? d : {ok:false};
+  }catch(e){ _hsProv.state = {ok:false}; }
+  _hsProv.loading = false;
+  if(location.hash.startsWith('#/mem/ai')) render();
+}
+function 상담AI(){
+  const u = currentUser();
+  if(!u || !u.unified) return '<div class="card mt-20"><p style="margin:0;">🌱 체험 모드에서는 상담용 AI 를 등록할 수 없습니다.</p></div>';
+  const st = _hsProv.state;
+  if(st === null){ setTimeout(상담AI로드, 0); return '<div class="card mt-20"><p class="text-mute" style="margin:0;">상담용 AI 설정을 불러오는 중…</p></div>'; }
+  const 등록 = st.등록, 넣기 = st.넣을수있음;
+  const 목록 = (st.공급자들 || []).map(function(p){ return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.이름) + '</option>'; }).join('');
+  return `<div class="card mt-20"><div class="card-title"><h3 class="serif">💬 상담창에서 쓸 우리 조합 AI</h3>
+      ${등록 ? '<span class="badge badge-mute">등록됨</span>' : ''}</div>
+    <p class="text-mute" style="font-size:13px;margin-top:0;">등록해 두면 「업무 시작」 상담창 머리에 <b>내 AI</b> 고르기가 생깁니다.
+      켜면 <b>글 쓰는 단계만</b> 우리 조합 AI 가 하고, 질문 분류·근거 찾기·햇소자 기능 실행·개인정보 검사는 그대로 사교원 서버가 합니다.
+      요금은 우리 조합이 그 AI 회사에 직접 냅니다. 보낸 질문과 근거는 그 AI 회사로 넘어가므로, 개인정보가 보이면 사교원 서버가 보내기 전에 막습니다.</p>
+    ${등록 ? `<table class="tbl" style="font-size:13px;"><tbody>
+        <tr><th style="width:30%;">어디</th><td>${escapeHtml(등록.provider === 'anthropic' ? 'Anthropic Claude' : 'OpenAI')}</td></tr>
+        <tr><th>모델</th><td>${escapeHtml(등록.model || '')}</td></tr>
+        <tr><th>열쇠</th><td>····${escapeHtml(등록.tail || '')} <span class="text-mute">(값은 저장 뒤 아무도 볼 수 없습니다)</span></td></tr>
+        <tr><th>마지막 사용</th><td>${등록.last_used ? String(등록.last_used).slice(0,16).replace('T',' ') : '—'}</td></tr>
+        ${등록.last_err ? `<tr><th>마지막 오류</th><td style="color:#a8321f;">${escapeHtml(등록.last_err)}</td></tr>` : ''}
+      </tbody></table>
+      ${넣기 ? '<div style="margin-top:10px;"><button class="btn btn-ghost btn-sm" onclick="상담AI지우기()">등록 지우기</button></div>' : ''}` : ''}
+    ${넣기 ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+        <select class="input" id="hsProvP" style="width:170px;">${목록}</select>
+        <input class="input" id="hsProvM" placeholder="모델(비우면 기본값)" style="width:200px;">
+        <input class="input" id="hsProvK" type="password" placeholder="API 열쇠" autocomplete="off" style="width:260px;">
+        <button class="btn btn-primary" onclick="상담AI저장()">${등록 ? '바꾸기' : '등록'}</button>
+      </div>
+      <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">저장하기 전에 열쇠로 한 번 불러 봅니다 — 안 되는 열쇠는 저장하지 않습니다.</p>`
+      : '<p class="text-mute" style="font-size:12.5px;margin:10px 0 0;">조합 회원 본인 계정만 등록·변경할 수 있습니다(컨설턴트·연합회·운영진은 볼 수만 있습니다).</p>'}
+  </div>`;
+}
+async function 상담AI저장(){
+  const p = document.getElementById('hsProvP'), m = document.getElementById('hsProvM'), k = document.getElementById('hsProvK');
+  if(!k || !k.value.trim()){ toast('API 열쇠를 넣어 주세요.'); if(k) k.focus(); return; }
+  toast('열쇠를 확인하는 중…');
+  let d = null;
+  try{
+    d = await (await fetch('/api/my/ai-provider', {method:'POST', headers:{'Content-Type':'application/json'},
+      credentials:'same-origin', body: JSON.stringify({provider: p.value, model: m.value, key: k.value.trim()})})).json();
+  }catch(e){}
+  k.value = '';
+  if(!d || !d.ok){ toast((d && d.error) ? d.error : '등록하지 못했습니다.'); return; }
+  _hsProv.state = null; _hsMyAi = null;
+  toast('등록했습니다. 「업무 시작」 상담창에서 「내 AI」를 켜면 우리 조합 AI 가 답을 씁니다.');
+  상담AI로드();
+}
+async function 상담AI지우기(){
+  if(!confirm('등록한 상담용 AI 를 지울까요? 상담창은 사교원 AI 로 돌아갑니다.')) return;
+  try{ await fetch('/api/my/ai-provider', {method:'DELETE', credentials:'same-origin'}); }catch(e){}
+  _hsProv.state = null; _hsMyAi = null;
+  try{ localStorage.setItem('hsMyAi', '0'); }catch(e){}
+  toast('지웠습니다.');
+  상담AI로드();
 }
 
 function memHome(u){
   const m = hsMode(), 대상 = hsSubject();
-  setTimeout(function(){ hsVoiceSetup('#/mem/home'); }, 0);   // 11-26 상담창 음성 입력
+  setTimeout(function(){ hsVoiceSetup('#/mem/home'); hsAiPickLoad(); }, 0);   // 11-26 상담창 음성 입력 · 12-11 내 AI 고르기
   const 첫말 = m === 'fed'
       ? '연합회 사무·회원조합 지원·회비·총회 무엇이든 물어보세요.<br>예: 「이번 달 회비를 요율대로 부과해 줘」'
       : m === 'bare'
@@ -9063,7 +9164,8 @@ function memHome(u){
         ondragover="event.preventDefault();this.classList.add('on');"
         ondragleave="this.classList.remove('on');"
         ondrop="event.preventDefault();this.classList.remove('on');hsAddFiles(event.dataTransfer.files);">
-        <div class="card-title"><h3 class="serif">💬 상담 · 자료</h3><a href="#/mem/chat" class="text-small">크게 보기 →</a></div>
+        <div class="card-title"><h3 class="serif">💬 상담 · 자료</h3>
+          <span class="text-small"><span id="hsAiPick"></span><a href="#/mem/chat">크게 보기 →</a></span></div>
         <div class="chat-body" id="chatBody">
           <div class="msg ai">${첫말}<br><span class="text-mute" style="font-size:12px;">자료는 📎 로 고르거나 📁 내 PC 폴더에서 가져오고, 창 안에 끌어다 놓아도 됩니다.</span></div>
         </div>
@@ -13272,6 +13374,176 @@ async function chatPlanTry(q, body){
   body.scrollTop = body.scrollHeight;
   return true;
 }
+/* ══════════ 2026-12-11 2단계 — 상담창에서 사이트 기능을 시키기 ══════════
+   공용 상담 실행기(server/ai_exec.py · 도구대장)를 그대로 쓴다. 도구 판별·권한·확인·기록·되돌리기는 모두 서버가 하고,
+   여기서는 햇소자 말풍선 꼴로 그리기만 한다. 읽기는 바로 실행하고, 쓰기·발송·삭제는 확인 카드를 거친다.
+   도구가 아니면 false → 지금까지처럼 상담(/api/ai/chat)으로 간다(후보가 없으면 서버가 엔진을 부르지 않는다). */
+let _hsExecN = 0, _hsExecThread = null;
+async function hsExecPost(url, payload){
+  try{
+    const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, credentials:'same-origin', body: JSON.stringify(payload)});
+    return await r.json();
+  }catch(e){ return null; }
+}
+async function hsExecTry(q, body, toolHint, given){
+  const payload = {message: q, thread_id: _hsExecThread || null};
+  if(toolHint){ payload.tool = toolHint; if(given) payload.fields = given; }
+  const r = await hsExecPost('/api/ai/exec/plan', payload);
+  if(!r || !r.ok || r.kind === 'none') return false;
+  // 권한 밖 도구(직원전용 질문 등)는 카드로 안내하지 않고 그냥 상담으로 — 조합 회원이 쓸 수 없는 창구다
+  if(r.kind === 'locked' && !/^(hatsoja|nav|account|menu|prefs|perm)\./.test(String(r.tool || ''))) return false;
+  if(r.thread_id) _hsExecThread = r.thread_id;
+  const box = document.createElement('div');
+  box.className = 'msg ai';
+  box.id = 'hsx' + (++_hsExecN);
+  body.appendChild(box);
+  hsExecDraw(box, r, q);
+  body.scrollTop = body.scrollHeight;
+  _chatHistory.push({role:'user', content:q}, {role:'assistant', content:'(' + (r.name || '기능 실행') + ')'});
+  return true;
+}
+function hsExecDraw(box, r, q){
+  if(r.kind === 'result'){ hsExecResult(box, r); return; }
+  if(r.kind === 'confirm'){ hsExecConfirm(box, r); return; }
+  if((r.kind === 'ask' || r.kind === 'choose') && (r.options || []).length){
+    const 고르기 = r.kind === 'choose';
+    box.innerHTML = escapeHtml(r.text || '') + '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;"></div>';
+    const 칸 = box.lastChild;
+    r.options.forEach(function(o, i){
+      const b = document.createElement('button');
+      b.className = 'btn btn-outline btn-sm';
+      b.textContent = 고르기 ? (o.label || o.name || '') : (o.name || o.label || '');
+      b.onclick = async function(){
+        const body = box.parentNode;
+        box.innerHTML = escapeHtml(b.textContent) + ' — 확인 중…';
+        const g = 고르기 ? Object.assign({}, r.fields || {}) : null;
+        if(고르기 && r.field) g[r.field] = o.value;
+        box.remove();
+        const ok = await hsExecTry(q, body, 고르기 ? r.tool : o.id, g);
+        if(!ok) body.insertAdjacentHTML('beforeend', '<div class="msg ai">이어서 처리하지 못했습니다. 다시 말씀해 주세요.</div>');
+      };
+      칸.appendChild(b);
+    });
+    const x = document.createElement('button');
+    x.className = 'btn btn-ghost btn-sm';
+    x.textContent = 고르기 ? '취소' : '그냥 질문이에요';
+    x.onclick = function(){
+      const body = box.parentNode, inp = document.getElementById('chatIn');
+      box.remove();
+      if(고르기){ body.insertAdjacentHTML('beforeend', '<div class="msg ai">취소했습니다.</div>'); return; }
+      if(inp){ inp.value = q; sendChatPlain(q, body); }
+    };
+    칸.appendChild(x);
+    return;
+  }
+  if(r.kind === 'locked'){
+    box.innerHTML = '🔒 ' + escapeHtml(r.text || '') + (r.screen ? ' <a href="' + escapeHtml(r.screen) + '">화면으로 ↗</a>' : '');
+    return;
+  }
+  if(r.kind === 'need'){ box.innerHTML = escapeHtml(r.text || '무엇을 할지 조금 더 알려 주세요.'); return; }
+  if(r.kind === 'login'){ box.innerHTML = escapeHtml(r.text || '로그인하면 바로 실행할 수 있습니다.'); return; }
+  box.innerHTML = (r.kind === 'refused' ? '⚠️ ' : '') + escapeHtml(r.text || '처리하지 못했습니다.');
+}
+function hsExecConfirm(box, r){
+  const ed = (r.edit || []).filter(function(f){ return f && f.name; });
+  const 본문 = ed.length
+    ? '<div class="hs-fcard" style="white-space:pre-wrap;">' + escapeHtml(r.fixed || '') + '</div>'
+      + ed.map(function(f){
+          const v = escapeHtml(f.value || '');
+          return '<div style="margin-top:6px;"><label class="text-mute" style="font-size:12px;">' + escapeHtml(f.label || f.name) + '</label>'
+            + (f.multi ? '<textarea class="textarea" data-edit="' + escapeHtml(f.name) + '" rows="6">' + v + '</textarea>'
+                       : '<input class="input" data-edit="' + escapeHtml(f.name) + '" value="' + v + '">') + '</div>';
+        }).join('')
+      + (r.drafted ? '<p class="text-mute" style="font-size:12px;margin:6px 0 0;">✍️ 본문은 AI 초안입니다. 읽어 보고 고친 뒤 보내세요.</p>' : '')
+    : '<div class="hs-fcard" style="white-space:pre-wrap;">' + escapeHtml(r.preview || '') + '</div>';
+  box.innerHTML = '<b>' + escapeHtml(r.risk_ko || '확인') + ' · ' + escapeHtml(r.name || '') + '</b>' + 본문
+    + (r.note ? '<p class="text-mute" style="font-size:12px;margin:6px 0 0;' + (r.irreversible ? 'color:#a8321f;font-weight:600;' : '') + '">' + escapeHtml(r.note) + '</p>' : '')
+    + (r.need_reauth ? '<div style="margin-top:6px;"><span class="text-mute" style="font-size:12px;">본인 확인(비밀번호) — 이 칸은 대화 기록에 남지 않습니다</span><input class="input" type="password" data-pw="1" autocomplete="current-password"></div>' : '')
+    + '<div style="margin-top:8px;display:flex;gap:6px;"><button class="btn btn-primary btn-sm" data-go="1">' + (r.risk === 'send' ? '보내기' : '실행') + '</button>'
+    + '<button class="btn btn-ghost btn-sm" data-no="1">취소</button>'
+    + (r.screen ? '<a class="btn btn-ghost btn-sm" href="' + escapeHtml(r.screen) + '">화면으로 ↗</a>' : '') + '</div>';
+  box.querySelector('[data-no]').onclick = function(){ box.innerHTML = '취소했습니다. 실행하지 않았습니다.'; };
+  box.querySelector('[data-go]').onclick = function(){ hsExecRun(box, r); };
+}
+async function hsExecRun(box, r){
+  const edits = {};
+  Array.prototype.forEach.call(box.querySelectorAll('[data-edit]'), function(e){ edits[e.getAttribute('data-edit')] = e.value; });
+  if(r.need_reauth){
+    const pw = box.querySelector('[data-pw]');
+    if(!pw || !pw.value){ if(pw) pw.focus(); return; }
+    const a = await hsExecPost('/api/ai/exec/reauth', {password: pw.value});
+    if(!a || !a.ok){ toast('비밀번호가 맞지 않습니다.'); return; }
+    r.need_reauth = false;
+  }
+  const btn = box.querySelector('[data-go]');
+  if(btn){ btn.disabled = true; btn.textContent = '실행 중…'; }
+  const x = await hsExecPost('/api/ai/exec/run', {plan_id: r.plan_id, edits: edits});
+  if(!x){ box.innerHTML = '⚠️ 실행하지 못했습니다. 잠시 뒤 다시 말씀해 주세요.'; return; }
+  if(x.error === 'fix_card'){   // 빈 칸이 남았다 — 실행하지 않았다, 카드를 그대로 두고 고치게
+    r.edit = (r.edit || []).map(function(f){ return Object.assign({}, f, {value: edits[f.name] != null ? edits[f.name] : f.value}); });
+    hsExecConfirm(box, r);
+    toast(x.text || '카드를 확인해 주세요.');
+    return;
+  }
+  if(x.error === 'reauth_required'){ hsExecConfirm(box, Object.assign({}, r, {need_reauth:true})); return; }
+  if(!x.name && !x.kind){ box.innerHTML = '⚠️ ' + escapeHtml(x.text || '실행하지 못했습니다. 다시 말씀해 주세요.'); return; }
+  hsExecResult(box, x);
+  if(x.reload) setTimeout(function(){ try{ location.reload(); }catch(e){} }, 900);
+}
+function hsExecResult(box, r){
+  if(r.open){
+    const to = String(r.open);
+    box.innerHTML = '➡️ ' + escapeHtml(r.text || '') + ' <a href="' + escapeHtml(to) + '">지금 열기</a>';
+    setTimeout(function(){ try{ location.href = to; }catch(e){} }, 700);
+    return;
+  }
+  box.innerHTML = (r.ok === false ? '⚠️ ' : '✅ ') + '<b>' + escapeHtml(r.name || '') + '</b>'
+    + '<div>' + escapeHtml(r.text || '') + (r.screen ? ' <a href="' + escapeHtml(r.screen) + '">화면으로 ↗</a>' : '') + '</div>'
+    + hsExecTable(r.data, r.labels || {})
+    + (r.undo ? '<div style="margin-top:6px;"><button class="btn btn-ghost btn-sm" data-undo="' + escapeHtml(String(r.log_id)) + '">되돌리기</button></div>' : '');
+  const ub = box.querySelector('[data-undo]');
+  if(ub) ub.onclick = async function(){
+    ub.disabled = true;
+    let d = null;
+    try{ d = await (await fetch('/api/ai/exec/undo/' + encodeURIComponent(ub.getAttribute('data-undo')), {method:'POST', credentials:'same-origin'})).json(); }catch(e){}
+    toast(d && d.text ? d.text : (d && d.ok ? '되돌렸습니다.' : '되돌리지 못했습니다.'));
+  };
+}
+/* 서버가 준 값 — 목록이면 표로, 하나면 「이름 | 값」으로. 열쇠·토큰 꼴 칸은 그리지 않는다. */
+const _HS_HIDE = {ok:1, status:1, error:1, route:1, backend:1, request_id:1, reload:1, user_id:1, jwt:1, token:1, access_token:1, secret:1, password:1};
+function hsExecTable(data, L){
+  const 이름 = function(k){ return escapeHtml(L[k] || k); };
+  if(!data) return '';
+  const rows = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : null);
+  if(rows && rows.length && typeof rows[0] === 'object'){
+    const keys = Object.keys(rows[0]).filter(function(k){ return !_HS_HIDE[k]; }).slice(0, 7);
+    return '<table class="tbl" style="font-size:12.5px;margin-top:6px;"><thead><tr>' + keys.map(function(k){ return '<th>' + 이름(k) + '</th>'; }).join('') + '</tr></thead><tbody>'
+      + rows.slice(0, 25).map(function(x){ return '<tr>' + keys.map(function(k){ const v = x[k]; return '<td>' + escapeHtml(v != null && typeof v === 'object' ? JSON.stringify(v) : (v == null ? '' : v)) + '</td>'; }).join('') + '</tr>'; }).join('')
+      + '</tbody></table>' + (rows.length > 25 ? '<p class="text-mute" style="font-size:11.5px;margin:4px 0 0;">' + rows.length + '건 중 25건만 보입니다.</p>' : '');
+  }
+  if(typeof data !== 'object' || Array.isArray(data)) return '';
+  const 글 = ['answer','markdown','text','summary','message'].map(function(k){ return data[k]; }).filter(function(v){ return typeof v === 'string' && v.trim(); })[0];
+  let out = 글 ? '<div style="margin-top:6px;">' + chatAnswerHtml(글) + '</div>' : '';
+  const pairs = [];
+  Object.keys(data).forEach(function(k){
+    const v = data[k];
+    if(_HS_HIDE[k] || ['answer','markdown','text','summary','message','items'].indexOf(k) >= 0 || v == null || v === '') return;
+    if(Array.isArray(v)){ if(v.length && typeof v[0] === 'object') out += hsExecTable(v, L); else if(v.length) pairs.push([k, v.slice(0, 20).join(', ')]); return; }
+    if(typeof v === 'object'){ pairs.push([k, Object.keys(v).filter(function(x){ return !_HS_HIDE[x]; }).slice(0, 6).map(function(x){ return (L[x] || x) + ': ' + (v[x] != null && typeof v[x] === 'object' ? '…' : v[x]); }).join(' · ')]); return; }
+    pairs.push([k, typeof v === 'boolean' ? (v ? '예' : '아니오') : String(v)]);
+  });
+  if(pairs.length) out += '<table class="tbl" style="font-size:12.5px;margin-top:6px;"><tbody>'
+    + pairs.slice(0, 16).map(function(r){ return '<tr><th style="width:38%;">' + 이름(r[0]) + '</th><td>' + escapeHtml(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>';
+  return out;
+}
+/* 「그냥 질문이에요」 — 실행기를 건너뛰고 상담으로 */
+async function sendChatPlain(q, body){
+  const inp = document.getElementById('chatIn');
+  if(inp) inp.value = q;
+  _hsSkipExec = true;
+  await sendChat();
+}
+let _hsSkipExec = false;
 async function sendChat(){
   const inp = document.getElementById('chatIn');
   const body = document.getElementById('chatBody');
@@ -13282,6 +13554,8 @@ async function sendChat(){
   body.scrollTop = body.scrollHeight;
 
   if(REAL_API && !location.hash.startsWith('#/adm/lab') && await chatPlanTry(q, body)) return;
+  const 건너뛰기 = _hsSkipExec; _hsSkipExec = false;   // 「그냥 질문이에요」로 돌아온 말
+  if(REAL_API && !건너뛰기 && !location.hash.startsWith('#/adm/lab') && await hsExecTry(q, body)) return;   // 12-11 상담창에서 사이트 기능 실행
   if(REAL_API){
     // 자체서버 AI(/api/ai/chat) 실연동 — 서버에 AI 키가 없으면 서버가 안내 문구를 돌려준다
     body.insertAdjacentHTML('beforeend', `<div class="msg ai" id="chat-pending">답변 작성 중…</div>`);
@@ -13296,7 +13570,8 @@ async function sendChat(){
             + (_screenName ? ` (사용자가 직전에 보던 화면: ${_screenName})` : ''),
           coop_data: (location.hash.indexOf('#/mem/') === 0 || lab) ? coopScreenSummary() : '',   // 12-03 화면에 올린 우리 조합 자료 요약
           role_hint: lab && roleSel ? roleSel.value : '',
-          config: lab ? labConfig() : undefined});   // 2026-10-27 구성(엔진·프롬프트) — 실험실에서만
+          config: lab ? labConfig() : undefined,   // 2026-10-27 구성(엔진·프롬프트) — 실험실에서만
+          my_ai: hsMyAiOn()});                      // 12-11 글 쓰는 단계만 우리 조합이 등록한 AI 로
       // 2026-10-31 진행 단계 스트림 먼저(분류 → 근거 → 답 쓰는 중). 서버에 스트림 길이 없거나 끊기면 예전 한 번 받기로.
       let d = await chatStream(url + '/stream', payload);
       if(!d){
