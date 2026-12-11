@@ -2339,6 +2339,19 @@ async function consultLoad(){
       <p class="text-small text-mute" style="margin-top:0;">조합이 햇소자 「내 조합 › 컨설턴트 연결」에서 만든 연결 번호(8자리, 7일 동안 한 번)를 받아 넣으세요. 넣은 뒤 조합이 승인하면 들어갈 수 있습니다.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;"><input id="ctCode" maxlength="12" placeholder="예: ABCD-2345" autocomplete="off" style="max-width:200px;text-transform:uppercase;">
       <button class="btn btn-primary btn-sm" onclick="consultRedeem()">연결 요청</button></div><div id="ctCodeMsg" class="text-small" style="margin-top:6px;"></div></div>`;
+  const 묶음 = `<div class="card"><h3 class="serif" style="margin-top:0;">📂 그동안 맡아 온 마을 자료로 시작하기</h3>
+      <p class="text-small text-mute" style="margin-top:0;">조합이 아직 햇소자에 없어도 됩니다. 마을별 폴더(또는 파일)를 고르면 <b>마을마다 자리를 만들어 드립니다</b>
+      — 이 걸음은 파일 이름만 보고 마을을 나눕니다. <b>자료는 마을에 들어가 자료함에 넣습니다.</b>
+      그 자리에서는 <b>조합 계정과 같은 권한</b>으로 자료를 넣고 고칠 수 있습니다. 조합이 나중에 가입하면 그대로 넘겨 주면 됩니다.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-primary btn-sm" onclick="ctBulkPickDir()">📁 마을 폴더 고르기</button>
+        <button class="btn btn-outline btn-sm" onclick="ctBulkPickFiles()">📎 파일 고르기</button>
+        <span class="text-small text-mute">폴더 이름을 마을로 봅니다 — 다음 화면에서 고칠 수 있습니다.</span>
+      </div>
+      <input type="file" id="ctBulkDir" multiple webkitdirectory style="display:none;" onchange="ctBulkFrom(this.files); this.value='';">
+      <input type="file" id="ctBulkFiles" multiple style="display:none;" onchange="ctBulkFrom(this.files); this.value='';">
+      <div id="ctBulkBox" style="margin-top:10px;"></div>
+      <div id="ctMineBox" style="margin-top:12px;"></div></div>`;
   if(!d.consultant){
     box.innerHTML = `<div class="card"><h3 class="serif" style="margin-top:0;">컨설턴트 이용권이 필요합니다</h3>
       <p>「햇소자 컨설턴트」 이용권(월 25,000원, 부가세 별도 · 여러 조합 정액)을 신청하고 사교원 승인을 받으면 열립니다. 2026년 12월까지는 무료 시범입니다.</p>
@@ -2347,7 +2360,7 @@ async function consultLoad(){
   }
   const 대기 = d.items.filter(x => x.status === 'request'), 맡은 = d.items.filter(x => x.status === 'active');
   const vt = d.video_tier, 넘음 = vt && 맡은.length > vt.cap;   // 알파언니 🟠7: 활동 영상 구간보다 맡은 조합이 많으면 알린다
-  box.innerHTML = (넘음 ? `<div class="card" style="border-color:var(--gold);"><b>활동 영상 요금 구간을 확인해 주세요.</b> 지금 맡은 조합 ${맡은.length}곳이 고른 구간(${vt.cap}곳 이내)보다 많습니다. 통합사이트 「서비스 이용 신청」에서 구간을 올려 주세요(다음 기간부터 적용).</div>` : '') + 입력 +
+  box.innerHTML = (넘음 ? `<div class="card" style="border-color:var(--gold);"><b>활동 영상 요금 구간을 확인해 주세요.</b> 지금 맡은 조합 ${맡은.length}곳이 고른 구간(${vt.cap}곳 이내)보다 많습니다. 통합사이트 「서비스 이용 신청」에서 구간을 올려 주세요(다음 기간부터 적용).</div>` : '') + 입력 + 묶음 +
     (대기.length ? `<div class="card"><h3 class="serif" style="margin-top:0;">조합 승인 대기 ${대기.length}곳</h3>${대기.map(x => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);">
         <span>${ctEsc(x.village ? x.village.name : '조합')} <span class="text-small text-mute">요청 ${ctEsc((x.created_at || '').slice(0,10))}</span></span>
         <button class="btn btn-ghost btn-sm" onclick="consultEnd(${+x.id})">요청 거두기</button></div>`).join('')}</div>` : '') +
@@ -2360,8 +2373,111 @@ async function consultLoad(){
         <div class="text-small text-mute">마지막 고친 날: ${ctEsc((x.updated_at || '—').slice(0,10))}</div>
         <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-primary btn-sm" onclick="consultEnter(${+v.id})">들어가기</button>
         <button class="btn btn-ghost btn-sm" onclick="consultEnd(${+x.id}, true)">그만 맡기</button></div></div>`; }).join('')
-      : '<div class="card text-mute">아직 승인된 조합이 없습니다. 위에서 연결 번호를 넣어 주세요.</div>'}</div>`;
+      : '<div class="card text-mute">아직 승인된 조합이 없습니다. 위에서 연결 번호를 넣거나, 맡아 온 마을 자료로 자리를 만들어 보세요.</div>'}</div>`;
+  ctMineLoad();
 }
+/* 12-11 이사장 지시 — 컨설턴트가 맡아 온 마을 자료를 한꺼번에 올려 마을별 자리를 만든다.
+   파일 내용은 이 단계에서 서버로 보내지 않는다(이름·폴더만). 자료 넣기는 마을에 들어간 뒤 자료함으로 한다. */
+let _ctBulk = null;        // {files:[File], plan:{villages,unsorted...}}
+async function ctBulkPickDir(){
+  if(!window.showDirectoryPicker){   // 파이어폭스·사파리 — webkitdirectory 로 폴더를 고른다(경로가 따라온다)
+    const el = document.getElementById('ctBulkDir'); if(el) el.click(); return;
+  }
+  let dir; try{ dir = await window.showDirectoryPicker(); }catch(e){ return; }
+  const out = [];
+  async function 훑기(d, 앞){
+    for await (const [name, h] of d.entries()){
+      if(out.length >= 2000) return;
+      if(h.kind === 'file'){ try{ const f = await h.getFile(); out.push({f: f, path: (앞 ? 앞 + '/' : '') + name}); }catch(e){} }
+      else if(h.kind === 'directory' && (앞 ? 앞.split('/').length : 0) < 3){ await 훑기(h, (앞 ? 앞 + '/' : '') + name); }
+    }
+  }
+  // 고른 폴더 자체가 「전체」이고 그 안의 폴더가 마을이다
+  await 훑기(dir, '');
+  if(!out.length){ toast('폴더에 파일이 없습니다.'); return; }
+  ctBulkPlan(out);
+}
+function ctBulkPickFiles(){ const el = document.getElementById('ctBulkFiles'); if(el) el.click(); }
+function ctBulkFrom(files){
+  if(!files || !files.length) return;
+  ctBulkPlan(Array.prototype.map.call(files, function(f){ return {f: f, path: f.webkitRelativePath || ''}; }));
+}
+async function ctBulkPlan(items){
+  const box = document.getElementById('ctBulkBox'); if(!box) return;
+  box.innerHTML = '<div class="text-mute text-small">살펴보는 중…</div>';
+  const d = await ctApi('/api/consultant/bulk/plan', {method:'POST', body:{files: items.slice(0,2000).map(function(x){ return {name: x.f.name, path: x.path}; })}});
+  if(!d.ok){ box.innerHTML = '<div class="text-small" style="color:var(--danger,#b42318);">' + ctEsc(d.message || '살펴보지 못했습니다.') + '</div>'; return; }
+  _ctBulk = {items: items, plan: d};
+  ctBulkDraw();
+}
+function ctBulkDraw(){
+  const box = document.getElementById('ctBulkBox'); if(!box || !_ctBulk) return;
+  const p = _ctBulk.plan;
+  if(!p.villages.length){
+    box.innerHTML = '<div class="text-small">마을 이름을 찾지 못했습니다. 파일을 <b>마을 이름 폴더</b>에 넣어 폴더째 올리거나, 파일 이름에 마을 이름을 넣어 주세요.'
+      + (p.unsorted_count ? ' (' + p.unsorted_count + '건 미분류)' : '') + '</div>';
+    return;
+  }
+  box.innerHTML = '<div class="text-small" style="margin-bottom:6px;">' + ctEsc(p.안내 || '') + '</div>'
+    + p.villages.map(function(v, i){
+        return '<div style="display:flex;gap:8px;align-items:center;padding:5px 0;border-top:1px solid var(--line);">'
+          + '<input type="checkbox" id="ctbk' + i + '"' + (v.already ? '' : ' checked') + ' aria-label="만들기">'
+          + '<input id="ctbn' + i + '" value="' + ctEsc(v.name) + '" maxlength="40" style="max-width:220px;">'
+          + '<span class="text-small text-mute">' + v.count + '건'
+          + (v.already ? ' · <b>같은 이름의 마을이 이미 있습니다</b>' : '') + '</span></div>';
+      }).join('')
+    + (p.unsorted_count ? '<div class="text-small text-mute" style="margin-top:6px;">마을을 못 찾은 파일 ' + p.unsorted_count + '건은 만들지 않습니다 — 마을에 들어간 뒤 자료함으로 넣어 주세요.</div>' : '')
+    + '<div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="ctBulkCreate()">고른 마을 만들기</button>'
+    + ' <button class="btn btn-ghost btn-sm" onclick="_ctBulk=null;ctBulkDraw2()">그만두기</button></div>';
+}
+function ctBulkDraw2(){ const b = document.getElementById('ctBulkBox'); if(b) b.innerHTML = ''; }
+
+/* 내가 만든 임시 마을 — 넘기기·지우기(12-11 알파언니 🟠6: 화면이 약속한 길이 없었다) */
+async function ctMineLoad(){
+  const box = document.getElementById('ctMineBox'); if(!box) return;
+  const d = await ctApi('/api/consultant/bulk/mine');
+  if(!d.ok || !d.items || !d.items.length){ box.innerHTML = ''; return; }
+  box.innerHTML = '<div style="border-top:1px solid var(--line);padding-top:10px;">'
+    + '<b class="text-small">내가 만든 마을 자리 ' + d.items.length + '곳</b> <span class="text-small text-mute">(' + d.max + '곳까지)</span>'
+    + d.items.map(function(v){
+        return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line);">'
+          + '<span class="text-small">' + ctEsc(v.name) + ' <span class="text-mute">· 자료 ' + (v.자료 || 0) + '건</span></span>'
+          + '<span style="display:flex;gap:4px;">'
+          + '<button class="btn btn-ghost btn-sm" onclick="ctMineHandover(' + (+v.id) + ',\'' + escapeJs(v.name) + '\')">조합에 넘기기</button>'
+          + '<button class="btn btn-ghost btn-sm" onclick="ctMineDrop(' + (+v.id) + ',\'' + escapeJs(v.name) + '\')">지우기</button>'
+          + '</span></div>';
+      }).join('')
+    + '<div class="text-small text-mute" style="margin-top:6px;">넘기기 전에 그 조합 분을 <b>조합 그룹웨어 → 구성원</b>에서 초대해 들어오시게 해 주세요. 넘기면 내 연결은 끊기고, 이어서 맡으려면 조합에서 연결 번호를 받으시면 됩니다.</div></div>';
+}
+async function ctMineHandover(vid, name){
+  const id = prompt('「' + name + '」을 넘길 조합 회원의 아이디를 넣어 주세요.\n먼저 조합 그룹웨어 「구성원」에서 그분을 초대해 들어오시게 해야 합니다.');
+  if(!id || !id.trim()) return;
+  const d = await ctApi('/api/consultant/bulk/' + (+vid) + '/handover', {method:'POST', body:{username: id.trim()}});
+  toast(d.ok ? (d.안내 || '넘겼습니다.') : (d.message || '넘기지 못했습니다.'));
+  if(d.ok) consultLoad();
+}
+async function ctMineDrop(vid, name){
+  if(!confirm('「' + name + '」 자리와 그 안의 자료를 모두 지웁니다. 되돌릴 수 없습니다. 지울까요?')) return;
+  const d = await ctApi('/api/consultant/bulk/' + (+vid), {method:'DELETE'});
+  toast(d.ok ? '지웠습니다.' : (d.message || '지우지 못했습니다.'));
+  if(d.ok) consultLoad();
+}
+async function ctBulkCreate(){
+  if(!_ctBulk) return;
+  const names = [];
+  _ctBulk.plan.villages.forEach(function(v, i){
+    const ck = document.getElementById('ctbk' + i), nm = document.getElementById('ctbn' + i);
+    if(ck && ck.checked && nm && nm.value.trim()) names.push(nm.value.trim());
+  });
+  if(!names.length){ toast('만들 마을을 골라 주세요.'); return; }
+  if(!confirm(names.length + '곳을 만듭니다. 만든 자리에서는 조합 계정과 같은 권한으로 자료를 넣고 고칠 수 있습니다.')) return;
+  const d = await ctApi('/api/consultant/bulk/create', {method:'POST', body:{names: names}});
+  if(!d.ok){ toast(d.message || '만들지 못했습니다.'); return; }
+  const 건너뜀 = (d.skipped || []).length;
+  toast((d.created || []).length + '곳을 만들었습니다.' + (건너뜀 ? ' ' + 건너뜀 + '곳은 같은 이름이 있어 건너뛰었습니다.' : ''));
+  _ctBulk = null; consultLoad();
+}
+
 async function consultRedeem(){
   const el = document.getElementById('ctCode'), m = document.getElementById('ctCodeMsg');
   const d = await ctApi('/api/consultant/redeem', {method:'POST', body:{code:(el && el.value) || ''}});
