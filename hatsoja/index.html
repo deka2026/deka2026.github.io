@@ -9088,6 +9088,8 @@ function 상담AI(){
   if(!u || !u.unified) return '<div class="card mt-20"><p style="margin:0;">🌱 체험 모드에서는 상담용 AI 를 등록할 수 없습니다.</p></div>';
   const st = _hsProv.state;
   if(st === null){ setTimeout(상담AI로드, 0); return '<div class="card mt-20"><p class="text-mute" style="margin:0;">상담용 AI 설정을 불러오는 중…</p></div>'; }
+  if(!st.ok) return '<div class="card mt-20"><div class="card-title"><h3 class="serif">💬 상담창에서 쓸 우리 조합 AI</h3></div>'
+    + '<p style="margin:0;">설정을 불러오지 못했습니다. 잠시 뒤 새로고침해 주세요.</p></div>';
   const 등록 = st.등록, 넣기 = st.넣을수있음;
   const 목록 = (st.공급자들 || []).map(function(p){ return '<option value="' + escapeHtml(p.id) + '">' + escapeHtml(p.이름) + '</option>'; }).join('');
   return `<div class="card mt-20"><div class="card-title"><h3 class="serif">💬 상담창에서 쓸 우리 조합 AI</h3>
