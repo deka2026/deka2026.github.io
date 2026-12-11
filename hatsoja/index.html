@@ -9189,7 +9189,7 @@ function memHome(u){
         ${docsReopenHtml()}
         <input class="input" id="hsPq" placeholder="찾기 — 예: 총회, 계약, 법령" oninput="hsPromptFilter(this.value)">
         <div class="hs-plist" id="hsPlist">${hsPromptsHtml('')}</div>
-        <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">이름을 누르면 상담창에 들어갑니다. <b>📋</b> 복사 · <b>✎</b> 칸을 채우는 폼 · <b>→</b> 그 화면으로.${m === 'coop' ? '<br>계약서·회의록·지출결의는 대장에 바로 적히지 않고 <b>결재 문서</b>로 올라갑니다 — 조합 그룹웨어에 대표 결재선이 있어야 합니다.' : ''}</p>
+        <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">이름을 누르면 상담창에 들어갑니다. <b>📋</b> 복사 · <b>✎</b> 칸을 채우는 폼 · <b>→</b> 그 화면으로.${m === 'coop' ? '<br>계약서·회의록·지출결의는 대장에 바로 적히지 않고 <b>결재 문서</b>로 올라갑니다 — 대표가 결재해야 대장에 적힙니다.' : ''}</p>
       </div>
     </div>`;
 }
