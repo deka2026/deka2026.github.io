@@ -9081,7 +9081,7 @@ async function 상담AI로드(){
     _hsProv.state = (d && d.ok) ? d : {ok:false};
   }catch(e){ _hsProv.state = {ok:false}; }
   _hsProv.loading = false;
-  if(location.hash.startsWith('#/mem/ai')) render();
+  if(currentRoute() === 'mem/ai') navigate();   // 같은 화면의 aiLoad 와 같은 방식으로 다시 그린다
 }
 function 상담AI(){
   const u = currentUser();
