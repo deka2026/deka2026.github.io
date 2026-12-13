@@ -138,7 +138,7 @@ try{var _h=location.hash||'';if(localStorage.getItem('sk_in')==='1'&&!/^#\/(map|
     .gnote .dk{display:none}.gnote .mb{display:inline}
     .pv .pvsub{display:none}.pv summary{min-height:var(--tap)}
     .chatspot .secT .sub{display:none}.chatspot .secT{margin-bottom:6px}
-    .quick:not(.all) button[data-say]:nth-of-type(n+4){display:none}.quick button.qmore{display:inline-flex}
+    .quick:not(.all) button[data-say]:nth-of-type(n+4){display:none}.quick button.qmore,.quick button.qall{display:inline-flex}
     .recent li:nth-child(n+2){display:none}
     .acctBtn .who b{display:inline-block;max-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
     html[data-fs="125"] .sideTog{font-size:0;gap:0}html[data-fs="125"] .sideTog::before{content:"☰";font-size:1.2rem}
@@ -1576,6 +1576,8 @@ async function renderQuick() {
   SAFE.forEach(([id, x]) => { if (has(id) && !(id === 'myfiles.list' && noFolder())) add(x); });
   if (!list.length) { const seen = {}; tools.items.forEach(t => { const ex = (t.examples || [])[0]; if (!ex || t.risk !== 'read' || seen[t.area]) return; seen[t.area] = 1; add(ex); }); }   // 대장이 달라도 읽기 예시로
   box.innerHTML = list.length ? list.slice(0, 8).map(x => `<button type="button" data-say="${esc(x)}" title="상담창에 넣기">${esc(x)}</button>`).join('') + (list.length > 3 ? '<button type="button" class="qmore" aria-expanded="false">＋ 더 보기</button>' : '') : '<p class="hint">자주 쓰는 지시가 쌓이면 여기에 단추로 나옵니다.</p>';
+  if (tools.items.length > 1) box.insertAdjacentHTML('beforeend', '<button type="button" class="qall" title="내 권한으로 시킬 수 있는 일 전체">📋 할 수 있는 일</button>');   // 12-13: 상담창 탭은 패널이 닫혀 있으면 안 보인다 — 보이는 자리에서 연다
+  const qa = box.querySelector('.qall'); if (qa) qa.addEventListener('click', () => { if (window.skai && window.skai.tools) window.skai.tools(); });
   const qm = box.querySelector('.qmore'); if (qm) qm.addEventListener('click', () => { const on = box.classList.toggle('all'); qm.textContent = on ? '－ 접기' : '＋ 더 보기'; qm.setAttribute('aria-expanded', on ? 'true' : 'false'); });   // 휴대폰은 3개 + 더 보기
 }
 /* 11-04 개선안 13: 넓은 상담창 아래 최근 대화 두 줄 — 누르면 상담창에서 그 대화를 이어 연다 */

@@ -651,6 +651,7 @@
   function isOff() { return host.getAttribute('data-mode') !== 'inline'; }   // 11-18: 대화창이 없는 화면 — 말 넣기·열기는 조용히 넘어간다(부르는 쪽 코드가 죽지 않게)
   window.skai = { say: function (t, go) { if (isOff()) return false; try { $('q').value = String(t || ''); if (go) { open(true); tab('chat'); send(); } else $('q').focus(); } catch (e) {} return true; },
                   open: function () { if (isOff()) return false; open(true); tab('chat'); return true; },
+                  tools: function () { if (isOff()) return false; open(true); tab('tools'); return true; },   // 첫 화면 「할 수 있는 일」 단추가 부른다(패널이 닫혀 있으면 탭이 안 보인다)
                   // 11-04 화면 개편: 모드 바꾸기(첫 화면이 부른다) · 내 대화 열기 · 넓은 상담창이 화면 밖이면 떠 있는 단추
                   mode: function (m, el) { want = { m: m || 'auto', el: el || null }; applyMode(); },
                   openThread: function (id) { return openThread(id); },
