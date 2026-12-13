@@ -1959,7 +1959,8 @@ async function renderAiKeys(newKey) {
   box.hidden = false;
   const head = `<div class="secT"><h2>내 AI 연결</h2><p class="sub">내 AI(클로드 등)에 열쇠를 넣으면 사교원 기능을 <b>내 권한만큼</b> 시킬 수 있습니다. 지우기·보내기·권한 바꾸기는 들어 있지 않습니다.</p></div>`;
   if (!box.innerHTML) box.innerHTML = head + `<div class="card"><p class="sub">불러오는 중…</p></div>`;
-  const d = await api('/api/my/staff-keys');
+  const [d, mk, ag, us] = await Promise.all([
+    api('/api/my/staff-keys'), api('/api/my/ai-key'), api('/api/my/agent'), api('/api/my/ai-usage')]);
   if (!d.ok) { box.innerHTML = head + `<div class="card"><p class="sub">${esc(errText(d))}</p></div>`; return; }
   const 목록 = (d.items || []).map(k => `<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)">
       <span>${esc(k.name)} <small class="note">${esc(k.scopes === 'read' ? '읽기만' : '읽기·쓰기')} · 만든 날 ${esc((k.created_at || '').slice(0, 10))} · 마지막 쓴 날 ${esc((k.last_used || '—').slice(0, 10))}</small></span>
@@ -1978,7 +1979,46 @@ async function renderAiKeys(newKey) {
           <input id="aikName" maxlength="40" placeholder="열쇠 이름(예: 내 클로드)" style="max-width:220px">
           <label class="note"><input type="checkbox" id="aikWrite"> 쓰기도 허용(결재 올리기·문서 저장 등)</label>
           <button type="button" class="btn p sm" id="aikNew">열쇠 만들기</button></div>
-        <p class="note" style="margin-top:8px">누가 언제 무슨 기능을 불렀는지 90일 동안 남습니다. 그만두거나 등급이 바뀌면 열쇠는 저절로 끊깁니다.</p></div>`;
+        <p class="note" style="margin-top:8px">누가 언제 무슨 기능을 불렀는지 90일 동안 남습니다. 탈퇴·정지되면 열쇠는 저절로 끊깁니다.</p></div>`
+    + 내에이전트카드(ag) + 내열쇠카드(mk) + 쓴양카드(us);
+}
+
+// 12-13 순서 4 — 내 에이전트: 이름과 시키는 말. 쓸 도구는 등급이 이미 정한다.
+function 내에이전트카드(ag) {
+  if (!ag || !ag.ok) return '';
+  const a = ag.에이전트;
+  return `<div class="card"><h3 style="margin:0 0 6px">내 에이전트 ${a ? `<small class="note">${esc(a.name)}</small>` : ''}</h3>
+    <p class="sub" style="margin:0 0 8px">상담창의 AI 에게 늘 시킬 말을 정해 두면, 물을 때마다 다시 설명하지 않아도 됩니다. 쓸 수 있는 기능은 회원 등급이 정합니다.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <input id="agName" maxlength="30" placeholder="이름(예: 살림이)" style="max-width:180px" value="${a ? esc(a.name) : ''}">
+      <button type="button" class="btn p sm" id="agSave">저장</button>
+      ${a ? '<button type="button" class="btn sm" id="agDel">지우기</button>' : ''}</div>
+    <textarea id="agPrompt" rows="3" maxlength="${+ag.지시문최대 || 1200}" placeholder="시키는 말(예: 조합 살림을 돕는다. 표로 답하고 숫자는 도구에서 가져온 것만 쓴다.)" style="width:100%;margin-top:8px">${a ? esc(a.prompt) : ''}</textarea></div>`;
+}
+
+// 12-13 순서 3 — 내 AI 열쇠: 내 열쇠로 돌리면 연산 값을 내가 낸다.
+function 내열쇠카드(mk) {
+  if (!mk || !mk.ok) return '';
+  const r = mk.등록, 공 = (mk.공급자들 || []);
+  return `<div class="card"><h3 style="margin:0 0 6px">내 AI 열쇠 <small class="note">${r ? '등록됨' : '없음'}</small></h3>
+    <p class="sub" style="margin:0 0 8px">내 AI 열쇠를 넣으면 상담창이 <b>내 열쇠로</b> 답합니다. 연산 값은 내가 내고, 사교원 AI 한도에 걸리지 않습니다.</p>
+    ${r ? `<p class="sub" style="margin:0 0 8px">${esc(r.provider)} · ${esc(r.model)} · 끝 ${esc(r.tail)}${r.last_err ? ` · <span style="color:var(--bad)">최근 오류: ${esc(r.last_err)}</span>` : ''}</p>` : ''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select id="mkProv" style="max-width:170px">${공.map(p => `<option value="${esc(p.id)}">${esc(p.이름)}</option>`).join('')}</select>
+      <input id="mkModel" maxlength="60" placeholder="모델(비우면 기본)" style="max-width:190px">
+      <input id="mkKey" type="password" maxlength="300" placeholder="열쇠" style="max-width:220px" autocomplete="off">
+      <button type="button" class="btn p sm" id="mkSave">등록</button>
+      ${r ? '<button type="button" class="btn sm" id="mkDel">지우기</button>' : ''}</div>
+    <p class="note" style="margin-top:8px">열쇠는 서버에서 암호로 잠가 보관하고 화면에 다시 보여 주지 않습니다. 등록할 때 한 번 불러 보아 안 되는 열쇠는 저장하지 않습니다.</p></div>`;
+}
+
+// 12-13 순서 5 — 쓴 양: 과금에 쓸 횟수·글자 수만. 무엇을 물었는지는 남기지 않는다.
+function 쓴양카드(us) {
+  if (!us || !us.ok) return '';
+  const m = us.이번달 || {};
+  return `<div class="card"><h3 style="margin:0 0 6px">이번 달 쓴 양 <small class="note">${esc(m.month || '')}</small></h3>
+    <p class="sub" style="margin:0">물어본 횟수 <b>${+m.calls || 0}</b>회 · 보낸 글 ${((+m.in_chars || 0) / 1000).toFixed(1)}천 자 · 받은 글 ${((+m.out_chars || 0) / 1000).toFixed(1)}천 자${+m.own_key ? ` · 그중 내 열쇠로 ${+m.own_key}회` : ''}</p>
+    <p class="note" style="margin-top:6px">횟수와 글자 수만 셉니다. 무엇을 물으셨는지는 여기에 남지 않습니다.</p></div>`;
 }
 document.addEventListener('click', async e => {
   const del = e.target.closest('[data-aikdel]'), nw = e.target.closest('#aikNew');
@@ -1993,6 +2033,32 @@ document.addEventListener('click', async e => {
     nw.disabled = false;
     if (!d.ok) { const b = $('#aiKeyBox'); if (b) b.insertAdjacentHTML('beforeend', `<p class="note" style="color:var(--bad)">${esc(d.error === 'too_many' ? '열쇠는 3개까지 만들 수 있습니다. 쓰지 않는 것을 지우고 다시 만드세요.' : errText(d))}</p>`); return; }
     renderAiKeys(d.key);
+    return;
+  }
+  // 12-13 순서 4·3 — 내 에이전트와 내 AI 열쇠
+  const 알림 = t => { const b = $('#aiKeyBox'); if (b) b.insertAdjacentHTML('beforeend', `<p class="note" style="color:var(--bad)">${esc(t)}</p>`); };
+  if (e.target.closest('#agSave')) {
+    const n = $('#agName'), pr = $('#agPrompt');
+    const d = await api('/api/my/agent', { method: 'POST', body: { name: (n && n.value) || '', prompt: (pr && pr.value) || '' } });
+    if (!d.ok) return 알림(d.error === 'bad_input' ? '이름과 시키는 말을 둘 다 적어 주세요.' : errText(d));
+    renderAiKeys();
+  } else if (e.target.closest('#agDel')) {
+    if (!confirm('내 에이전트를 지울까요? 상담창이 기본 도우미로 돌아갑니다.')) return;
+    await api('/api/my/agent', { method: 'DELETE' });
+    renderAiKeys();
+  } else if (e.target.closest('#mkSave')) {
+    const pv = $('#mkProv'), mo = $('#mkModel'), k = $('#mkKey');
+    if (!k || !k.value.trim()) return 알림('열쇠를 넣어 주세요.');
+    const btn = e.target.closest('#mkSave'); btn.disabled = true;
+    const d = await api('/api/my/ai-key', { method: 'POST', body: { provider: (pv && pv.value) || 'anthropic', model: (mo && mo.value) || '', key: k.value.trim() } });
+    btn.disabled = false;
+    if (k) k.value = '';
+    if (!d.ok) return 알림(d.error || errText(d));
+    renderAiKeys();
+  } else if (e.target.closest('#mkDel')) {
+    if (!confirm('내 AI 열쇠를 지울까요? 상담창이 다시 사교원 AI 로 답합니다.')) return;
+    await api('/api/my/ai-key', { method: 'DELETE' });
+    renderAiKeys();
   }
 });
 
