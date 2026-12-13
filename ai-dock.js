@@ -79,6 +79,13 @@
     '.gg figure{margin:8px 0;border:1px solid #d6dbe6;border-radius:8px;overflow:hidden;background:#fff}.gg img{display:block;width:100%;min-height:40px;cursor:zoom-in}.gg figcaption{font-size:12px;padding:5px 9px;background:#f3f5fa;color:#334}' +
     '.files{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.chip{font-size:12px;background:#fff7e0;border:1px solid #e0c070;border-radius:12px;padding:2px 9px}' +
     '.draft{border:1px solid #d9d2c0;border-radius:8px;padding:10px 14px;background:#fffdf7;margin-top:8px;line-height:1.6}' +
+    // 12-13: 「할 수 있는 일」 — 도구대장에서 그 사람 권한만큼 저절로 그린다(손으로 적는 목록 없음)
+    '.tq{width:100%;height:32px;border:1px solid #d9d2c0;border-radius:8px;padding:0 10px;font-size:14px;font-family:inherit;margin-bottom:8px}' +
+    '.tg{border:1px solid #eee;border-radius:8px;margin-bottom:6px;background:#fff}.tg>summary{cursor:pointer;padding:7px 10px;font-size:13px;font-weight:600;color:#2c5842;list-style:none}.tg>summary::-webkit-details-marker{display:none}.tg>summary:before{content:"▸ "}.tg[open]>summary:before{content:"▾ "}' +
+    '.trow{display:flex;gap:6px;align-items:center;padding:3px 8px 3px 20px;border-top:1px solid #f4f1e8}' +
+    '.tnm{flex:1;text-align:left;border:none;background:transparent;color:#1c2621;font-size:13px;font-family:inherit;cursor:pointer;padding:5px 4px;border-radius:6px;min-height:44px}.tnm:hover{background:#faf6ec}' +
+    '.rk{font-size:11px;color:#8a6d1f;background:#fff7e0;border:1px solid #e8d9a8;border-radius:9px;padding:0 6px;margin-left:4px;white-space:nowrap}' +
+    '.tbt{border:1px solid #d9d2c0;background:#fff;border-radius:8px;min-width:44px;min-height:44px;cursor:pointer;font-size:12px;font-family:inherit;color:#2c5842}.tbt:hover{background:#edf2e5}' +
     '.list{display:flex;flex-direction:column;gap:4px}.li{display:flex;gap:8px;align-items:center;padding:6px 8px;border:1px solid #eee;border-radius:8px;cursor:pointer;font-size:13px}.li:hover{background:#faf6ec}.li .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
     '.card .ans{margin:6px 0;line-height:1.6}.card table{border-collapse:collapse;margin:6px 0;font-size:13px}.card th,.card td{border:1px solid #e6e1d3;padding:3px 7px;text-align:left;vertical-align:top}' +
     '.card{align-self:flex-start;max-width:92%;border:1px solid #c9b86b;background:#fffbe8;border-radius:12px;padding:10px 14px;line-height:1.55}.card.r-send,.card.r-perm,.card.r-delete{border-color:#c0392b;background:#fff3f0}.card h4{margin:0 0 6px;font-size:14px}.card .pv{font-size:13px;background:#fff;border:1px solid #e6e1d3;border-radius:8px;padding:6px 10px;margin:6px 0;white-space:pre-wrap}.card .btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.card .opt{border:1px solid #2c5842;background:#fff;color:#2c5842;border-radius:16px;padding:4px 12px;cursor:pointer;font-size:13px}.card .opt:hover{background:#edf2e5}.card input[type=password]{border:1px solid #d9d2c0;border-radius:8px;padding:6px 8px;font-size:14px}.card .edl{display:block;font-size:12px;color:#6b6450;margin:6px 0 2px}.card .edt{box-sizing:border-box;width:100%;border:1px solid #d9d2c0;border-radius:8px;padding:6px 8px;font-size:14px;font-family:inherit;line-height:1.5}.card a{color:#2c5842}' +
@@ -133,11 +140,12 @@
     '<button class="b mic" id="bMic" type="button" aria-disabled="true" title="음성 입력은 준비 중입니다">🎤 말하기 · 준비 중</button>' +
     '</div>' +
     '<div class="panel" id="panel"><div class="inner">' +
-    '<div class="tabs"><button class="tab dk" data-t="deka" id="tDeka" hidden>🛠️ 데카 · 서버</button><button class="tab on" data-t="chat">대화</button><button class="tab" data-t="doc">문서 작성</button><button class="tab" data-t="list">내 대화</button><span class="sp"></span><span class="note" id="note"></span><button class="tab" id="bNew">새 대화</button></div>' +
+    '<div class="tabs"><button class="tab dk" data-t="deka" id="tDeka" hidden>🛠️ 데카 · 서버</button><button class="tab on" data-t="chat">대화</button><button class="tab" data-t="tools">📋 할 수 있는 일</button><button class="tab" data-t="doc">문서 작성</button><button class="tab" data-t="list">내 대화</button><span class="sp"></span><span class="note" id="note"></span><button class="tab" id="bNew">새 대화</button></div>' +
     '<div id="vChat"><div class="files" id="files"></div><div class="msgs" id="msgs"></div></div>' +
     '<div id="vDoc" style="display:none"><div class="note">어떤 문서를 만들지 적어 주세요. 올린 파일과 지금까지의 대화를 근거로 마크다운 초안을 쓰고, 한글(hwpx)로 내려받을 수 있습니다. 서식은 사교원 문서 서식에 맞춥니다.</div>' +
     '<div class="row"><textarea class="ta" id="ask" placeholder="예: 올린 공고문을 바탕으로 사업 신청서 초안을 써 줘 (목적·내용·추진일정·예산 절 포함)"></textarea><button class="pb" id="bDraft">초안 쓰기</button></div>' +
     '<div id="draftBox"></div></div>' +
+    '<div id="vTools" style="display:none"><div class="note" id="tnote"></div><input class="tq" id="tq" placeholder="찾기 — 예: 회의록, 출근, 공고" autocomplete="off"><div id="tlist"></div></div>' +
     '<div id="vList" style="display:none"><div class="list" id="list"></div></div>' +
     '<div id="vDeka" style="display:none"><div class="dkn">🛠️ <b>데카 — 서버 작업대(이사장님 계정 전용)</b>. 사이트 개선 지시를 여기서 내리세요. 다른 화면으로 옮겨도 하던 일은 끝까지 하고, 결과는 왼쪽 「지난 대화」에서 봅니다. 데스크탑 웹 방과 대화를 같이 씁니다. sudo 가 필요한 일(시스템 서비스 재시작·설치)은 데스크탑앱에서. <a href="https://deka.sakyowon.co.kr/" target="_blank" rel="noopener">새 창으로 크게 ↗</a></div><div id="dkHost"></div></div>' +
     '</div></div></div>';
@@ -199,7 +207,13 @@
     if (m.user) $('who').innerHTML = esc(m.user.name || m.user.email || m.user.username) + ' · ' + esc(m.user.tier_ko || m.user.role_ko || '') + ' · ' + (m.used || 0) + '/' + m.limit;
     else $('who').innerHTML = '<a href="' + API + '/#login">로그인</a>하면 파일 올리기·문서 작성 · 안내 ' + (m.used || 0) + '/' + (m.limit || 10);
   }
-  function loadMe() { return api('/api/ai/dock/me').then(function (r) { state.me = r.ok ? r : {}; setWho(); dekaShow(); }); }
+  function loadMe() { return api('/api/ai/dock/me').then(function (r) {
+    var was = ((state.me || {}).user || {}).id || null;
+    state.me = r.ok ? r : {};
+    var now = ((state.me || {}).user || {}).id || null;
+    if (was !== now) { TOOLS = null; if (state.tab === 'tools') toolsLoad(); }   // 떠나지 않고 로그인하는 화면이 있다(12-13 알파언니 🟠2)
+    setWho(); dekaShow();
+  }); }
   loadMe();
   // 11-08: 「누구인지」를 페이지 처음 열 때만 보면, 그 자리에서 로그인하는 화면(햇소자·그룹웨어·인사…)에선 로그인 뒤에도 손님으로 남는다.
   //   로그인·로그아웃·2단계 요청이 끝난 뒤, 주소(#) 바뀔 때, 창으로 돌아올 때 다시 확인한다(2초에 한 번까지).
@@ -296,8 +310,10 @@
     state.tab = t;
     Array.prototype.forEach.call(root.querySelectorAll('.tab[data-t]'), function (b) { b.classList.toggle('on', b.getAttribute('data-t') === t); });
     $('vChat').style.display = t === 'chat' ? '' : 'none'; $('vDoc').style.display = t === 'doc' ? '' : 'none'; $('vList').style.display = t === 'list' ? '' : 'none';
+    $('vTools').style.display = t === 'tools' ? '' : 'none';
     $('vDeka').style.display = t === 'deka' ? '' : 'none'; if (t === 'deka') { host.setAttribute('data-deka', ''); dekaFrame(); } else host.removeAttribute('data-deka');
     if (t === 'list') loadList();
+    if (t === 'tools') toolsLoad();
     open(true);
   }
   function addMsg(cls, html) { var d = document.createElement('div'); d.className = 'm ' + cls; d.innerHTML = html; $('msgs').appendChild(d); $('panel').scrollTop = $('panel').scrollHeight; return d; }
@@ -336,11 +352,16 @@
   }
   function card(cls, html) { var d = document.createElement('div'); d.className = 'card ' + cls; d.innerHTML = html; $('msgs').appendChild(d); $('panel').scrollTop = $('panel').scrollHeight; return d; }
   // 11-01 알파언니 🟠7: 「/#…」 은 첫 화면 주소 — 하위 앱(gw·work·hr·talk…)에 붙은 상담창에서는 sakyowon.co.kr 로
-  function hubUrl(u) { u = String(u || ''); return (u.charAt(0) === '/' && u.charAt(1) !== '/' && /\.sakyowon\.co\.kr$/.test(location.hostname) && location.hostname !== 'www.sakyowon.co.kr') ? API + u : u; }
-  function screenLink(r) { return r.screen ? ' <a href="' + esc(hubUrl(r.screen)) + '" target="_blank">화면으로 열기 ↗</a>' : ''; }
+  function hubUrl(u) {
+    u = String(u || '');
+    if (!/^(https?:\/\/|\/(?!\/)|#)/.test(u)) return '';   // javascript: · //남의도메인 은 단추에 싣지 않는다(12-13 알파언니 🟡3)
+    return (u.charAt(0) === '/' && /\.sakyowon\.co\.kr$/.test(location.hostname) && location.hostname !== 'www.sakyowon.co.kr') ? API + u : u;
+  }
+  function screenLink(r) { var u = hubUrl(r.screen); return u ? ' <a href="' + esc(u) + '" target="_blank">화면으로 열기 ↗</a>' : ''; }
   function showResult(r) {
     if (r.open) {   // 화면 열기 도구(AX 🟠12): 링크를 보여 주고 바로 연다
       var to = hubUrl(r.open);
+      if (!to) { card('r-read', '<h4>➡️ ' + esc(r.text || '') + '</h4><div class="note">열 수 없는 주소입니다.</div>'); return; }
       card('r-read', '<h4>➡️ ' + esc(r.text || '') + '</h4><div class="btns"><a class="opt" href="' + esc(to) + '">지금 열기</a></div>');
       setTimeout(function () { try { location.href = to; } catch (e) {} }, 700);
       return;
@@ -538,6 +559,72 @@
       });
     });
   }
+  // ── 📋 할 수 있는 일 (2026-12-13) ─────────────────────────────────────────
+  // 손으로 적는 목록이 없다. 서버 도구대장에서 **그 사람 권한 안의 것만** 받아 묶음별로 그린다.
+  // 누르면 입력칸에 들어가고, 보내면 기존 실행기(plan → 확인 카드 → run)가 그대로 받는다.
+  var TOOLS = null;
+  function toolsLoad() {
+    if (TOOLS) { toolsDraw(); return; }
+    $('tlist').innerHTML = '<div class="note">불러오는 중…</div>';
+    // api() 는 끝에 .catch 가 있어 실패해도 reject 하지 않는다 — 두 번째 인자로 받으려 하면 죽은 코드가 된다(12-13 알파언니 🟠1)
+    api('/api/ai/exec/tools').then(function (r) {
+      if (!r || !r.ok) {   // 실패를 캐시하면 다시 열어도 재시도하지 않고 「권한 없음」 화면에 갇힌다
+        TOOLS = null;
+        $('tlist').innerHTML = '<div class="note">목록을 불러오지 못했습니다. 탭을 다시 열면 한 번 더 시도합니다.</div>';
+        $('tnote').textContent = '';
+        return;
+      }
+      TOOLS = r; toolsDraw();
+    });
+  }
+  function toolsDraw() {
+    if (!TOOLS) return;
+    var q = ($('tq').value || '').trim(), ql = q.toLowerCase();
+    var all = TOOLS.items || [];
+    var items = all.filter(function (t) {
+      if (!q) return true;
+      return ((t.name || '') + ' ' + (t.desc || '') + ' ' + (t.area || '') + ' ' + (t.examples || []).join(' ')).toLowerCase().indexOf(ql) >= 0;
+    });
+    var by = {}, order = [];
+    items.forEach(function (t) { var a = t.area || '그 밖'; if (!by[a]) { by[a] = []; order.push(a); } by[a].push(t); });
+    var html = order.map(function (a, i) {
+      return '<details class="tg"' + ((q || i === 0) ? ' open' : '') + '><summary>' + esc(a) + ' <span class="note">(' + by[a].length + ')</span></summary>' +
+        by[a].map(function (t) {
+          var ex = (t.examples || [])[0] || t.name;
+          var go = hubUrl(t.screen);   // 걸러진 주소는 빈 문자열 — 단추를 그리지 않는다
+          return '<div class="trow">' +
+            '<button class="tnm" data-put="' + esc(ex) + '" title="' + esc(t.desc || '') + '">' + esc(t.name) +
+              (t.risk && t.risk !== 'read' ? '<span class="rk">확인 후 실행</span>' : '') + '</button>' +
+            (go ? '<button class="tbt" data-go="' + esc(go) + '" title="그 화면으로 가기">→</button>' : '') +
+            '<button class="tbt" data-copy="' + esc(ex) + '" title="이 말을 복사">📋</button>' +
+            '</div>';
+        }).join('') + '</details>';
+    }).join('');
+    if (!all.length) html = '<div class="note">지금 등급에서 바로 시킬 수 있는 일이 아직 없습니다.</div>';
+    else if (!items.length) html = '<div class="note">「' + esc(q) + '」에 맞는 것이 없습니다.</div>';
+    // 비로그인은 서버가 「화면 열기」 한 가지만 준다 — 목록이 비어 보이지 않게 로그인 길을 함께 보인다
+    if (!TOOLS.me) html += '<div class="note" style="margin-top:8px"><a href="' + API + '/#login">로그인</a>하시면 문서 만들기·자료 읽기·대장 넣기까지 쓸 수 있습니다.</div>';
+    var lk = (TOOLS.locked || []).length;
+    if (lk && !q) html += '<div class="note" style="margin-top:8px">🔒 권한이 더 있으면 쓸 수 있는 일 ' + lk + '가지가 더 있습니다 — 내 정보에서 권한을 신청하실 수 있습니다.</div>';
+    $('tlist').innerHTML = html;
+    $('tnote').innerHTML = all.length ? '누르면 입력칸에 들어갑니다. 고쳐서 보내셔도 됩니다. 바꾸는 일은 보내기 전에 한 번 더 확인합니다.' : '';
+  }
+  $('tq').addEventListener('input', function () { toolsDraw(); });
+  $('tlist').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-put],button[data-copy],button[data-go]') : null;
+    if (!b) return;
+    var go = b.getAttribute('data-go');
+    if (go) { try { window.open(go, '_blank', 'noopener'); } catch (x) { location.href = go; } return; }
+    var cp = b.getAttribute('data-copy');
+    if (cp) {
+      if (navigator.clipboard) navigator.clipboard.writeText(cp).then(function () { $('tnote').textContent = '복사했습니다.'; }, function () { $('tnote').textContent = '이 브라우저에서는 복사를 쓸 수 없습니다.'; });
+      else $('tnote').textContent = '이 브라우저에서는 복사를 쓸 수 없습니다.';
+      return;
+    }
+    var put = b.getAttribute('data-put');
+    if (put) { tab('chat'); $('q').value = put; $('q').focus(); }
+  });
+
   function loadList() {
     $('list').innerHTML = '<div class="note">불러오는 중…</div>';
     api('/api/ai/dock/threads').then(function (r) {
