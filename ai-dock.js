@@ -656,6 +656,17 @@
                   mode: function (m, el) { want = { m: m || 'auto', el: el || null }; applyMode(); },
                   openThread: function (id) { return openThread(id); },
                   fabShow: function (on) { if (host.getAttribute('data-mode') === 'inline') { if (on) host.setAttribute('data-fabshow', ''); else host.removeAttribute('data-fabshow'); } } };
+  /* 12-13 이사장 지시(순서 1 — 쓸 자리 열기): 사이트는 빈 자리 하나만 두면 된다.
+     <div id="skai-here"></div> 를 본문에 넣으면 거기에 상담창이 뜬다. JS 를 부르지 않아도 된다.
+     11-18 지시 그대로 — 자리가 없는 화면에는 아무것도 그리지 않는다. SPA 는 화면을 바꿀 때 자리가 생기므로 그때도 본다. */
+  function 자리찾기() {
+    var el = document.getElementById('skai-here');
+    if (el && !el.getAttribute('data-skai-on')) { el.setAttribute('data-skai-on', '1'); window.skai.mode('inline', el); }
+  }
+  자리찾기();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', 자리찾기);
+  window.addEventListener('hashchange', function () { setTimeout(자리찾기, 60); });
+
   $('fab').addEventListener('click', function () {
     if (host.getAttribute('data-mode') === 'inline') { try { host.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { host.scrollIntoView(); } setTimeout(function () { $('q').focus(); }, 250); return; }
     setSheet(true); if ($('msgs').children.length) open(true);
