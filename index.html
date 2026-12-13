@@ -780,7 +780,7 @@ svg.ic.s{width:17px;height:17px}
           <div class="recent" id="recent" hidden><div class="rh">최근 대화</div><ul id="recentList"></ul></div>
         </section>
         <section class="u2" id="myBox" aria-label="내 정보와 이용료"></section>
-        <section class="u2" id="aiKeyBox" aria-label="내 AI 연결" hidden></section>   <!-- 12-13: 직원·관리자만. 팀 계정을 직원 전용 에이전트로 바꾸는 열쇠 -->
+        <section class="u2" id="aiKeyBox" aria-label="내 AI 연결" hidden></section>   <!-- 12-13: 로그인한 회원 누구나. 도구는 서버가 등급만큼만 준다 -->
         <section aria-labelledby="dashT">
           <div class="secT"><h2 id="dashT">대시보드</h2><a href="#/custom" class="btn sm" id="dashCustom">🎨 내 페이지 꾸미기</a></div>
           <div class="dgrid" id="dash"></div>
@@ -1955,7 +1955,7 @@ $('#joinResumeX').addEventListener('click', () => { stashSet(null); renderResume
    지우기·보내기·권한 바꾸기는 에이전트에 없다(되돌릴 수 없거나 밖으로 나간다) — 그건 화면에서 사람이 한다 */
 async function renderAiKeys(newKey) {
   const box = $('#aiKeyBox'); if (!box) return;
-  if (!me || (RANK[me.role] || 0) < RANK.staff) { box.hidden = true; box.innerHTML = ''; return; }
+  if (!me) { box.hidden = true; box.innerHTML = ''; return; }   // 12-13 공용화: 승인된 회원 누구나. 도구는 서버가 등급만큼만 준다
   box.hidden = false;
   const head = `<div class="secT"><h2>내 AI 연결</h2><p class="sub">내 AI(클로드 등)에 열쇠를 넣으면 사교원 기능을 <b>내 권한만큼</b> 시킬 수 있습니다. 지우기·보내기·권한 바꾸기는 들어 있지 않습니다.</p></div>`;
   if (!box.innerHTML) box.innerHTML = head + `<div class="card"><p class="sub">불러오는 중…</p></div>`;
@@ -1970,7 +1970,7 @@ async function renderAiKeys(newKey) {
         <p class="note" style="margin-top:6px">단톡방·메모에 적지 마시고 AI 설정에만 넣으세요. 남이 보았으면 지우고 새로 만드세요.</p></div>` : '')
     + `<div class="card"><h3 style="margin:0 0 6px">붙이는 법</h3>
         <p class="sub" style="margin:0">클로드 데스크탑 앱 → 설정 → 커넥터 → 사용자 지정 커넥터 추가 → 주소에 아래를 넣고 열쇠를 붙입니다.</p>
-        <pre style="white-space:pre-wrap;word-break:break-all;margin:8px 0 0;user-select:all">${esc(d.endpoint || 'https://sakyowon.co.kr/api/mcp/staff')}</pre>
+        <pre style="white-space:pre-wrap;word-break:break-all;margin:8px 0 0;user-select:all">${esc(d.endpoint || 'https://sakyowon.co.kr/api/mcp/sakyowon')}</pre>
         <p class="note" style="margin-top:6px">붙는 순간 그 AI 가 쓸 수 있는 기능 목록과 사용법을 스스로 받습니다. 따로 가르치지 않으셔도 됩니다.</p></div>
       <div class="card"><h3 style="margin:0 0 6px">내 열쇠 <small class="note">${(d.items || []).length}/${+d.max || 3}</small></h3>
         ${목록 ? `<ul class="mbl" style="margin:0">${목록}</ul>` : '<p class="sub" style="margin:0">아직 열쇠가 없습니다.</p>'}
