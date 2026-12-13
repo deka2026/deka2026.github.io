@@ -780,6 +780,7 @@ svg.ic.s{width:17px;height:17px}
           <div class="recent" id="recent" hidden><div class="rh">최근 대화</div><ul id="recentList"></ul></div>
         </section>
         <section class="u2" id="myBox" aria-label="내 정보와 이용료"></section>
+        <section class="u2" id="aiKeyBox" aria-label="내 AI 연결" hidden></section>   <!-- 12-13: 직원·관리자만. 팀 계정을 직원 전용 에이전트로 바꾸는 열쇠 -->
         <section aria-labelledby="dashT">
           <div class="secT"><h2 id="dashT">대시보드</h2><a href="#/custom" class="btn sm" id="dashCustom">🎨 내 페이지 꾸미기</a></div>
           <div class="dgrid" id="dash"></div>
@@ -1949,8 +1950,54 @@ function loadApplyN() {
 }
 function renderResume() { const b = $('#joinResume'); if (!b) return; b.hidden = !(stashGet() && !preview); const w = $('#joinResumeWhen'); if (w) w.textContent = (applyShut() && !(me && me.role === 'admin')) ? `유료 서비스 신청은 ${openWhen()}. ` : ''; if (!PLANS) loadPlans().then(() => { if (onHome()) renderResume(); }); }
 $('#joinResumeX').addEventListener('click', () => { stashSet(null); renderResume(); });
+/* ── 내 AI 연결(직원·관리자) — 12-13 이사장 지시: 클로드 팀 계정을 직원 전용 에이전트로 바꾼다.
+   열쇠를 내 AI(클로드 데스크탑 등)에 넣으면 사교원 기능을 내 권한만큼 쓴다. 창구 /api/my/staff-keys · MCP /api/mcp/staff
+   지우기·보내기·권한 바꾸기는 에이전트에 없다(되돌릴 수 없거나 밖으로 나간다) — 그건 화면에서 사람이 한다 */
+async function renderAiKeys(newKey) {
+  const box = $('#aiKeyBox'); if (!box) return;
+  if (!me || (RANK[me.role] || 0) < RANK.staff) { box.hidden = true; box.innerHTML = ''; return; }
+  box.hidden = false;
+  const head = `<div class="secT"><h2>내 AI 연결</h2><p class="sub">내 AI(클로드 등)에 열쇠를 넣으면 사교원 기능을 <b>내 권한만큼</b> 시킬 수 있습니다. 지우기·보내기·권한 바꾸기는 들어 있지 않습니다.</p></div>`;
+  if (!box.innerHTML) box.innerHTML = head + `<div class="card"><p class="sub">불러오는 중…</p></div>`;
+  const d = await api('/api/my/staff-keys');
+  if (!d.ok) { box.innerHTML = head + `<div class="card"><p class="sub">${esc(errText(d))}</p></div>`; return; }
+  const 목록 = (d.items || []).map(k => `<li style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)">
+      <span>${esc(k.name)} <small class="note">${esc(k.scopes === 'read' ? '읽기만' : '읽기·쓰기')} · 만든 날 ${esc((k.created_at || '').slice(0, 10))} · 마지막 쓴 날 ${esc((k.last_used || '—').slice(0, 10))}</small></span>
+      <button type="button" class="btn sm" data-aikdel="${+k.id}">지우기</button></li>`).join('');
+  box.innerHTML = head
+    + (newKey ? `<div class="card" style="border-color:var(--gold)"><b>새 열쇠 — 지금 한 번만 보입니다. 옮겨 적어 두세요.</b>
+        <pre style="white-space:pre-wrap;word-break:break-all;user-select:all;margin:8px 0 0">${esc(newKey)}</pre>
+        <p class="note" style="margin-top:6px">단톡방·메모에 적지 마시고 AI 설정에만 넣으세요. 남이 보았으면 지우고 새로 만드세요.</p></div>` : '')
+    + `<div class="card"><h3 style="margin:0 0 6px">붙이는 법</h3>
+        <p class="sub" style="margin:0">클로드 데스크탑 앱 → 설정 → 커넥터 → 사용자 지정 커넥터 추가 → 주소에 아래를 넣고 열쇠를 붙입니다.</p>
+        <pre style="white-space:pre-wrap;word-break:break-all;margin:8px 0 0;user-select:all">${esc(d.endpoint || 'https://sakyowon.co.kr/api/mcp/staff')}</pre>
+        <p class="note" style="margin-top:6px">붙는 순간 그 AI 가 쓸 수 있는 기능 목록과 사용법을 스스로 받습니다. 따로 가르치지 않으셔도 됩니다.</p></div>
+      <div class="card"><h3 style="margin:0 0 6px">내 열쇠 <small class="note">${(d.items || []).length}/${+d.max || 3}</small></h3>
+        ${목록 ? `<ul class="mbl" style="margin:0">${목록}</ul>` : '<p class="sub" style="margin:0">아직 열쇠가 없습니다.</p>'}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px">
+          <input id="aikName" maxlength="40" placeholder="열쇠 이름(예: 내 클로드)" style="max-width:220px">
+          <label class="note"><input type="checkbox" id="aikWrite"> 쓰기도 허용(결재 올리기·문서 저장 등)</label>
+          <button type="button" class="btn p sm" id="aikNew">열쇠 만들기</button></div>
+        <p class="note" style="margin-top:8px">누가 언제 무슨 기능을 불렀는지 90일 동안 남습니다. 그만두거나 등급이 바뀌면 열쇠는 저절로 끊깁니다.</p></div>`;
+}
+document.addEventListener('click', async e => {
+  const del = e.target.closest('[data-aikdel]'), nw = e.target.closest('#aikNew');
+  if (del) {
+    if (!confirm('이 열쇠를 지울까요? 그 열쇠를 쓰던 AI 는 바로 끊깁니다.')) return;
+    await api('/api/my/staff-keys/' + (+del.dataset.aikdel), { method: 'DELETE' });
+    renderAiKeys();
+  } else if (nw) {
+    const n = $('#aikName'), w = $('#aikWrite');
+    nw.disabled = true;
+    const d = await api('/api/my/staff-keys', { method: 'POST', body: { name: (n && n.value) || '내 AI', scopes: (w && w.checked) ? ['read', 'write'] : ['read'] } });
+    nw.disabled = false;
+    if (!d.ok) { const b = $('#aiKeyBox'); if (b) b.insertAdjacentHTML('beforeend', `<p class="note" style="color:var(--bad)">${esc(d.error === 'too_many' ? '열쇠는 3개까지 만들 수 있습니다. 쓰지 않는 것을 지우고 다시 만드세요.' : errText(d))}</p>`); return; }
+    renderAiKeys(d.key);
+  }
+});
+
 function renderHome() {
-  renderTfBanner(); renderResume(); renderGreet(); renderMyBox();
+  renderTfBanner(); renderResume(); renderGreet(); renderMyBox(); renderAiKeys();
   renderDash(); renderQuick(); renderNotices(); renderRecent();
   if (!preview) loadMB().then(() => { if (onHome()) { renderGreet(); renderMyBox(); renderSideHome(); } });
 }
