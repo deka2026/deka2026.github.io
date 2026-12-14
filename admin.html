@@ -615,7 +615,7 @@ async function checkTempPassword() {
 /* ── 사이트 관리 탭 ── */
 const SITES = [
   { name: '사교원 홈페이지', desc: '소개 · 연구실 · 교육 · 쇼핑 · 문의 — 홈페이지 관리자(회계·세무·인사·자산·가족 메신저)',
-    url: 'https://home.sakyowon.co.kr/', repo: 'haeory-cyber/sakyowon-site', adminUrl: 'https://home.sakyowon.co.kr/#/admin' },
+    url: 'https://home.sakyowon.co.kr/', repo: 'deka2026/sakyowon-site', adminUrl: 'https://home.sakyowon.co.kr/#/admin' },
   { name: '사교원 허브', desc: '통합 첫 화면 — 메뉴 트리·AI 대화창·통합 계정 (sakyowon.co.kr)',
     url: 'https://sakyowon.co.kr/', repo: 'deka2026/deka2026.github.io' },
   { name: '연대지능활동가 아카데미', desc: '실습 15단계 · 학습 7단계 · 지식 검증 게임',
@@ -684,7 +684,8 @@ function loadSites() {
     }
     // 최근 커밋 (GitHub 공개 API) — 서버에서만 사는 앱(저장소 없음)은 건너뛴다
     if (!s.repo) { commitEl.textContent = '서버 앱 — 변경 이력은 서버 기록으로'; return; }
-    fetch(`https://api.github.com/repos/${s.repo}/commits?per_page=1`)
+    // 12-14: 비공개 레포는 브라우저가 익명으로 못 읽는다(404) — 서버가 gh 로 읽어 준다
+    fetch(`/api/admin/repo-commit?repo=${encodeURIComponent(s.repo)}`, { credentials: 'same-origin' })
       .then(r => r.ok ? r.json() : Promise.reject())
       .then(j => {
         const c = j && j[0] && j[0].commit;

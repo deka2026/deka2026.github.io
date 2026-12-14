@@ -971,7 +971,7 @@ body.hs-in .hs-login-only{display:none!important;}
       <p class="hero-sub">
         햇소자는 후보지 진단·주민동의·신청서부터 조합 설립, 발전소 정산·배당,
         마을식당·점빵 같은 파생사업까지 — 마을협동조합의 전 생애주기를
-        표준화·자동화하는 통합 운영 플랫폼입니다. 상업발전 전에는 전면 무료이고, 2026년 12월까지는 모든 회원이 무료입니다.
+        표준화·자동화하는 통합 운영 플랫폼입니다. 상업발전 전에는 전면 무료이고, <span class="hs-free-until">2026년 12월</span>까지는 모든 회원이 무료입니다.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary btn-lg btn-pill-gold" href="#/pub/diagnose">무료 자가진단·수익 계산</a>
@@ -1473,7 +1473,7 @@ body.hs-in .hs-login-only{display:none!important;}
       <details open>
         <summary>플랫폼 이용료가 있나요?</summary>
         <div class="faq-body">
-          <strong>2026년 12월까지는 모든 회원이 무료 시범</strong>이고, 요금은 2027년 1월부터 받습니다. 그 뒤에도 <strong>상업발전 전에는 무료</strong>이고, 상업운전을 시작한 다음 달부터 기본 이용료(협동조합 월 20,000원, 연합회 단위조합 5·10·20곳 이내 월 45,000·90,000·135,000원, 컨설턴트 월 25,000원, 부가세 별도)가 붙습니다.
+          <strong><span class="hs-free-until">2026년 12월</span>까지는 모든 회원이 무료 시범</strong>이고, 요금은 <span class="hs-bill-from">2027년 1월</span>부터 받습니다. 그 뒤에도 <strong>상업발전 전에는 무료</strong>이고, 상업운전을 시작한 다음 달부터 기본 이용료(협동조합 월 20,000원, 연합회 단위조합 5·10·20곳 이내 월 45,000·90,000·135,000원, 컨설턴트 월 25,000원, 부가세 별도)가 붙습니다.
           AI 상담·문서 생성·서류 검토는 기본에 들어 있고, 활동 영상 만들기만 관리하는 조합 수에 따라 월 10,000·20,000·30,000원(부가세 별도)을 더합니다. 자세한 값과 계산은 <a href="#/pub/pricing">요금 안내</a>를 보세요.
         </div>
       </details>
@@ -1539,7 +1539,7 @@ body.hs-in .hs-login-only{display:none!important;}
     <div id="prcBody"></div>
     <details class="card prc-rule"><summary>요금 규칙 자세히 (무료 시범·상업발전 전 무료·결제)</summary>
       <ul>
-        <li><strong>요금은 2027년 1월부터 받습니다.</strong> 2026년 12월까지는 모든 회원이 무료 시범으로 씁니다.</li>
+        <li><strong>요금은 <span class="hs-bill-from">2027년 1월</span>부터 받습니다.</strong> <span class="hs-free-until">2026년 12월</span>까지는 모든 회원이 무료 시범으로 씁니다.</li>
         <li><strong>상업발전 전에는 모든 메뉴가 무료</strong>입니다. 2027년 1월 이후에도 요금은 상업운전을 시작한 다음 달부터 붙습니다.</li>
         <li>요금은 <strong>월 단위</strong>이고 위 큰 숫자는 부가세 별도 값입니다(내는 값은 부가세 포함). 1년치를 한 번에 내시면 10개월 값으로 12개월을 씁니다.</li>
         <li>한 달 한도를 넘으면 추가 묶음을 사서 이어 쓰고, 다음 달 1일에 한도가 다시 채워집니다.</li>
@@ -3346,7 +3346,23 @@ function navigate(){
   }
   updateConvenienceUI(scope, page || 'dashboard');
   renderRoleNav();   // 상단 등급 메뉴의 현재 위치 표시 갱신
+  요금날짜반영();
   window.scrollTo({top:0, behavior:'instant'});
+}
+/* 12-14: 무료 시범 기간 문구의 날짜는 서버(/api/membership/plans 의 billing_from)에서 받아 쓴다 —
+   이사장님이 요금 시작일을 바꾸면 화면 문구가 따라간다. 정적 글자는 지금 값과 같아 평소엔 화면 변화가 없다. */
+let _빌링시작 = null;
+function 요금날짜반영(){
+  if(!_빌링시작) return;
+  const m = /^(\d{4})-(\d{2})$/.exec(_빌링시작); if(!m) return;
+  const y = +m[1], mo = +m[2];
+  const 앞 = mo === 1 ? `${y-1}년 12월` : `${y}년 ${mo-1}월`;
+  document.querySelectorAll('.hs-free-until').forEach(e => { e.textContent = 앞; });
+  document.querySelectorAll('.hs-bill-from').forEach(e => { e.textContent = `${y}년 ${mo}월`; });
+}
+if(typeof REAL_API === 'undefined' || REAL_API){
+  fetch('/api/membership/plans', {credentials:'same-origin'}).then(r => r.json())
+    .then(d => { if(d && d.ok && d.billing_from){ _빌링시작 = d.billing_from; 요금날짜반영(); } }).catch(() => {});
 }
 window.addEventListener('hashchange', navigate);
 
