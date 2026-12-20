@@ -4,3 +4,5 @@ Disallow: /staff/
 Disallow: /bjj/
 
 Sitemap: https://sakyowon.co.kr/sitemap.xml
+
+Sitemap: https://sakyowon.co.kr/sakyowon-wiki/sitemap.xml

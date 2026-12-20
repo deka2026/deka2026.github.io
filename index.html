@@ -20,7 +20,9 @@ try{var _h=location.hash||'';if(localStorage.getItem('sk_in')==='1'&&!/^#\/(map|
   "@context": "https://schema.org",
   "@type": "Organization",
   "name": "사회혁신교육원사회적협동조합",
-  "alternateName": ["사교원", "사회혁신교육원", "사회혁신교육원 사회적협동조합", "Sakyowon"],
+  "alternateName": ["사교원", "사회혁신교육원", "사회혁신교육원 사회적협동조합", "Social Innovation Platform", "Sakyowon"],
+  "foundingDate": "2017",
+  "description": "지역의 협동조합·연합회·의원실·활동가를 잇는 로컬리스트 플랫폼. 사회적경제·주민자치 연구용역, 어촌신활력 앵커조직 운영, 햇빛소득마을(주민참여형 재생에너지) 컨설팅, 지방의회 의정지원, AI 활동가 교육을 합니다.",
   "url": "https://sakyowon.co.kr/",
   "logo": "https://sakyowon.co.kr/icon-512.png",
   "address": {
@@ -30,11 +32,12 @@ try{var _h=location.hash||'';if(localStorage.getItem('sk_in')==='1'&&!/^#\/(map|
     "addressCountry": "KR"
   },
   "taxID": "397-82-00424",
-  "knowsAbout": ["교육", "컨설팅", "IT"],
+  "knowsAbout": ["사회적경제", "사회적협동조합", "주민자치", "어촌신활력증진사업", "햇빛소득마을", "주민참여형 재생에너지", "지방의회 의정지원", "AI 활동가 교육", "지역재생"],
   "areaServed": ["전남광주통합특별시", "전북특별자치도"],
   "sameAs": [
     "https://www.instagram.com/sakyowon/",
-    "https://home.sakyowon.co.kr"
+    "https://home.sakyowon.co.kr",
+    "https://sakyowon.co.kr/sakyowon-wiki/"
   ]
 }
 </script>
@@ -704,6 +707,12 @@ svg.ic.s{width:17px;height:17px}
 <style id="sk-login-unify">/* U-02 로그인 창 모양 맞추기 2026-12-06 데카 — 통합사이트 토큰(크림·Pretendard·사교원 원형 로고·#2c5842), 서비스 색은 윗줄 3px. 로그인 상자 선택자에만, 동작은 그대로 */
 #vLogin::before{content:"사교원";display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#4a6741;color:#faf6ec;font-family:Georgia,"Noto Serif KR",serif;font-weight:700;font-size:13px;letter-spacing:-.3px;margin:0 0 12px}
 #authModal .modal{border-top:3px solid #2c5842}
+/* 12-21 첫 화면 진단 고침: 해 온 일·이용료 접기·작은 글씨와 누르는 곳 */
+.u2 .done{text-align:left}.u2 .done p{margin:0 0 10px;line-height:1.75}.u2 .done ul{margin:0 0 10px 1.1em;display:grid;gap:6px;line-height:1.7}.u2 .done .more{margin:0;color:var(--mute)}
+.u2 .pcard .pdet{margin-top:8px}.u2 .pcard .pdet summary{cursor:pointer;color:var(--g9);font-weight:600;min-height:44px;display:flex;align-items:center}
+.u2 .mxhint{display:none;margin:0 0 6px;color:var(--mute);font-size:.95rem}
+footer{font-size:.9rem}
+@media(max-width:760px){html{font-size:16px}#topnav a{font-size:.8rem}.u2 .mxhint{display:block}footer a{display:inline-flex;align-items:center;min-height:44px}footer .fs button{min-width:44px;min-height:44px}}
 </style>
 </head>
 <body>
@@ -1654,7 +1663,7 @@ const MX = [['사이트 소개·문의·공개 자료', '●', '●', '●', '�
   ['그룹웨어(머리 단추)', '●', '●', '—', '—', '—', '—', '—', '—'],
   ['관리(회원·납부·발송)', '●', '체크권한', '—', '—', '—', '—', '—', '—']];
 function pcard(c, i, n, sub, price, tag, lines, extra) {
-  return `<article class="card pcard ${c}"><div class="pn"><span class="bub">${ic(i)}</span><span><b>${esc(n)}</b><small>${esc(sub)}</small></span></div>${price}${tag ? `<div>${tag}</div>` : ''}<ul>${lines.map(l => `<li>${ic('check', 's')}<span>${l}</span></li>`).join('')}</ul>${extra || ''}</article>`;
+  return `<article class="card pcard ${c}"><div class="pn"><span class="bub">${ic(i)}</span><span><b>${esc(n)}</b><small>${esc(sub)}</small></span></div>${price}${tag ? `<div>${tag}</div>` : ''}<details class="pdet"><summary>포함 내용 보기</summary><ul>${lines.map(l => `<li>${ic('check', 's')}<span>${l}</span></li>`).join('')}</ul></details>${extra || ''}</article>`;
 }
 function priceHTML() {
   if (!PLANS) return `<div class="pwait" id="priceWait">이용료를 불러오는 중…</div>`;
@@ -1710,10 +1719,17 @@ function startHTML() {
     `<div class="card feat"><div class="row">${feat('c-hat', 'sun', '조합 운영')}${feat('c-pol', 'doc', '의정지원')}${feat('c-aca', 'book', '아카데미')}${feat('c-g', 'chat', 'AI 대화창')}${feat('c-rs', 'folder', '내 폴더')}</div><h3>무엇을 하나요</h3><p>업무와 배움을 한곳에서 합니다.<br>선택한 서비스만 내 사이트에 정렬할 수 있습니다.</p></div>` +
     `<div class="card feat"><div class="row">${feat('c-g', 'key', '한 계정')}${feat('c-team', 'list', '고른 메뉴만')}${feat('c-fld', 'server', '자체 서버 보관')}${feat('c-pol', 'shield', '개인정보 가림')}</div><h3>무엇이 다른가요</h3><p>자료는 사교원 서버에, AI 는 개인정보를 가린 뒤 처리합니다.<br>자신의 AI 를 연결하여 사용할 수 있습니다.</p></div>` +
     `</div></section></div>` +
+    `<div class="uw"><section class="usec" aria-labelledby="hDone"><div class="sech"><h2 id="hDone">사교원이 해 온 일</h2></div><div class="card done">` +
+    `<p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 만든 사회적협동조합입니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>` +
+    `<ul><li>지역 정책과 사회적경제에 관한 연구용역 26건을 수행했습니다.</li>` +
+    `<li>2023년 7월부터 완도 망남생활권 어촌신활력증진사업의 앵커조직을 맡아 마을과 함께 사업을 운영하고 있습니다.</li>` +
+    `<li>주민이 소유하고 이익을 나누는 햇빛소득마을(주민참여형 재생에너지)과 마을협동조합 설립을 컨설팅하고, 그 실무를 돕는 햇소자 플랫폼을 만들었습니다.</li>` +
+    `<li>지방의회 의원실의 정책 업무를 돕는 의정지원시스템과, 지역 활동가가 AI를 업무에 쓰도록 돕는 연대지능활동가 아카데미를 운영합니다.</li></ul>` +
+    `<p class="more"><a href="https://home.sakyowon.co.kr/">사교원 홈페이지에서 더 보기 ↗</a> · <a href="sakyowon-wiki/">사교원 위키</a></p></div></section></div>` +
     `<div class="band"><div class="uw"><section class="usec" aria-labelledby="hSvc"><div class="sech"><h2 id="hSvc">회원서비스</h2><p>필요한 것만 고르세요.</p></div>${svcCards()}</section></div></div>` +
     `<div class="uw"><section class="usec" aria-labelledby="hPrice"><div class="sech"><h2 id="hPrice">회원 등급과 이용료</h2><p>등급은 ${isStaffView() ? '여덟' : '여섯'} 가지이고, 고른 서비스에 따라 이용료가 정해집니다.</p></div><div id="priceBox">${priceHTML()}</div></section></div>` +
     `<div class="band"><div class="uw"><section class="usec" aria-labelledby="hMx"><div class="sech"><h2 id="hMx">회원별 이용 메뉴</h2><p>● 이용 가능 · <span class="mxopt">선택</span> 골라서 이용료를 내면 열림</p></div>` +
-    `<div class="scroll mx"><table id="mxTable"><thead><tr><th scope="col">메뉴</th>${MX_HEAD.slice(MX_HIDE).map(x => `<th scope="col" class="c">${x}</th>`).join('')}</tr></thead><tbody>${MX.filter(r => r.slice(1 + MX_HIDE).some(v => v !== '—')).map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1 + MX_HIDE).map(cell).join('')}</tr>`).join('')}</tbody></table></div>` +
+    `<p class="mxhint">표가 화면보다 넓으면 옆으로 밀어 나머지 회원을 보세요 →</p><div class="scroll mx"><table id="mxTable"><thead><tr><th scope="col">메뉴</th>${MX_HEAD.slice(MX_HIDE).map(x => `<th scope="col" class="c">${x}</th>`).join('')}</tr></thead><tbody>${MX.filter(r => r.slice(1 + MX_HIDE).some(v => v !== '—')).map(r => `<tr><th scope="row">${r[0]}</th>${r.slice(1 + MX_HIDE).map(cell).join('')}</tr>`).join('')}</tbody></table></div>` +
     `</section></div></div>` +
     `<section class="band2" aria-labelledby="hCta">${pic('cta.jpg', '')}<div class="uw"><h2 id="hCta">지금 시작해 보세요</h2><div class="cta">${cta}</div></div></section>` +
     `<div class="uw"><div class="publinks" aria-label="공개 자료" style="padding-top:22px"><a href="${esc(itemById('about').h)}">사교원 소개</a><a href="${esc(itemById('disclosure').h)}">경영공시</a><a href="${esc(itemById('research').h)}">연구자료</a><a href="${esc(itemById('mangnam').h)}">현장사업 소식</a><a href="#/map">둘러보기</a></div></div>`;
