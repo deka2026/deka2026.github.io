@@ -1488,7 +1488,7 @@ async function doLogin(ui) {
     m.className = 'msg ok'; m.textContent = '비밀번호가 확인되었습니다. 2단계 인증 코드를 입력해 주세요' + (em ? ' (인증 앱 또는 이메일 코드)' : '') + '.';
     return;
   }
-  let u = r.user; if (!u) { const w = await api('/api/auth/me'); u = (w.ok && w.user) || null; }
+  let u = r.user; if (!u) { const w = await api('/api/auth/me?soft=1'); u = (w.ok && w.user) || null; }
   if (!u) { m.className = 'msg err'; m.textContent = errText(r); return; }
   ui.pending = false; $(ui.box).hidden = true; b.textContent = '로그인';
   await loggedIn(u);
@@ -1857,7 +1857,7 @@ async function loadMB() {
 }
 async function refreshMe() {            // 이용권이 바뀐 뒤 등급·services 를 다시 받는다(화면은 부르는 쪽이 다시 그린다)
   if (preview) return;
-  const r = await api('/api/auth/me');
+  const r = await api('/api/auth/me?soft=1');
   if (r.ok && r.user) { me = realMe = r.user; $('#who').innerHTML = `<b>${esc(String(me.name || me.email || me.username))}</b><span class="r"> · ${esc(tierKo(me))}</span>`; }
 }
 const SUB_KO = { apply: '승인 대기', wait_pay: '입금 대기', trial: '무료 시범', active: '이용 중', cancel: '그만둠(낸 기간까지 이용)' };
@@ -2287,7 +2287,7 @@ async function joinFinish() {
     if (J.signupStatus !== 'approved') { stashSet(picks); J.f.pw = J.f.pw2 = ''; J.busy = false; J.done = { kind: 'pending' }; return joinDraw(); }
     const l = await api('/api/auth/login', { method: 'POST', body: { email, username: email, password: f.pw || '' } });
     let u = (l.ok && l.twofa !== 'pending') ? l.user : null;
-    if (l.ok && l.twofa !== 'pending' && !u) { const w = await api('/api/auth/me'); u = (w.ok && w.user) || null; }
+    if (l.ok && l.twofa !== 'pending' && !u) { const w = await api('/api/auth/me?soft=1'); u = (w.ok && w.user) || null; }
     J.f.pw = J.f.pw2 = '';                       // 비밀번호는 더 들고 있지 않는다
     if (!u) { stashSet(picks); J.busy = false; J.done = { kind: 'needlogin', picks: picks.length }; return joinDraw(); }
     me = realMe = u; preview = null; MB = null; MB_STATE = '';
@@ -2888,7 +2888,7 @@ async function boot() {
   loadPlans();                          // 이용료(공개) — 첫 화면·가입 화면이 쓴다. 실패해도 화면은 「준비 중」으로 선다
   const lk = await api('/api/ax/lock');
   AXLOCK = !!(lk && lk.ok && lk.locked);
-  const r = await api('/api/auth/me');
+  const r = await api('/api/auth/me?soft=1');
   me = realMe = (r.ok && r.user) ? r.user : null;
   const twofaWait = !me && r.error === 'twofa_required';   // 비밀번호는 통과, 코드만 남은 세션
   if (twofaWait) LG.pending = true;
