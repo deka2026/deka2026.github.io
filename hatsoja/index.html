@@ -888,6 +888,7 @@ body.hs-in .hs-login-only{display:none!important;}
   #v-app .card{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 }
 </style>
+<style>.sk-map-box{height:440px;border-radius:12px;border:1px solid var(--line-soft,#ddd);margin:10px 0}@media(max-width:600px){.sk-map-box{height:300px}}</style>
 </head>
 <body>
 
@@ -909,6 +910,7 @@ body.hs-in .hs-login-only{display:none!important;}
       <a href="#/pub/pricing">요금</a>
       <a href="#/pub/cases">사례</a>
       <a href="#/pub/faq">FAQ</a>
+      <a href="#/pub/map">지도</a>
       <a href="#/pub/contact">상담신청</a>
       <a href="https://center.sakyowon.co.kr/" target="_blank" rel="noopener" title="시민자산육성지원센터 업무포털 — 별도 로그인 · 새 창">시민자산육성지원센터</a>
       <a href="manual.html">이용안내</a>
@@ -1315,6 +1317,23 @@ body.hs-in .hs-login-only{display:none!important;}
       <a class="btn btn-primary btn-lg" href="#/pub/join">가입 절차 보기</a>
       <a class="btn btn-outline btn-lg" href="#/pub/contact">상담 신청</a>
     </div>
+  </div>
+</section>
+
+<section class="view" id="v-pub-map">
+  <div class="wrap pub-page" style="padding-top:48px;">
+    <div class="sec-head">
+      <h1 class="serif">지도로 보기</h1>
+      <p class="sec-desc">햇빛소득마을을 이웃 마을과 함께 꾸릴 때, 누구와 손잡을 수 있는지 생활권으로 가늠해 보세요.</p>
+    </div>
+    <h2 style="margin-top:8px">우리 마을 생활권 보기</h2>
+    <p class="text-mute">지도에서 마을 위치를 누르면 걸어서 1시간(초록)과 차로 30분(파랑) 안에 닿는 범위를 그립니다. 사교원 서버의 길 찾기 엔진이 오픈스트리트맵 도로를 따라 계산하며, 누른 위치는 저장하지 않습니다.</p>
+    <div id="hsLifeMap" class="sk-map-box"></div>
+    <p id="hsLifeNote" class="text-mute" style="font-size:.9rem">지도를 확대해 마을 가까운 길 위를 눌러 주세요.</p>
+    <h2 style="margin-top:36px">전남 시군별 태양광 설비</h2>
+    <p class="text-mute">시군마다 태양광 발전설비가 얼마나 깔렸는지 색의 진하기로 보여 줍니다. 시군을 누르면 값이 나옵니다.</p>
+    <div id="hsSolarMap" class="sk-map-box"></div>
+    <p id="hsSolarLegend" class="text-mute" style="font-size:.85rem;line-height:1.7"></p>
   </div>
 </section>
 
@@ -2032,6 +2051,7 @@ const ROLE_MENUS = {
     ]],
     ['자료', [
       ['pub','diagnose','🧭','신청·진단'],
+      ['pub','map','🗺️','지도로 보기'],
       ['mem','law','⚖️','법령·인허가'],
       ['mem','stat','🗺','전남 발전 현황'],
       ['mem','library','📚','공지·자료실'],
@@ -2047,6 +2067,7 @@ const ROLE_MENUS = {
       ['pub','about','☀','사업소개'],
       ['pub','cases','🌾','사례'],
       ['pub','faq','❓','FAQ'],
+      ['pub','map','🗺️','지도로 보기'],
     ]],
     ['시작하기', [
       ['pub','diagnose','🧭','신청·진단'],
@@ -3315,6 +3336,7 @@ function navigate(){
     hsApplyRender();
     if(page === 'diagnose'){ svDiagUnit(); svRenderChecks(); svFillLawSelects(); }
     if(page === 'pricing') pricingRender();
+    if(page === 'map') hsMapInit();
     if(page === 'join') gwJoinInject();   // 12-05 초대 번호로 조합 들어가기
   } else {
     document.getElementById('pubShell').classList.remove('on');
@@ -3501,10 +3523,20 @@ function hsApplyRender(){
   document.querySelectorAll('[data-hs-apply]').forEach(function(el){ el.innerHTML = u ? hsApplyCard() : ''; });
 }
 
+/* 12-21 지도-2·4 — 공용 지도 도우미(/lib/map/sk-map.js)를 이 화면을 처음 열 때만 불러온다 */
+let _hsMapDone = false;
+function hsMapInit(){
+  if(_hsMapDone) return; _hsMapDone = true;
+  const go = () => { skMap.life(document.getElementById('hsLifeMap'), document.getElementById('hsLifeNote'));
+    skMap.choro(document.getElementById('hsSolarMap'), '/lib/map/jeonnam_solar_2024.json', '36', document.getElementById('hsSolarLegend')); };
+  if(window.skMap) return go();
+  const s = document.createElement('script'); s.src = '/lib/map/sk-map.js?v=20261221'; s.onload = go; document.head.appendChild(s);
+}
+
 /* 공개 페이지 사이드 메뉴 — 손님 메뉴(ROLE_MENUS.guest)와 같은 항목 + 안내·로그인 CTA */
 const PUB_DESC = {
   home:'플랫폼 소개와 로그인·진단 바로가기', about:'햇빛소득마을 사업의 구조와 취지', cases:'참여 마을들의 진행 사례', faq:'자주 묻는 질문과 답변', pricing:'기본 이용료 + 고른 메뉴 — 한 달 요금 계산(2027년 1월부터 적용)',
-  diagnose:'무료 자가진단 · 간이 수익 계산 · 신청서 초안', join:'신청 → 승인 → 이용 절차 안내', contact:'사업 참여·조합 설립 상담 신청', privacy:'개인정보 처리방침',
+  map:'우리 마을 생활권(걸어서 1시간·차로 30분)과 전남 시군별 태양광 설비', diagnose:'무료 자가진단 · 간이 수익 계산 · 신청서 초안', join:'신청 → 승인 → 이용 절차 안내', contact:'사업 참여·조합 설립 상담 신청', privacy:'개인정보 처리방침',
 };
 function renderPubSidebar(active){
   const box = document.getElementById('pubSidebar');
