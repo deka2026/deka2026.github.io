@@ -22,14 +22,14 @@
 - [의정지원시스템](https://talk.sakyowon.co.kr/intro): 지방의원·정책지원관 전용 의정 업무 도구
 - [망남 어촌신활력증진사업](https://vitality.sakyowon.co.kr/): 사업 안내·사업소식·성과
 - [망남마을협동조합](https://sakyowon.co.kr/mangnam-coop/)
-- [시민재생에너지 AI](https://sakyowon.co.kr/cre/)
+- [시민재생에너지 AI](https://cre.sakyowon.co.kr/)
 - [입찰정보](https://sakyowon.co.kr/bids/): 발전사업자·사교원 공고
 - [개인정보처리방침](https://sakyowon.co.kr/account-privacy.html)
 
-## 사교원 위키 (공개 지식 문서, 약 110편)
+## 사교원 위키 (공개 지식 문서, 약 100편)
 - [위키 첫 화면](https://sakyowon.co.kr/sakyowon-wiki/) · [위키 사이트맵](https://sakyowon.co.kr/sakyowon-wiki/sitemap.xml)
 - [AI와 함께 일하기 — 현장 실무에서 AI를 쓴 경험과 함정](https://sakyowon.co.kr/sakyowon-wiki/AI%EC%99%80-%ED%95%A8%EA%BB%98-%EC%9D%BC%ED%95%98%EA%B8%B0/)
-- [공동체 지원사업 우수사례 — 전국 마을·협동조합 사례 52편](https://sakyowon.co.kr/sakyowon-wiki/%EA%B3%B5%EB%8F%99%EC%B2%B4%EC%A7%80%EC%9B%90-%EC%9A%B0%EC%88%98%EC%82%AC%EB%A1%80/)
+- [공동체 지원사업 우수사례 — 전국 마을·협동조합 사례 49편](https://sakyowon.co.kr/sakyowon-wiki/%EA%B3%B5%EB%8F%99%EC%B2%B4%EC%A7%80%EC%9B%90-%EC%9A%B0%EC%88%98%EC%82%AC%EB%A1%80/)
 - [시민재생에너지 — 햇빛소득마을·시민발전 협동조합](https://sakyowon.co.kr/sakyowon-wiki/%EC%8B%9C%EB%AF%BC%EC%9E%AC%EC%83%9D%EC%97%90%EB%84%88%EC%A7%80/)
 - [시민자산과 사회연대경제](https://sakyowon.co.kr/sakyowon-wiki/%EC%8B%9C%EB%AF%BC%EC%9E%90%EC%82%B0-%EC%82%AC%ED%9A%8C%EC%97%B0%EB%8C%80%EA%B2%BD%EC%A0%9C/)
 - [시민주권과 지역정책](https://sakyowon.co.kr/sakyowon-wiki/%EC%8B%9C%EB%AF%BC%EC%A3%BC%EA%B6%8C-%EC%A7%80%EC%97%AD%EC%A0%95%EC%B1%85/)
