@@ -1623,6 +1623,7 @@ const perU = x => (x && +x.period > 1) ? (+x.period) + '개월' : '월';
 const hasPeriod = () => joinPicks().some(x => +((jProd(x.product) || {}).period || 1) > 1) || ((MB && MB.subs) || []).some(s => +s.period > 1 && ['apply', 'wait_pay', 'trial', 'active'].includes(s.status));
 const mbText = r => r.status === 429 ? ERR.rate_limited : (r.message || ERR[r.error] || '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
 function billStart(bf) { const m = /^(\d{4})-(\d{2})$/.exec(bf || ''); if (!m) return null; const y = +m[1], mo = +m[2]; return { y, m: mo, py: mo === 1 ? y - 1 : y, pm: mo === 1 ? 12 : mo - 1 }; }
+const HS_FREE = ['coop', 'fed', 'consult'];   // 12-25 이사장: 햇소자는 별도 지시가 있을 때까지 무료(기한 없음)
 function trialLine(src) { const b = (src && src.trial) ? billStart(src.billing_from) : null; return b ? `${b.py}년 ${b.pm}월까지 무료 시범` : ''; }
 const taxWord = t => t === 'exempt' ? '면세' : (t === 'vat' ? '부가세 포함' : '');
 const taxTag = t => t === 'exempt' ? '<span class="tg tex">면세</span>' : (t === 'vat' ? '<span class="tg tin">부가세 포함</span>' : '');
@@ -1710,7 +1711,7 @@ function priceHTML() {
   });
   PLANS.products.filter(p => !seen[p.product]).forEach(p => { cards += prod(p); });
   (PLANS.external || []).filter(x => !seen[x.product]).forEach(x => { cards += ext(x); });
-  return (applyShut() ? `<div class="notice" id="openNote"><b>유료 서비스 신청은 ${openWhen()}.</b> 지금은 무료이용회원으로 가입할 수 있고, 가입할 때 고른 서비스는 신청이 열리면 이어서 할 수 있습니다.</div>` : '') + (tl && b ? `<div class="notice" id="trialNote"><b>${tl}</b> — 이용료는 ${b.y}년 ${b.m}월부터 받습니다.</div>` : '') + `<div class="pgrid" id="pgrid">${cards}</div>${staffCard ? `<div class="pgrid pstaff" style="margin-top:14px;grid-auto-flow:row;grid-template-columns:minmax(0,360px)">${staffCard}</div>` : ''}` +
+  return (applyShut() ? `<div class="notice" id="openNote"><b>유료 서비스 신청은 ${openWhen()}.</b> 지금은 무료이용회원으로 가입할 수 있고, 가입할 때 고른 서비스는 신청이 열리면 이어서 할 수 있습니다.</div>` : '') + (tl && b ? `<div class="notice" id="trialNote"><b>${tl}</b> — 이용료는 ${b.y}년 ${b.m}월부터 받습니다(햇소자는 별도 안내가 있을 때까지 무료).</div>` : '') + `<div class="pgrid" id="pgrid">${cards}</div>${staffCard ? `<div class="pgrid pstaff" style="margin-top:14px;grid-auto-flow:row;grid-template-columns:minmax(0,360px)">${staffCard}</div>` : ''}` +
     `<p class="note" style="margin-top:10px">교육 서비스는 면세, 그 밖의 서비스는 부가세를 포함한 값입니다. 이용료는 이체 또는 자동이체로 냅니다.</p>`;
 }
 function startHTML() {
@@ -1930,7 +1931,7 @@ function renderMyBox() {
     const fee = live.reduce((a, s) => a + (+s.amount || 0), 0), feeM = live.filter(s => !(+s.period > 1)).reduce((a, s) => a + (+s.amount || 0), 0);
     const feeTxt = [feeM ? '월 ' + won(feeM) : ''].concat(live.filter(s => +s.period > 1).map(s => perU(s) + ' ' + won(s.amount))).filter(Boolean).join(' · ');
     const inv = (MB.invoices || []).find(i => i.status === 'wait');
-    const tl = trialLine(MB);
+    const tl = live.some(s => s.status === 'trial' && !HS_FREE.includes(s.product)) ? trialLine(MB) : '';
     t2 += `<div class="v" id="myFee">${fee ? feeTxt : '낼 이용료가 없습니다'}</div>`;
     if (!fee && !live.length && tierOf(me) === 'free') t2 += `<a class="paycta" href="#/join" id="payCta"><b>⭐ 유료 서비스 신청</b><span>햇소자 · 아카데미 · 의정지원을 내 페이지에 더합니다</span></a>`;
     if (inv) {
@@ -1953,7 +1954,7 @@ function renderMyBox() {
     const invs = MB.invoices || [];
     t4 = `<div class="tile wide" id="tileInv"><div class="hd">${ic('doc', 's')}청구서 · 납부 내역</div>` + (invs.length
       ? `<div class="scroll rt"><table id="myInvoices"><thead><tr><th>번호</th><th>청구일</th><th>내용</th><th class="r">금액</th><th>상태</th><th>증빙</th></tr></thead><tbody>${invs.map(i => `<tr><td data-l="번호">${esc(i.id)}</td><td data-l="청구일">${esc(ymd(i.created_at))}</td><td data-l="내용">${(i.items || []).map(x => esc(x.name)).join(' · ')}${i.months === 12 ? ' (연납)' : ''}</td><td class="r" data-l="금액">${won(i.amount)}</td><td data-l="상태">${i.status === 'paid' ? `<span class="st ok">납부 완료</span> ${esc(ymd(i.paid_at))}` : '<span class="st wait">입금 대기</span>'}</td><td data-l="증빙">${i.proof_kind ? esc(PROOF_KO[i.proof_kind] || i.proof_kind) + ' · ' : ''}${esc(RCPT_KO[i.receipt] || i.receipt || '-')}</td></tr>`).join('')}</tbody></table></div>`
-      : `<p class="note" id="invNone">아직 청구서가 없습니다.${trialLine(MB) ? ' ' + trialLine(MB) + ' 기간에는 청구서가 나오지 않습니다.' : ''}</p>`) + `</div>`;
+      : `<p class="note" id="invNone">아직 청구서가 없습니다.${live.some(s => s.status === 'trial' && !HS_FREE.includes(s.product)) && trialLine(MB) ? ' ' + trialLine(MB) + ' 기간에는 청구서가 나오지 않습니다.' : ''}</p>`) + `</div>`;
   }
   box.innerHTML = head + `<div class="tiles">${t1}${t2}${t3}${t4}</div>`;
 }
@@ -2193,7 +2194,7 @@ function sumHTML() {
   if (tot && J.step === 3 && J.pay.method === 'transfer' && J.pay.cycle === 'year' && PLANS && PLANS.year_months) h += `<div class="li" style="margin-top:6px"><span>연납(${esc(PLANS.year_months)}개월 값)${per ? ' + 아카데미 2개월' : ''}</span><span><b id="sumYear">${won(tm * PLANS.year_months + (tot - tm))}</b></span></div>`;
   const order = (PLANS && Array.isArray(PLANS.tiers)) ? PLANS.tiers.map(t => t.code) : Object.keys(TIER_KO);
   const cand = [me ? tierOf(me) : 'free'].concat(picks.map(x => (jProd(x.product) || {}).tier).filter(Boolean)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
-  const tl = tot ? trialLine(PLANS) : '';
+  const tl = tot && picks.some(x => !HS_FREE.includes(x.product)) ? trialLine(PLANS) : '';
   return h + `<p class="note" style="margin-top:8px">보일 등급: <b>${esc(TIER_KO[cand[0]] || '')}</b>${tl ? ' · ' + tl : ''}</p></div>`;
 }
 function sbpvHTML() {
@@ -2236,7 +2237,7 @@ function doneHTML() {
   else if (D.kind === 'pending') h += `<h2>가입 신청이 접수되었습니다</h2><div class="box">승인되면 로그인할 수 있습니다. 고르신 서비스는 로그인한 뒤 내 페이지의 「신청 이어가기」에서 이어서 신청합니다.</div><div class="cta" style="margin-top:14px"><a class="btn" href="#/start">첫 화면으로</a></div>`;
   else {   // applied — 서버 응답(MB)대로
     const subs = (MB && MB.subs || []).filter(s => (D.products || []).includes(s.product));
-    const inv = MB && (MB.invoices || []).find(i => i.status === 'wait'), due = subs.map(s => s.grace_until).filter(Boolean).sort()[0], tl = trialLine(MB);
+    const inv = MB && (MB.invoices || []).find(i => i.status === 'wait'), due = subs.map(s => s.grace_until).filter(Boolean).sort()[0], tl = subs.some(s => s.status === 'trial' && !HS_FREE.includes(s.product)) ? trialLine(MB) : '';
     h += `<h2>${D.wasNew ? '가입 신청을 받았습니다' : '신청을 받았습니다'}</h2><p class="lead" style="margin:6px 0 0">${nm} 님, 고맙습니다.</p><div class="box"><ul class="plain" id="doneList" style="display:grid;gap:6px">` +
       subs.map(s => `<li data-sub="${esc(s.product)}" data-status="${esc(s.status)}"><b>${esc(s.name)}</b> — ${s.status === 'apply' ? '<span style="color:var(--gold)">승인 대기</span> · 사교원이 확인한 뒤 열립니다(승인되면 알려드립니다)' : s.status === 'trial' ? '무료 시범으로 바로 열렸습니다' + (tl ? ` (${tl})` : '') : s.status === 'wait_pay' ? '입금이 확인되면 자동으로 열립니다' : esc(SUB_KO[s.status] || s.status)} · 월 ${won(s.next_amount != null ? s.next_amount : s.amount)} <small class="note">${taxWord(s.tax)}</small></li>`).join('') +
       (inv ? `<li id="doneInv">낼 금액: <b>${won(inv.amount)}</b>${inv.months === 12 ? ' (연납)' : ''} · 청구서 ${esc(inv.id)}번</li><li>입금 계좌: <b>${esc(MB.bank || '계좌 안내 준비 중')}</b>${MB.payinfo ? ` · 입금자명 <b>${esc(MB.payinfo.depositor || '')}</b>` : ''}</li>${due ? `<li>입금 기한: <b>${esc(ymd(due))}</b></li>` : ''}` : '') +
