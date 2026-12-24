@@ -706,6 +706,7 @@ svg.ic.s{width:17px;height:17px}
 .u2 .mbl li:first-child{border-top:0;padding-top:0}
 .u2 .mbl li .nm{font-weight:700;color:var(--g9)}.u2 .mbl li .am{margin-left:auto;white-space:nowrap}
 .u2 .tile.wide{grid-column:1/-1}
+<noscript><style>#shell,#vStart{display:block!important}#shell>*:not(#app),#app>*:not(#vStart){display:none!important}#app{display:block!important}#topnav{display:none!important}</style></noscript>
 .u2 .myacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .u2 .dash{padding:14px}
 .u2 .msg{margin:8px 0 0}
@@ -806,7 +807,22 @@ footer{font-size:.9rem}
       <!-- ① 첫 화면 (#/start · 비로그인 #/) — 11-18 이사장 지시: 플랫폼 소개 → 회원서비스 → 등급·이용료 → 회원별 메뉴 → 회원가입·문의 -->
       <main id="vStart" class="view u2" aria-label="첫 화면">
         <div class="uw"><div id="axLockBar" role="status" hidden style="margin:0 0 14px;padding:10px 14px;border:1px solid #e0c070;background:#fff7e0;border-radius:10px;font-size:14px">🛠️ 사이트를 새 모습으로 고치는 중입니다. 내 페이지·내 폴더·둘러보기는 그대로 쓰실 수 있고, 상담창의 실행(보내기·바꾸기)·발송·정기 루틴만 개편이 끝날 때까지 쉬고 있습니다.</div></div>
-        <div id="startBody"></div>
+        <div id="startBody"><!-- 12-24 지시14: 스크립트가 돌기 전·돌지 않을 때 읽히는 정적 본문. 문구는 startHTML() 과 같게 유지한다(고칠 때 두 곳 함께) -->
+          <div class="uw"><section class="usec" aria-labelledby="sHero"><div class="sech"><h2 id="sHero">로컬리스트 플랫폼, 사교원 통합사이트</h2><p>지역에서 일하는 사람들의 업무·학습 플랫폼 — 한 계정으로, 내가 고른 서비스만.</p></div>
+            <div class="card done"><p>문의 전화 <a href="tel:070-4196-4677">070-4196-4677</a> · <a href="https://home.sakyowon.co.kr/contact">사교원 홈페이지 문의하기</a></p>
+            <ul><li><b>누가 쓰나요</b> — 지역의 협동조합·연합회·의원실·활동가가 하나의 계정으로 다양한 서비스를 이용합니다.</li>
+            <li><b>무엇을 하나요</b> — 업무와 배움을 한곳에서 합니다. 선택한 서비스만 내 사이트에 정렬할 수 있습니다.</li>
+            <li><b>무엇이 다른가요</b> — 자료는 사교원 서버에, AI 는 개인정보를 가린 뒤 처리합니다. 자신의 AI 를 연결하여 사용할 수 있습니다.</li></ul></div></section></div>
+          <div class="uw"><section class="usec" aria-labelledby="sDone"><div class="sech"><h2 id="sDone">사교원이 해 온 일</h2></div><div class="card done">
+            <p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 만든 사회적협동조합입니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>
+            <ul><li>지역 정책과 사회적경제에 관한 연구용역 26건을 수행했습니다.</li>
+            <li>2023년 7월부터 완도 망남생활권 어촌신활력증진사업의 앵커조직을 맡아 마을과 함께 사업을 운영하고 있습니다.</li>
+            <li>주민이 소유하고 이익을 나누는 햇빛소득마을(주민참여형 재생에너지)과 마을협동조합 설립을 컨설팅하고, 그 실무를 돕는 햇소자 플랫폼을 만들었습니다.</li>
+            <li>지방의회 의원실의 정책 업무를 돕는 의정지원시스템과, 지역 활동가가 AI를 업무에 쓰도록 돕는 연대지능활동가 아카데미를 운영합니다.</li></ul>
+            <p class="more"><a href="https://home.sakyowon.co.kr/">사교원 홈페이지에서 더 보기 ↗</a> · <a href="sakyowon-wiki/">사교원 위키</a></p></div></section></div>
+          <div class="uw"><section class="usec" aria-labelledby="sSvc"><div class="sech"><h2 id="sSvc">바로가기</h2></div><div class="card done">
+            <ul><li><a href="/hatsoja/">햇소자</a></li><li><a href="/academy-site/">연대지능활동가 아카데미</a></li><li><a href="/sakyowon-wiki/">사교원 위키</a></li><li><a href="account-privacy.html">개인정보처리방침</a></li></ul></div></section></div>
+        </div>
       </main>
 
       <!-- 회원가입 3걸음 (#/join · 옛 #/signup) -->
