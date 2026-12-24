@@ -315,10 +315,10 @@ body{overflow-x:clip}
 .wrap>header.top,.wrap>#topnav,.wrap>.install-bar{max-width:1152px;margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px}
 .wrap>#pv{max-width:1120px;width:calc(100% - 32px);margin-left:auto;margin-right:auto}
 #shell{max-width:1152px;margin:0 auto;padding:0 16px}
-body[data-route="start"] #shell,body[data-route="map"] #shell,body[data-route="join"] #shell,body[data-route="ask"] #shell{max-width:none;padding:0}
-body[data-route="start"] .app,body[data-route="map"] .app,body[data-route="join"] .app,body[data-route="ask"] .app{display:block;margin-top:0}
-body[data-route="start"] .side,body[data-route="map"] .side,body[data-route="join"] .side,body[data-route="ask"] .side{display:none!important}
-body.in #vStart,body.in #vMap,body.in #vJoin,body.in #vAsk{margin-top:10px}
+body[data-route="start"] #shell,body[data-route="map"] #shell,body[data-route="join"] #shell,body[data-route="ask"] #shell,body[data-route="axc"] #shell,body[data-route="axcamp"] #shell{max-width:none;padding:0}
+body[data-route="start"] .app,body[data-route="map"] .app,body[data-route="join"] .app,body[data-route="ask"] .app,body[data-route="axc"] .app,body[data-route="axcamp"] .app{display:block;margin-top:0}
+body[data-route="start"] .side,body[data-route="map"] .side,body[data-route="join"] .side,body[data-route="ask"] .side,body[data-route="axc"] .side,body[data-route="axcamp"] .side{display:none!important}
+body.in #vStart,body.in #vMap,body.in #vJoin,body.in #vAsk,body.in #vAx,body.in #vCamp{margin-top:10px}
 .uw{max-width:1160px;margin:0 auto;padding:0 16px}
 /* 머리 */
 a.brand{color:inherit;text-decoration:none}
@@ -705,6 +705,15 @@ svg.ic.s{width:17px;height:17px}
 .u2 .pcard .pdet{margin-top:8px}.u2 .pcard .pdet summary{cursor:pointer;color:var(--g9);font-weight:600;min-height:44px;display:flex;align-items:center}
 .u2 .mxhint{display:none;margin:0 0 6px;color:var(--mute);font-size:.95rem}
 footer{font-size:.9rem}
+/* 12-24 2차-4 속 화면 정돈: 화면 제목은 한 단계 크게(26px·휴대폰 24px), 한 줄 설명은 60자 안쪽에서 줄바꿈, 탭 띠 아이콘은 선 그림 */
+#vMap .sech h2,#joinBody>.sech h2,#askBody>.sech h2,#axBody>.sech h2,#campBody>.sech h2{font-size:1.75rem;line-height:1.3}
+#vMap .sech,#joinBody>.sech,#askBody>.sech,#axBody>.sech,#campBody>.sech{display:block}
+#vMap .sech h2,#joinBody>.sech h2,#askBody>.sech h2,#axBody>.sech h2,#campBody>.sech h2{margin-bottom:6px}
+#vMap .sech p,#joinBody>.sech p,#askBody>.sech p,#axBody>.sech p,#campBody>.sech p{max-width:56em;line-height:1.6}
+#vLogin h2{font-size:1.5rem}
+.u2 .card .inlist{margin:8px 0 0;padding:0 0 0 1.25em;display:grid;gap:4px}
+.topnav .ti svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em}
+@media(max-width:760px){#vMap .sech h2,#joinBody>.sech h2,#askBody>.sech h2,#axBody>.sech h2,#campBody>.sech h2{font-size:1.5rem}#topnav a .ti{display:flex}#topnav a .ti svg.ic{width:24px;height:24px}}
 @media(max-width:760px){html{font-size:calc(16px * var(--fs,1))}#topnav a{font-size:.8rem}.u2 .mxhint{display:block}footer a{display:inline-flex;align-items:center;min-height:44px}footer .fs button{min-width:44px;min-height:44px}}
 </style>
 <noscript><style>#shell,#vStart{display:block!important}#shell>*:not(#app),#app>*:not(#vStart){display:none!important}#app{display:block!important}#topnav{display:none!important}</style></noscript>
@@ -737,7 +746,7 @@ footer{font-size:.9rem}
     <button class="btn" id="btnLogout" type="button" style="display:none">로그아웃</button><!-- 11-11 이사장 지시: 로그인·로그아웃은 모든 이용자 우측 상단 -->
   </header>
   <nav class="topnav" aria-label="화면 이동" id="topnav">
-    <a href="#/start" data-r="start"><span class="ti" aria-hidden="true">🏛️</span> 첫 화면</a><a href="#/" data-r="home" class="needin"><span class="ti" aria-hidden="true">🏠</span> 내 페이지</a><a href="#/map" data-r="map"><span class="ti" aria-hidden="true">🗺️</span> 둘러보기</a><a href="#/files" data-r="files" class="needin"><span class="ti" aria-hidden="true">📁</span> 내 폴더</a><a href="#/custom" data-r="custom" class="needin"><span class="ti" aria-hidden="true">🎨</span> 꾸미기</a><a href="#/join" data-r="join" class="needout"><span class="ti" aria-hidden="true">📝</span> 회원가입</a><a href="#/ask" data-r="ask" class="needout"><span class="ti" aria-hidden="true">✉️</span> 문의</a>
+    <a href="#/start" data-r="start"><span class="ti" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg></span> 첫 화면</a><a href="#/" data-r="home" class="needin"><span class="ti" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg></span> 내 페이지</a><a href="#/map" data-r="map"><span class="ti" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></span> 둘러보기</a><a href="#/files" data-r="files" class="needin"><span class="ti" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg></span> 내 폴더</a><a href="#/custom" data-r="custom" class="needin"><span class="ti" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></span> 꾸미기</a><a href="#/join" data-r="join" class="needout"><span class="ti" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span> 회원가입</a><a href="#/ask" data-r="ask" class="needout"><span class="ti" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span> 문의</a>
   </nav>
 
   <!-- 통합관리자 등급별 미리보기 띠 — 관문·둘러보기에서도 보여야 「원래대로」로 돌아온다 -->
@@ -1725,14 +1734,14 @@ function startHTML() {
     `<h2 class="h1" id="hHero">로컬리스트 플랫폼,<br>사교원 통합사이트</h2><p>한 계정으로, 내가 고른 서비스만.</p><div class="cta">${cta}</div>` +
     `<div class="dots"><span class="cchip c-hat">햇소자</span><span class="cchip c-pol">의정지원</span><span class="cchip c-aca">아카데미</span><span class="cchip c-team">AX컨설팅</span></div><p class="htel">문의 전화 <a href="tel:070-4196-4677">070-4196-4677</a></p></div></section>` +
     `<div class="uw"><div id="startNotice" style="margin-top:14px"></div></div>` +
-    `<div class="uw"><section class="usec" aria-labelledby="hIntro"><div class="sech"><h2 id="hIntro">어떤 사이트인가요</h2></div><div class="g3">` +
+    `<div class="uw"><section class="usec" aria-labelledby="hIntro"><div class="sech"><h2 id="hIntro">어떤 사이트인가요</h2></div><div class="g3" data-fx="zoom">` +
     `<div class="card feat"><div class="row">${feat('c-hat', 'sun', '협동조합·연합회')}${feat('c-pol', 'gov', '의원실')}${feat('c-aca', 'user', '활동가')}</div><h3>누가 쓰나요</h3><p>지역의 협동조합·연합회·의원실·활동가가 하나의 계정으로 다양한 서비스를 이용합니다.</p></div>` +
     `<div class="card feat"><div class="row">${feat('c-hat', 'sun', '조합 운영')}${feat('c-pol', 'doc', '의정지원')}${feat('c-aca', 'book', '아카데미')}${feat('c-g', 'chat', 'AI 대화창')}${feat('c-rs', 'folder', '내 폴더')}</div><h3>무엇을 하나요</h3><p>업무와 배움을 한곳에서 합니다.<br>선택한 서비스만 내 사이트에 정렬할 수 있습니다.</p></div>` +
     `<div class="card feat"><div class="row">${feat('c-g', 'key', '한 계정')}${feat('c-team', 'list', '고른 메뉴만')}${feat('c-fld', 'server', '자체 서버 보관')}${feat('c-pol', 'shield', '개인정보 가림')}</div><h3>무엇이 다른가요</h3><p>자료는 사교원 서버에, AI 는 개인정보를 가린 뒤 처리합니다.<br>자신의 AI 를 연결하여 사용할 수 있습니다.</p></div>` +
     `</div></section></div>` +
     `<div class="uw"><section class="usec" aria-labelledby="hDone"><div class="sech"><h2 id="hDone">사교원이 해 온 일</h2></div><div class="card done">` +
     `<p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 만든 사회적협동조합입니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>` +
-    `<ul><li>지역 정책과 사회적경제에 관한 연구용역 26건을 수행했습니다.</li>` +
+    `<ul data-fx="zoom"><li>지역 정책과 사회적경제에 관한 연구용역 26건을 수행했습니다.</li>` +   // 고리가 든 문단은 빼고 목록만 — 작아진 동안 누르는 곳이 44px 아래로 줄지 않게
     `<li>2023년 7월부터 완도 망남생활권 어촌신활력증진사업의 앵커조직을 맡아 마을과 함께 사업을 운영하고 있습니다.</li>` +
     `<li>주민이 소유하고 이익을 나누는 햇빛소득마을(주민참여형 재생에너지)과 마을협동조합 설립을 컨설팅하고, 그 실무를 돕는 햇소자 플랫폼을 만들었습니다.</li>` +
     `<li>지방의회 의원실의 정책 업무를 돕는 의정지원시스템과, 지역 활동가가 AI를 업무에 쓰도록 돕는 연대지능활동가 아카데미를 운영합니다.</li></ul>` +
@@ -1767,7 +1776,7 @@ function renderCamp(fresh) {
   let h = `<div class="sech"><h2>${CAMP.title}</h2><p>주민자치·협동조합·재생에너지 현장을 아는 AX 컨설턴트를 3박 4일 합숙으로 키웁니다. 다음 일정은 확정되면 안내합니다 — <a href="#/ask">문의하기</a></p></div>
     <div class="g2" style="margin-bottom:16px">
       <div class="card" style="border-top:6px solid var(--g7,#2c5842)"><h3 style="color:var(--g9);margin-bottom:8px">과정 개요</h3>
-        <ul style="margin:0 0 0 18px;display:grid;gap:4px"><li><b>수강료</b> 500,000원(숙식 제공)</li><li><b>기간</b> 3박 4일 합숙 — 수업 24시간 + 완도 여행</li><li><b>장소</b> 완도</li><li><b>일정</b> 다음 일정은 확정되면 안내합니다 — 신청하신 분께 먼저 알려 드립니다 · <a href="#/ask">문의하기</a></li><li><b style="color:#b03a3a">준비물(필수)</b> 수강생이 직접 준비합니다 — 노트북, AI 유료 모델 계정(예: Claude Pro 이상). 하네스 교육·서버 설치·AX 기술 적용 실습을 내 노트북과 내 계정으로 합니다.</li></ul></div>
+        <ul class="inlist" style="margin-top:0"><li><b>수강료</b> 500,000원(숙식 제공)</li><li><b>기간</b> 3박 4일 합숙 — 수업 24시간 + 완도 여행</li><li><b>장소</b> 완도</li><li><b>일정</b> 다음 일정은 확정되면 안내합니다 — 신청하신 분께 먼저 알려 드립니다 · <a href="#/ask">문의하기</a></li><li><b style="color:#b03a3a">준비물(필수)</b> 수강생이 직접 준비합니다 — 노트북, AI 유료 모델 계정(예: Claude Pro 이상). 하네스 교육·서버 설치·AX 기술 적용 실습을 내 노트북과 내 계정으로 합니다.</li></ul></div>
       <div class="card"><h3 style="color:var(--g9);margin-bottom:8px">이런 분께</h3>
         <p>마을·조합·의회·지자체 현장에서 AI 로 일하는 방식을 바꾸고 싶은 활동가, 그리고 사회혁신AX컨설팅(조합 설립·운영, 연합회 사무국 셋업, 의회·지자체 AI 교육, AX 구축 컨설팅, 팀러닝)을 함께 할 컨설턴트를 꿈꾸는 분.</p>
         <p style="margin-top:6px"><a href="#/axc">사회혁신AX컨설팅 보기 ›</a></p></div>
@@ -1833,7 +1842,7 @@ async function startNotices() {
   box.innerHTML = items.length ? `<div class="card" style="padding:12px 16px"><b style="color:var(--g9)">공지</b> <span style="display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-left:8px">${items.map(n => n.href ? `<a href="${esc(n.href)}">${esc(n.title)}</a>` : `<span>${esc(n.title)}</span>`).join('')}</span></div>` : '';
 }
 function renderStart() {
-  $('#startBody').innerHTML = startHTML();
+  $('#startBody').innerHTML = startHTML(); if (window.skScrollFx) window.skScrollFx();   // 12-24 2차-4: 「어떤 사이트인가요」·「해 온 일」 두 곳에만 스크롤 효과(/scroll-fx.js)
   startNotices();
   if (!PLANS) loadPlans().then(() => { if (currentRoute() === 'start') { const b = $('#priceBox'); if (b) b.innerHTML = priceHTML(); } });
 }
@@ -2477,11 +2486,11 @@ function axcDraw() {
     <div class="g3" style="margin-bottom:16px">` + Object.entries(AXC_TYPES).map(([k, T]) => `<div class="card ${T.c}" style="border-top:6px solid var(--cb)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span class="bub">${ic(T.i)}</span><h3 style="margin:0;color:var(--c);font-size:1.05rem">${T.n}</h3></div>
         <p style="font-size:1.25rem;font-weight:800;color:var(--g9);margin:4px 0">${won(T.fee)} <small style="font-size:.85rem;font-weight:400;color:var(--ink2)">${T.times}회 · 면세</small></p>
         <p style="font-size:.95rem">${T.one}</p>
-        ${T.steps ? `<ol style="margin:8px 0 0 18px;display:grid;gap:3px;font-size:.9rem">${T.steps.map(x => `<li><b>${x[0]}</b> — ${x[1]}</li>`).join('')}</ol>` : ''}
+        ${T.steps ? `<ol class="inlist" style="font-size:.9rem">${T.steps.map(x => `<li><b>${x[0]}</b> — ${x[1]}</li>`).join('')}</ol>` : ''}
         <p style="margin:8px 0 0;font-size:.9rem;color:var(--ink2)"><b>함께 드리는 것</b> · ${T.bundle}</p>
         <div style="margin-top:10px"><button type="button" class="btn sm p" data-xt="${k}">견적 보기·의뢰</button></div></div>`).join('') + `</div>
     <div class="card" style="margin-bottom:16px"><h3 style="color:var(--g9);margin-bottom:10px">대표 컨설턴트</h3><div class="g2">` +
-      AXC_PEOPLE.map(P => `<div style="display:flex;gap:12px;align-items:flex-start"><span class="bub" style="flex-shrink:0">${ic('user')}</span><div><b style="font-size:1.05rem">${P.n}</b> <span style="color:var(--ink2)">${P.t}</span><ul style="margin:6px 0 0 16px;font-size:.93rem;display:grid;gap:2px">${P.lines.map(l => `<li>${l}</li>`).join('')}</ul></div></div>`).join('') + `</div></div>`;
+      AXC_PEOPLE.map(P => `<div style="display:flex;gap:12px;align-items:flex-start"><span class="bub" style="flex-shrink:0">${ic('user')}</span><div><b style="font-size:1.05rem">${P.n}</b> <span style="color:var(--ink2)">${P.t}</span><ul class="inlist" style="margin-top:6px;font-size:.93rem">${P.lines.map(l => `<li>${l}</li>`).join('')}</ul></div></div>`).join('') + `</div></div>`;
   if (X.done) {
     root.innerHTML = h + `<div class="card done" id="axDone"><h2>${esc(X.done)}을 받았습니다</h2><p class="lead" style="margin:6px 0 0">사교원이 확인하고 적어 주신 연락처로 ${X.ask === '견적' ? '정식 견적서를 보내' : '연락드리'}겠습니다.</p><div class="cta" style="margin-top:14px"><button type="button" class="btn" data-xact="again">다른 요청 하기</button></div></div>`;
     return;
@@ -3058,6 +3067,7 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
 })();
 </script>
 <!-- 11-27 이사장 지시: 아카데미의 「설치」 단추 기능을 공용 스크립트로 -->
+<script src="/scroll-fx.js" defer></script><!-- 12-24 2차-4: 첫 화면 두 곳(data-fx)에만 쓴다. 움직임 줄이기를 켠 기기에서는 스크립트가 스스로 끈다 -->
 <script src="/pwa-install.js" defer data-before="#btnLogin" data-class="btn"></script>
 </body>
 </html>
