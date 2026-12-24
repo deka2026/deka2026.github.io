@@ -714,8 +714,10 @@ footer{font-size:.9rem}
 .u2 .card .inlist{margin:8px 0 0;padding:0 0 0 1.25em;display:grid;gap:4px}
 .topnav .ti svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em}
 @media(max-width:760px){#vMap .sech h2,#joinBody>.sech h2,#askBody>.sech h2,#axBody>.sech h2,#campBody>.sech h2{font-size:1.5rem}#topnav a .ti{display:flex}#topnav a .ti svg.ic{width:24px;height:24px}}
-@media(max-width:760px){html{font-size:calc(16px * var(--fs,1))}#topnav a{font-size:.8rem}.u2 .mxhint{display:block}footer a{display:inline-flex;align-items:center;min-height:44px}footer .fs button{min-width:44px;min-height:44px}}
+@media(max-width:760px){html{font-size:calc(16px * var(--fs,1))}#topnav a{font-size:.8rem}.u2 .mxhint{display:block}footer a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}footer .fs button{min-width:44px;min-height:44px}}
 </style>
+<link rel="preload" href="/assets/landing/serif-kr-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/landing/landing.css?v=20261225">
 <noscript><style>#shell,#vStart{display:block!important}#shell>*:not(#app),#app>*:not(#vStart){display:none!important}#app{display:block!important}#topnav{display:none!important}</style></noscript>
 </head>
 <body>
@@ -769,7 +771,7 @@ footer{font-size:.9rem}
       <main id="vStart" class="view u2" aria-label="첫 화면">
         <div class="uw"><div id="axLockBar" role="status" hidden style="margin:0 0 14px;padding:10px 14px;border:1px solid #e0c070;background:#fff7e0;border-radius:10px;font-size:14px">🛠️ 사이트를 새 모습으로 고치는 중입니다. 내 페이지·내 폴더·둘러보기는 그대로 쓰실 수 있고, 상담창의 실행(보내기·바꾸기)·발송·정기 루틴만 개편이 끝날 때까지 쉬고 있습니다.</div></div>
         <div id="startBody"><!-- 12-24 지시14: 스크립트가 돌기 전·돌지 않을 때 읽히는 정적 본문. 문구는 startHTML() 과 같게 유지한다(고칠 때 두 곳 함께) -->
-          <div class="uw"><section class="usec" aria-labelledby="sHero"><div class="sech"><h2 id="sHero">로컬리스트 플랫폼, 사교원 통합사이트</h2><p>지역에서 일하는 사람들의 업무·학습 플랫폼 — 한 계정으로, 내가 고른 서비스만.</p></div>
+          <div class="uw"><section class="usec" aria-labelledby="sHero"><div class="sech"><h2 id="sHero">지역은 혼자서는 바뀌지 않습니다</h2><p>사교원은 지역의 협동조합·연합회·의원실·활동가가 함께 배우고 일하는 로컬리스트 플랫폼입니다. 한 계정으로, 내가 고른 서비스만 쓰실 수 있습니다.</p></div>
             <div class="card done"><p>문의 전화 <a href="tel:070-4196-4677">070-4196-4677</a> · <a href="https://home.sakyowon.co.kr/contact">사교원 홈페이지 문의하기</a></p>
             <ul><li><b>누가 쓰나요</b> — 지역의 협동조합·연합회·의원실·활동가가 하나의 계정으로 다양한 서비스를 이용합니다.</li>
             <li><b>무엇을 하나요</b> — 업무와 배움을 한곳에서 합니다. 선택한 서비스만 내 사이트에 정렬할 수 있습니다.</li>
@@ -1724,24 +1726,47 @@ function priceHTML() {
   return (applyShut() ? `<div class="notice" id="openNote"><b>유료 서비스 신청은 ${openWhen()}.</b> 지금은 무료이용회원으로 가입할 수 있고, 가입할 때 고른 서비스는 신청이 열리면 이어서 할 수 있습니다.</div>` : '') + (tl && b ? `<div class="notice" id="trialNote"><b>${tl}</b> — 이용료는 ${b.y}년 ${b.m}월부터 받습니다(햇소자는 별도 안내가 있을 때까지 무료).</div>` : '') + `<div class="pgrid" id="pgrid">${cards}</div>${staffCard ? `<div class="pgrid pstaff" style="margin-top:14px;grid-auto-flow:row;grid-template-columns:minmax(0,360px)">${staffCard}</div>` : ''}` +
     `<p class="note" style="margin-top:10px">교육 서비스는 면세, 그 밖의 서비스는 부가세를 포함한 값입니다. 이용료는 이체 또는 자동이체로 냅니다.</p>`;
 }
+/* 12-25 재개편: 손님 첫 화면 대문 — 다섯 장면(흩어짐 → 이어짐 → 해 온 일 → 세 갈래 길 → 한 자리). 그림은 /assets/landing/landing.js 가 장면의 자리를 읽어 그린다.
+   제목 글자를 바꾸면 제목 글꼴 부분집합도 다시 뽑는다(landing.css 머리말). 정적 본문(#startBody)의 문구도 함께 고친다. */
+function landingHTML() {
+  const way = (t, ls) => `<li><h3>${t}</h3><div>${ls.map(l => `<a class="ld-a" href="${esc(fromHome(l[1]))}">${l[0]}</a>`).join('')}</div></li>`;
+  return `<div class="ld"><canvas class="ld-cv" aria-hidden="true"></canvas>` +
+    `<section class="ld-s" aria-labelledby="hHero"><div class="uw"><h2 class="ld-h1" id="hHero">지역은 혼자서는<br>바뀌지 않습니다</h2><p>사교원은 지역의 협동조합·연합회·의원실·활동가가 함께 배우고 일하는 로컬리스트 플랫폼입니다.</p><button class="btn" type="button" data-ld-next>사교원이 하는 일 보기</button></div></section>` +
+    `<section class="ld-s" aria-labelledby="hLink"><div class="uw ld-two ld-link"><div><h2 id="hLink" tabindex="-1">연구하고, 가르치고,<br>현장에서 함께 일합니다</h2><p>2017년에 사회적경제 활동가와 교육자들이 뜻을 모아 창립한 사회적협동조합입니다. 전국에서 지역의 사람과 조직, 자원을 잇습니다.</p><a class="btn" href="https://home.sakyowon.co.kr/">사교원 홈페이지 가기</a></div>` +
+      `<figure><div class="ld-map" aria-hidden="true"></div><figcaption>점은 전국 시·군·구의 자리입니다.</figcaption></figure></div></section>` +
+    `<section class="ld-s ld-work" aria-labelledby="hWork"><figure class="ld-photo" data-fx="zoom">${pic('hero.jpg', '완도 망남 앞바다의 양식장과 포구 마을을 드론으로 내려다본 사진')}<figcaption>완도 망남 앞바다와 포구 마을</figcaption></figure>` +
+      `<div class="ld-txt"><h2 id="hWork">쌓아 온 것은 함께 씁니다</h2><p>연구하고 일하며 배운 것은 누구나 읽는 공개 위키에 남깁니다.</p><ul class="ld-facts">` +
+      `<li><div class="ld-knot" aria-hidden="true"></div><div><b>31건</b><span>지역 정책과 사회적경제 연구용역</span></div></li>` +
+      `<li><div class="ld-knot" aria-hidden="true"></div><div><b>2023~2027</b><span>완도 망남생활권 어촌신활력증진사업 앵커조직</span></div></li>` +
+      `<li><div class="ld-knot" aria-hidden="true"></div><div><b>햇빛소득마을</b><span>주민참여형 재생에너지와 마을협동조합 설립 컨설팅</span></div></li></ul><a class="btn" href="sakyowon-wiki/">사교원 위키 읽기</a></div></section>` +
+    `<section class="ld-s" aria-labelledby="hWay"><div class="uw ld-way"><div class="ld-from"><h2 id="hWay">어디에서<br>오셨나요</h2><p>찾으시는 일에 맞는 길을 골라 주세요.</p></div><ul class="ld-ways">` +
+      way('지자체·재단·의회', [['사회혁신AX컨설팅', '#/axc'], ['의정지원시스템', SVC2.find(x => x.id === 'policy').intro]]) +
+      way('마을·협동조합', [['햇빛소득마을 햇소자', itemById('hatsoja').h], ['조합 설립·운영 컨설팅', '#/axc']]) +
+      way('활동가·시민', [['연대지능활동가 아카데미', itemById('academy').h], ['사교원 위키', itemById('wiki').h]]) + `</ul></div></section>` +
+    `<section class="ld-s" aria-labelledby="hSeat"><div class="uw ld-two"><div class="ld-seat" aria-hidden="true"></div><div><h2 id="hSeat">한 계정으로,<br>내가 고른 서비스만</h2><p>가입은 무료이고, 쓰실 서비스만 골라 신청하시면 됩니다. 이용료는 아래 안내에 적어 두었습니다.</p>` +
+      `<div class="ld-acts"><a class="btn y" href="#/join" data-cta="join">회원가입</a><a class="btn" href="#/ask" data-cta="ask">문의하기</a></div><p class="ld-tel">문의 전화 <a class="ld-a" href="tel:070-4196-4677">070-4196-4677</a></p></div></div></section></div>`;
+}
 function startHTML() {
   const feat = (c, i, t) => `<span class="it ${c}"><span class="bub">${ic(i)}</span>${t}</span>`;
   const cell = v => { const c = v === '●' ? 'mxon' : v === '—' ? 'mxoff' : 'mxopt'; return `<td class="c"><span class="${c}"${v === '●' ? ' aria-label="이용 가능"' : v === '—' ? ' aria-label="이용 안 함"' : ''}>${v}</span></td>`; };
   const cta = me
     ? `<a class="btn y big" href="#/">내 페이지로</a><a class="btn w big" href="#/join">${moreTxt()}</a><a class="btn w big" href="#/ask">문의하기</a>`
     : `<a class="btn y big" href="#/join" data-cta="join">회원가입</a><a class="btn w big" href="#/ask" data-cta="ask">문의하기</a>`;
-  return `<section class="hero2" aria-labelledby="hHero">${pic('hero.jpg', '').replace('loading="lazy"', 'loading="eager"')}<div class="uw"><span class="eyebrow">지역에서 일하는 사람들의 업무·학습 플랫폼</span>` +
+  // 12-25 재개편: 손님에게는 이야기 대문, 로그인한 회원에게는 쓰던 사진 머리를 그대로
+  const top = me ? `<section class="hero2" aria-labelledby="hHero">${pic('hero.jpg', '').replace('loading="lazy"', 'loading="eager"')}<div class="uw"><span class="eyebrow">지역에서 일하는 사람들의 업무·학습 플랫폼</span>` +
     `<h2 class="h1" id="hHero">로컬리스트 플랫폼,<br>사교원 통합사이트</h2><p>한 계정으로, 내가 고른 서비스만.</p><div class="cta">${cta}</div>` +
-    `<div class="dots"><span class="cchip c-hat">햇소자</span><span class="cchip c-pol">의정지원</span><span class="cchip c-aca">아카데미</span><span class="cchip c-team">AX컨설팅</span></div><p class="htel">문의 전화 <a href="tel:070-4196-4677">070-4196-4677</a></p></div></section>` +
+    `<div class="dots"><span class="cchip c-hat">햇소자</span><span class="cchip c-pol">의정지원</span><span class="cchip c-aca">아카데미</span><span class="cchip c-team">AX컨설팅</span></div><p class="htel">문의 전화 <a href="tel:070-4196-4677">070-4196-4677</a></p></div></section>`
+    : landingHTML();
+  return top +
     `<div class="uw"><div id="startNotice" style="margin-top:14px"></div></div>` +
-    `<div class="uw"><section class="usec" aria-labelledby="hIntro"><div class="sech"><h2 id="hIntro">어떤 사이트인가요</h2></div><div class="g3" data-fx="zoom">` +
+    `<div class="uw"><section class="usec" aria-labelledby="hIntro"><div class="sech"><h2 id="hIntro">어떤 사이트인가요</h2></div><div class="g3">` +
     `<div class="card feat"><div class="row">${feat('c-hat', 'sun', '협동조합·연합회')}${feat('c-pol', 'gov', '의원실')}${feat('c-aca', 'user', '활동가')}</div><h3>누가 쓰나요</h3><p>지역의 협동조합·연합회·의원실·활동가가 하나의 계정으로 다양한 서비스를 이용합니다.</p></div>` +
     `<div class="card feat"><div class="row">${feat('c-hat', 'sun', '조합 운영')}${feat('c-pol', 'doc', '의정지원')}${feat('c-aca', 'book', '아카데미')}${feat('c-g', 'chat', 'AI 대화창')}${feat('c-rs', 'folder', '내 폴더')}</div><h3>무엇을 하나요</h3><p>업무와 배움을 한곳에서 합니다.<br>선택한 서비스만 내 사이트에 정렬할 수 있습니다.</p></div>` +
     `<div class="card feat"><div class="row">${feat('c-g', 'key', '한 계정')}${feat('c-team', 'list', '고른 메뉴만')}${feat('c-fld', 'server', '자체 서버 보관')}${feat('c-pol', 'shield', '개인정보 가림')}</div><h3>무엇이 다른가요</h3><p>자료는 사교원 서버에, AI 는 개인정보를 가린 뒤 처리합니다.<br>자신의 AI 를 연결하여 사용할 수 있습니다.</p></div>` +
     `</div></section></div>` +
     `<div class="uw"><section class="usec" aria-labelledby="hDone"><div class="sech"><h2 id="hDone">사교원이 해 온 일</h2></div><div class="card done">` +
     `<p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 만든 사회적협동조합입니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>` +
-    `<ul data-fx="zoom"><li>지역 정책과 사회적경제에 관한 연구용역 31건을 수행했습니다.</li>` +   // 고리가 든 문단은 빼고 목록만 — 작아진 동안 누르는 곳이 44px 아래로 줄지 않게
+    `<ul><li>지역 정책과 사회적경제에 관한 연구용역 31건을 수행했습니다.</li>` +
     `<li>2023년 7월부터 완도 망남생활권 어촌신활력증진사업의 앵커조직을 맡아 마을과 함께 사업을 운영하고 있습니다.</li>` +
     `<li>주민이 소유하고 이익을 나누는 햇빛소득마을(주민참여형 재생에너지)과 마을협동조합 설립을 컨설팅하고, 그 실무를 돕는 햇소자 플랫폼을 만들었습니다.</li>` +
     `<li>지방의회 의원실과 정책지원관의 정책 업무를 돕는 의정지원시스템과, 지역 활동가가 AI를 업무에 쓰도록 돕는 연대지능활동가 아카데미를 운영합니다.</li></ul>` +
@@ -1841,8 +1866,13 @@ async function startNotices() {
   const items = (r.ok && Array.isArray(r.items)) ? r.items.slice(0, 3) : [];
   box.innerHTML = items.length ? `<div class="card" style="padding:12px 16px"><b style="color:var(--g9)">공지</b> <span style="display:inline-flex;flex-wrap:wrap;gap:4px 14px;margin-left:8px">${items.map(n => n.href ? `<a href="${esc(n.href)}">${esc(n.title)}</a>` : `<span>${esc(n.title)}</span>`).join('')}</span></div>` : '';
 }
+$('#startBody').addEventListener('click', e => {   // 대문 첫 장면 → 둘째 장면
+  if (!e.target.closest('[data-ld-next]')) return;
+  const h = $('#hLink'); h.focus({ preventScroll: true });
+  h.closest('section').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
 function renderStart() {
-  $('#startBody').innerHTML = startHTML(); if (window.skScrollFx) window.skScrollFx();   // 12-24 2차-4: 「어떤 사이트인가요」·「해 온 일」 두 곳에만 스크롤 효과(/scroll-fx.js)
+  $('#startBody').innerHTML = startHTML(); if (window.skLanding) window.skLanding(); if (window.skScrollFx) window.skScrollFx();
   startNotices();
   if (!PLANS) loadPlans().then(() => { if (currentRoute() === 'start') { const b = $('#priceBox'); if (b) b.innerHTML = priceHTML(); } });
 }
@@ -3067,7 +3097,8 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
 })();
 </script>
 <!-- 11-27 이사장 지시: 아카데미의 「설치」 단추 기능을 공용 스크립트로 -->
-<script src="/scroll-fx.js" defer></script><!-- 12-24 2차-4: 첫 화면 두 곳(data-fx)에만 쓴다. 움직임 줄이기를 켠 기기에서는 스크립트가 스스로 끈다 -->
+<script src="/assets/landing/landing.js?v=20261225" defer></script><!-- 12-25: 손님 첫 화면 대문의 점·선 그림판 -->
+<script src="/scroll-fx.js" defer></script><!-- 12-25: 첫 화면 대문의 현장 사진 한 곳(data-fx)에만 쓴다. 움직임 줄이기를 켠 기기에서는 스크립트가 스스로 끈다 -->
 <script src="/pwa-install.js" defer data-before="#btnLogin" data-class="btn"></script>
 </body>
 </html>

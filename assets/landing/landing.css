@@ -1,0 +1,106 @@
+/* Hallmark · redesign: 손님 첫 화면 대문만 · genre: atmospheric · hero: Settled · nav: 기존 머리띠 유지 · footer: 기존 유지 · job: 어디로 갈지 고르고 가입·문의 */
+/* critique: 그림말 「흩어진 로컬리스트가 이어진다」 · 점은 실제 시·군·구 자리 · 빛 번짐 없이 점과 선만 */
+/* waive 63: 「지자체·재단·의회」의 가운뎃점은 낱말을 잇는 한국어 문장 부호 */
+/* 제목 글꼴은 이 화면 제목에 쓰는 글자만 담은 부분집합이다(Noto Serif KR 700, SIL OFL 1.1 — OFL.txt).
+   제목 글자를 바꾸면 다시 뽑는다: fonttools varLib.instancer NotoSerifKR[wght].ttf wght=700 -o b.ttf
+   → pyftsubset b.ttf --text-file=titles.txt --flavor=woff2 --output-file=serif-kr-700.woff2 (titles.txt 도 함께 고친다) */
+@font-face{font-family:"SK Title KR";src:url("serif-kr-700.woff2") format("woff2");font-weight:700;font-display:swap}
+:root{
+  --ld-night:var(--sk-night,#0F1A14);--ld-ink:var(--sk-night-ink,#F1EAD6);--ld-soft:var(--sk-night-ink-soft,#B9B39C);--ld-glow:var(--sk-glow,#F0C56E);
+  --ld-on-glow:#241A05;--ld-rule:rgba(241,234,214,.2);--ld-serif:"SK Title KR",var(--sk-font-serif,"Noto Serif KR"),"Noto Serif KR",serif;
+}
+/* 머리띠: 손님이 첫 화면에 있을 때만 대문과 한 바탕으로 잇는다 */
+body[data-route=start]:not(.in) .wrap{padding-top:0;background:linear-gradient(var(--ld-night) 0 160px,transparent 160px)}
+body[data-route=start]:not(.in) header.top{background:var(--ld-night);border-bottom-color:transparent;padding-top:16px}
+body[data-route=start]:not(.in) header.top .brand h1{color:var(--ld-ink);font-family:var(--ld-serif)}
+body[data-route=start]:not(.in) header.top .brand .sub{color:var(--ld-soft)}
+body[data-route=start]:not(.in) header.top .btn{min-height:44px;background:transparent;color:var(--ld-ink);border-color:var(--ld-rule)}
+body[data-route=start]:not(.in) header.top .btn.p{background:var(--ld-glow);color:var(--ld-on-glow);border-color:var(--ld-glow);font-weight:700}
+body[data-route=start]:not(.in) header.top :focus-visible,.ld :focus-visible{outline:3px solid var(--ld-ink);outline-offset:3px}
+body[data-route=start]:not(.in) #vStart .usec h2,body[data-route=start]:not(.in) #vStart .band2 h2{font-family:var(--ld-serif);font-size:2rem;line-height:1.35}
+
+body[data-route=start]:not(.in) header.top a.brand{min-height:44px}
+body[data-route=start]:not(.in) #vStart :is(.btn.sm,.lk2,.publinks a,.more a,.notice a){display:inline-flex;align-items:center;min-height:44px}
+
+.ld{position:relative;background:var(--ld-night);color:var(--ld-ink);word-break:keep-all}
+.ld-cv{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;pointer-events:none}
+.ld-s{position:relative;display:grid;align-items:center;min-height:max(620px,calc(100svh - var(--hdrH,80px)));padding:72px 0;scroll-margin-top:var(--hdrH,0px)}
+.ld-s>.uw{width:100%}
+.ld h2,.ld h3{margin:0;color:var(--ld-ink);font-family:var(--ld-serif);font-weight:700;text-wrap:balance;overflow-wrap:break-word;min-width:0}
+.ld h2{font-size:clamp(2.2rem,4vw,3.4rem);line-height:1.3;letter-spacing:-.02em}
+.ld h2,.ld p{width:fit-content}
+.ld h2:focus{outline:none}
+.ld .ld-h1{font-size:clamp(2.6rem,6.4vw,5.8rem);line-height:1.22;letter-spacing:-.03em}
+.ld p{margin:20px 0 0;max-width:34em;color:var(--ld-soft);font-size:1.2rem;line-height:1.75;text-wrap:balance}
+.ld .btn{min-height:52px;margin-top:32px;padding:0 28px;background:transparent;color:var(--ld-ink);border-color:var(--ld-soft);font-size:1.1rem;font-weight:600;transition:background-color .2s,color .2s}
+.ld .btn:hover{background:var(--ld-ink);color:var(--ld-night)}
+.ld .btn.y{background:var(--ld-glow);color:var(--ld-on-glow);border-color:var(--ld-glow)}
+.ld .btn.y:hover{background:var(--ld-ink);border-color:var(--ld-ink)}
+.ld .btn:active{transform:translateY(1px)}
+
+/* 2 잇는 일 */
+.ld-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.ld figure{margin:0}
+.ld figcaption{margin-top:16px;color:var(--ld-soft);font-size:.95rem}
+.ld-link{grid-template-columns:minmax(0,530px) minmax(0,1fr);column-gap:16px}
+.ld-map{width:min(100%,76svh);min-width:min(100%,480px);aspect-ratio:1;margin-left:auto}
+.ld-map+figcaption{text-align:right}
+
+/* 3 해 온 일: 사진은 왼쪽 화면 끝까지 */
+.ld-work{grid-template-columns:minmax(0,1fr) minmax(0,560px) max(16px,calc((100% - 1128px)/2));column-gap:48px}
+.ld-photo{transform-origin:left center}
+.ld-photo img{display:block;width:100%;height:clamp(440px,70svh,680px);object-fit:cover;object-position:62% 50%}
+.ld-work figcaption{padding-left:max(16px,calc((100vw - 1128px)/2))}
+.ld-facts{list-style:none;margin:32px 0 0;padding:0}
+.ld-facts li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:24px;align-items:center;padding:20px 0;border-top:1px solid var(--ld-rule)}
+.ld-knot{width:84px;height:84px}
+.ld-facts b{display:block;color:var(--ld-glow);font:700 2rem/1.3 var(--ld-serif);font-variant-numeric:tabular-nums}
+.ld-facts span{color:var(--ld-ink);font-size:1.1rem;line-height:1.6}
+
+/* 4 세 갈래 길 */
+.ld-way{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(120px,17vw,220px);align-items:center}
+.ld-ways{list-style:none;margin:0;padding:0}
+.ld-ways li{padding:36px 0 28px;border-bottom:1px solid var(--ld-rule)}
+.ld-ways li:last-child{border-bottom:0}
+.ld h3{font-size:2.1rem;line-height:1.35}
+.ld-ways div{display:flex;flex-wrap:wrap;gap:0 28px;margin-top:4px}
+.ld-ways a{display:inline-flex;align-items:center;min-height:44px;color:var(--ld-glow);font-size:1.15rem;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.ld-ways a:hover{color:var(--ld-ink);text-decoration-thickness:2px}
+
+/* 5 한 자리 */
+.ld-seat{height:clamp(380px,60svh,540px)}
+.ld-acts{display:flex;flex-wrap:wrap;gap:0 12px}
+.ld .ld-tel{margin-top:24px}
+.ld-tel a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ld-ink);font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+
+@media(max-width:760px){
+  body[data-route=start]:not(.in) header.top{padding-top:max(8px,env(safe-area-inset-top))}
+  body[data-route=start]:not(.in) #vStart .usec h2,body[data-route=start]:not(.in) #vStart .band2 h2{font-size:1.6rem}
+}
+/* 1000px 아래는 한 줄로 쌓는다. landing.js 의 small 과 같은 값 */
+@media(max-width:1000px){
+  .ld-s{min-height:calc(100svh - var(--hdrH,61px) - var(--tabH,65px));padding:48px 0}
+  .ld-s:first-of-type{align-items:start}
+  .ld h2{font-size:clamp(1.75rem,8.2vw,2.2rem)}
+  .ld .ld-h1{font-size:clamp(2.1rem,10.6vw,3rem)}
+  .ld p{margin-top:16px;font-size:1.0625rem;line-height:1.7}
+  .ld .btn{margin-top:24px}
+  .ld-two{grid-template-columns:minmax(0,1fr);gap:28px}
+  .ld-link{grid-template-columns:minmax(0,1fr)}
+  .ld-map{width:min(100%,400px);margin:0 auto}
+  .ld-work{grid-template-columns:minmax(0,1fr);row-gap:36px;padding-top:0}
+  .ld-photo img{height:min(46svh,360px)}
+  .ld-work figcaption{padding:0 16px}
+  .ld-work>.ld-txt{padding:0 16px}
+  .ld-facts{margin-top:24px}
+  .ld-facts li{grid-template-columns:64px minmax(0,1fr);gap:16px}
+  .ld-knot{width:64px;height:64px}
+  .ld-facts b{font-size:1.6rem}.ld-facts span{font-size:1rem}
+  .ld-ways li{padding:28px 0 20px}
+  .ld-way{grid-template-columns:minmax(0,1fr);gap:36px}
+  .ld-ways{padding-left:60px}
+  .ld h3{font-size:1.45rem}
+  .ld-ways a{font-size:1.0625rem}
+  .ld-seat{height:300px}
+}
+@media(prefers-reduced-motion:reduce){.ld .btn{transition:none}.ld .btn:active{transform:none}}
