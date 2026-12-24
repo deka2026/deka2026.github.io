@@ -262,6 +262,10 @@ input,select,textarea{font-family:inherit;font-size:14px;}
 .side-tools button{text-align:left;background:none;border:none;color:var(--primary);cursor:pointer;padding:2px 4px;font-size:12.5px;}
 .side-item.on:hover{background:var(--primary-dark);}
 .side-emoji{width:22px;text-align:center;}
+.hs-ico{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em;}
+.side-emoji .hs-ico{width:20px;height:20px;vertical-align:-4px;color:var(--primary);}
+.side-item.on .side-emoji .hs-ico{color:#fff;}
+h3 .hs-ico{color:var(--primary);margin-right:4px;}
 .main{min-width:0;}
 
 /* Public shell — 로그인 전 공개 페이지 사이드 메뉴 (2026-09-26) */
@@ -928,6 +932,26 @@ body.hs-in .hs-login-only{display:none!important;}
 </style>
 </head>
 <body>
+<!-- 2026-12-24 [지시13] 선 아이콘 묶음 — 손님 사이드 메뉴·상담 신청 화면의 이모지를 대신한다. 쓰는 법: <svg class="hs-ico" aria-hidden="true"><use href="#hi-phone"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="hi-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="hi-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="hi-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 15c0-3 2.5-5 7-5 0 3.5-2.5 5-7 5z"/></symbol>
+  <symbol id="hi-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.2v.1"/></symbol>
+  <symbol id="hi-map" viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="hi-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></symbol>
+  <symbol id="hi-edit" viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/></symbol>
+  <symbol id="hi-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3.5"/></symbol>
+  <symbol id="hi-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.5-2.3 1.5a11 11 0 0 0 6 6l1.5-2.3 4.5 1.8V19a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="hi-bank" viewBox="0 0 24 24"><path d="M3 9.5l9-5.5 9 5.5"/><path d="M4.5 9.5h15M6 10v8M10 10v8M14 10v8M18 10v8M3.5 18.5h17M3 21h18"/></symbol>
+  <symbol id="hi-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5V20"/></symbol>
+  <symbol id="hi-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="hi-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></symbol>
+  <symbol id="hi-building" viewBox="0 0 24 24"><path d="M5 21V4h10v17"/><path d="M15 9h4v12"/><path d="M3 21h18"/><path d="M8.5 8h3M8.5 12h3M8.5 16h3"/></symbol>
+  <symbol id="hi-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
+  <symbol id="hi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></symbol>
+  <symbol id="hi-form" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></symbol>
+</svg>
 
 <!-- ═════════════════ TOP NAV ═════════════════ -->
 <nav class="topnav">
@@ -1651,7 +1675,7 @@ body.hs-in .hs-login-only{display:none!important;}
 
     <div class="grid grid-2">
       <div class="card">
-        <h3 class="serif">📮 상담 신청 폼</h3>
+        <h3 class="serif"><svg class="hs-ico" aria-hidden="true"><use href="#hi-form"/></svg>상담 신청 폼</h3>
         <div class="form-row">
           <label for="c-name">성함 <span style="color:var(--danger);">*</span></label>
           <input class="input" id="c-name" placeholder="홍길동">
@@ -1687,17 +1711,17 @@ body.hs-in .hs-login-only{display:none!important;}
 
       <div>
         <div class="card">
-          <h3 class="serif">📞 직접 문의</h3>
+          <h3 class="serif"><svg class="hs-ico" aria-hidden="true"><use href="#hi-phone"/></svg>직접 문의</h3>
           <p class="text-mute">전화·이메일 문의는 아래로 부탁드립니다.</p>
           <div style="margin-top:14px;font-size:14px;line-height:2;">
-            📞 대표전화 · <a href="tel:070-4196-4677">070-4196-4677</a><br>
-            📮 이메일 · <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br>
-            🏢 사회혁신교육원사회적협동조합<br>
-            🌐 <a href="https://sakyowon.co.kr/" target="_blank">sakyowon.co.kr</a>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-phone"/></svg> 대표전화 · <a href="tel:070-4196-4677">070-4196-4677</a><br>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-mail"/></svg> 이메일 · <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-building"/></svg> 사회혁신교육원사회적협동조합<br>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-globe"/></svg> <a href="https://sakyowon.co.kr/" target="_blank">sakyowon.co.kr</a>
           </div>
         </div>
         <div class="card">
-          <h3 class="serif">⏰ 응답 시간</h3>
+          <h3 class="serif"><svg class="hs-ico" aria-hidden="true"><use href="#hi-clock"/></svg>응답 시간</h3>
           <p class="text-mute" style="margin:0;">
             영업일 기준 <strong>1~2일 내</strong> 답변드립니다.
             급하신 경우 대표전화 <a href="tel:070-4196-4677"><strong>070-4196-4677</strong></a>로 문의해 주세요.
@@ -3577,18 +3601,21 @@ const PUB_DESC = {
   home:'플랫폼 소개와 로그인·진단 바로가기', about:'햇빛소득마을 사업의 구조와 취지', cases:'사업 유형별 진행 예시', faq:'자주 묻는 질문과 답변', pricing:'기본 이용료 + 고른 메뉴 — 한 달 요금 계산(2027년 1월부터 적용)',
   map:'우리 마을 생활권(걸어서 1시간·차로 30분)과 전남 시군별 태양광 설비', diagnose:'무료 자가진단 · 간이 수익 계산 · 신청서 초안', join:'신청 → 승인 → 이용 절차 안내', contact:'사업 참여·조합 설립 상담 신청', privacy:'개인정보 처리방침',
 };
+/* 2026-12-24 [지시13] 손님 사이드 메뉴는 이모지 대신 선 아이콘(위 <symbol id="hi-…">)으로 그린다. 짝이 없는 이모지는 그대로 둔다. */
+const HS_ICO = {'🏠':'home','☀':'sun','🌾':'sprout','❓':'help','🗺️':'map','🗺':'map','🧭':'compass','📝':'edit','💳':'card','📞':'phone','🏛':'bank','📖':'book','🔒':'lock'};
+function hsIco(e){ const n = HS_ICO[e]; return n ? '<svg class="hs-ico" aria-hidden="true"><use href="#hi-' + n + '"/></svg>' : e; }
 function renderPubSidebar(active){
   const box = document.getElementById('pubSidebar');
   if(!box) return;
   const u = currentUser();
-  const item = (p, e, n) => `<button class="side-item ${p===active?'on':''}" onclick="location.hash='#/pub/${p}'" title="${PUB_DESC[p]||''}"><span class="side-emoji">${e}</span>${n}</button>`;
-  const ext  = (p, e, n) => `<button class="side-item" onclick="${menuOnclick('ext', p)}" title="${menuTitle('ext', p)}"><span class="side-emoji">${e}</span>${n}</button>`;
+  const item = (p, e, n) => `<button class="side-item ${p===active?'on':''}" onclick="location.hash='#/pub/${p}'" title="${PUB_DESC[p]||''}"><span class="side-emoji">${hsIco(e)}</span>${n}</button>`;
+  const ext  = (p, e, n) => `<button class="side-item" onclick="${menuOnclick('ext', p)}" title="${menuTitle('ext', p)}"><span class="side-emoji">${hsIco(e)}</span>${n}</button>`;
   const groups = (ROLE_MENUS.guest || []).map(([label, items]) => `
     <div class="side-group"><div class="side-label">${label}</div>${items.map(([s,p,e,n]) => s === 'ext' ? ext(p, e, n) : item(p, e, n)).join('')}</div>`).join('');
   const guide = `<div class="side-group"><div class="side-label">안내</div>
-    <button class="side-item" onclick="location.href='manual.html'" title="사용 설명서 (웹)"><span class="side-emoji">📖</span>이용안내</button>
+    <button class="side-item" onclick="location.href='manual.html'" title="사용 설명서 (웹)"><span class="side-emoji">${hsIco('📖')}</span>이용안내</button>
     ${item('privacy','🔒','개인정보 처리방침')}
-    <button class="side-item" onclick="location.href='tel:070-4196-4677'" title="대표전화로 바로 전화"><span class="side-emoji">📞</span>전화 상담 070-4196-4677</button>
+    <button class="side-item" onclick="location.href='tel:070-4196-4677'" title="대표전화로 바로 전화"><span class="side-emoji">${hsIco('📞')}</span>전화 상담 070-4196-4677</button>
   </div>`;
   const cta = hsApplyWho()
     ? `<div class="side-cta">${hsApplyBtns('btn-sm')}</div>
