@@ -728,7 +728,7 @@ footer{
 /* 2026-11-21 통합사이트 시각 언어 맞춤 — 토큰·머리 메뉴·사진 히어로·색 타일·사진 카드 (기능 무변경) */
 :root{
   --paper:#f5f1e6;--paper-soft:#ede6d3;--card:#fff;
-  --ink:#1e2b1c;--ink-soft:#3d5238;--ink-faint:#6e8469;
+  --ink:#1e2b1c;--ink-soft:#3d5238;--ink-faint:#56684f;
   --primary:#2c5842;--primary-dark:#0d3b2c;--primary-light:#4a6741;--primary-50:#edf2e5;--primary-100:#dbe4d0;
   --gold:#b47d14;--gold-soft:#f6eac9;--gold-dark:#8a5e0c;
   --line:rgba(60,80,50,.2);--line-soft:rgba(60,80,50,.13);
@@ -889,6 +889,35 @@ body.hs-in .hs-login-only{display:none!important;}
 }
 </style>
 <style>.sk-map-box{height:440px;border-radius:12px;border:1px solid var(--line-soft,#ddd);margin:10px 0}@media(max-width:600px){.sk-map-box{height:300px}}</style>
+<style id="hv-mobile-a11y">
+/* 2026-12-24 [지시13] 휴대폰(760px 이하) 글씨·누르는 곳 — 본문 16px, 보조 글 14px 이상, 누르는 곳·입력 칸 44px 이상.
+   인라인 style 을 하나씩 고치지 않고 공통 규칙으로 올린다(화면 구조·기능 무변경). */
+@media (max-width:760px){
+  html{font-size:16px;-webkit-text-size-adjust:100%;}
+  body{font-size:16px;}
+  /* (1) 클래스로 정한 14px 미만 보조 글씨 */
+  .role-btn,.role-btn .caret,.role-tag,.demo-switch button,.btn-sm,.badge,.avatar,.user-name,.user-role,.subtab,
+  .dt-pane .kpi-sub,.dt-pane .form-hint,.dt-pane .tbl th,.dt-pane table th,.dt-pane table td,.ac-flow,
+  .side-label,.side-eye,.side-use,.side-tools,.side-tools button,.pub-sidebar .side-note,.kpi-l,.kpi-sub,.tl-dot,
+  .case-tag,.case-meta,.form-row label,.form-hint,.md-doc .doc-note,.md-doc .doc-quote,.md-doc .doc-tbl,.tbl th,
+  .hs-pgrp>summary,.hs-prow .hs-pname,.hs-prow .hs-pcopy,.hs-fcard,.ask-group .ask-q,.ask-tip,.toast,.foot-in,
+  .text-small,.mode-bar,.mode-bar .btn,.pwa-bar,.inline-err,.todo-card .todo-sub,.prc-amt small,.pub-nav a,
+  .top-actions .btn,.hero-pill,.hero-chips span,.photo-card .pc-more,.side-pill,.side-caret,.pub-photo span,.hub-back{font-size:14px;}
+  /* (2) 인라인 style 로 정한 9~13.5px 글씨 */
+  [style*="font-size:9"],[style*="font-size: 9"],[style*="font-size:10"],[style*="font-size: 10"],[style*="font-size:11"],[style*="font-size: 11"],[style*="font-size:12"],[style*="font-size: 12"],[style*="font-size:13"],[style*="font-size: 13"]{font-size:14px!important;}
+  /* (2-1) 본문 글(설명 문단·절차·자주 묻는 질문·안내·단추)은 16px */
+  .sec-head .sec-desc,.sec-title p,.feature p,.photo-card p,.cta-band p,.tl-body,.faq-body,.md-doc .doc-p,.md-doc .doc-list,
+  .modal-sub,.msg,.prc-free,.prc-menus,.prc-opt .ds,.prc-hint,.prc-tab,.side-item,.btn,.btn-lg,h4{font-size:16px;}
+  .btn-sm,.mode-bar .btn,.top-actions .btn{font-size:14px;}
+  /* (3) 누르는 곳·입력 칸 최소 44px */
+  .btn,.btn-sm,.mode-bar .btn,.top-actions .btn,.nav-toggle,.prc-tab,.subtab,.role-btn,.demo-switch button,
+  .side-tools button,.hs-prow .hs-pname,.hs-prow .hs-pcopy,.hs-pgrp>summary,.topnav-in>.brand{min-height:44px;}
+  .nav-toggle{min-width:44px;}
+  .input,.select,.textarea,input[type=text],input[type=number],input[type=tel],input[type=email],input[type=password],input[type=search],input[type=date],select,textarea{min-height:44px;font-size:16px;}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;flex:none;}
+  .foot-in a{display:inline-block;padding:12px 2px;}
+}
+</style>
 </head>
 <body>
 
@@ -3302,7 +3331,7 @@ function navigate(){
   const [scope, page] = route.split('/');
 
   // Access control — 등급별 허용 메뉴(ROLE_MENUS) 기준
-  if(scope !== 'pub' && !u && _ssoPending){ const m = document.getElementById('appMain'); if(m) m.innerHTML = '<div class="card" style="margin:24px 0;text-align:center;color:var(--ink-mute,#6e8469)">통합 계정을 확인하는 중입니다…</div>'; return; }   // 11-27: 확인 끝나면 ssoBoot 가 다시 그린다
+  if(scope !== 'pub' && !u && _ssoPending){ const m = document.getElementById('appMain'); if(m) m.innerHTML = '<div class="card" style="margin:24px 0;text-align:center;color:var(--ink-mute,#56684f)">통합 계정을 확인하는 중입니다…</div>'; return; }   // 11-27: 확인 끝나면 ssoBoot 가 다시 그린다
   if(scope !== 'pub' && !u){ location.hash = '#/pub/home'; openLogin(); toast('로그인이 필요합니다.'); return; }
   if(!canAccess(u, scope, page || 'dashboard')){
     const role = normalizeRole(u.role);
