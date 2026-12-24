@@ -17,6 +17,9 @@
 ## 주요 페이지
 - [사교원 통합사이트](https://sakyowon.co.kr/): 회원서비스·등급·이용료 안내
 - [사교원 홈페이지](https://home.sakyowon.co.kr/): 조직 소개, 걸어온 길, 연구자료, 경영공시
+- [둘러보기](https://sakyowon.co.kr/map/): 사이트 전체를 한눈에 — 회원서비스와 사교원 홈페이지
+- [사회혁신AX컨설팅](https://sakyowon.co.kr/axc/): 조합·연합회·의회·지자체·단체의 일하는 방식을 팀러닝과 AI 로 바꾸는 컨설팅 다섯 상품
+- [AX컨설턴트 양성과정](https://sakyowon.co.kr/axcamp/): 주민자치·협동조합·재생에너지 현장을 아는 AX 컨설턴트를 3박 4일 합숙으로 키우는 과정
 - [햇소자](https://sakyowon.co.kr/hatsoja/): 햇빛소득마을·마을협동조합 업무 플랫폼
 - [연대지능활동가 아카데미](https://sakyowon.co.kr/academy-site/): 지역 활동가가 내 일을 AI와 함께 해 보며 배우는 과정(팀러닝 포함)
 - [의정지원시스템](https://talk.sakyowon.co.kr/intro): 지방의원·정책지원관 전용 의정 업무 도구

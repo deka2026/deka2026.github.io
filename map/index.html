@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<!-- 이 파일은 tools/prerender.js 가 통합사이트의 #/map 화면을 그려 만든다. 손으로 고치지 말고, index.html 을 고친 뒤 `node tools/prerender.js` 를 다시 돌린다. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>둘러보기 — 사교원 통합사이트</title>
+<meta name="description" content="사이트 전체를 한눈에 봅니다. 앞은 회원서비스, 뒤는 누구나 보는 사교원 홈페이지입니다.">
+<link rel="canonical" href="https://sakyowon.co.kr/map/">
+<meta property="og:title" content="둘러보기 — 사교원 통합사이트">
+<meta property="og:description" content="사이트 전체를 한눈에 봅니다. 앞은 회원서비스, 뒤는 누구나 보는 사교원 홈페이지입니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sakyowon.co.kr/map/">
+<meta property="og:image" content="https://sakyowon.co.kr/icon-512.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="theme-color" content="#2c5842">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://sakyowon.co.kr/map/","url":"https://sakyowon.co.kr/map/","name":"둘러보기","description":"사이트 전체를 한눈에 봅니다. 앞은 회원서비스, 뒤는 누구나 보는 사교원 홈페이지입니다.","inLanguage":"ko","isPartOf":{"@id":"https://sakyowon.co.kr/#website"},"publisher":{"@id":"https://sakyowon.co.kr/#org"},"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"사교원 통합사이트","item":"https://sakyowon.co.kr/"},{"@type":"ListItem","position":2,"name":"둘러보기","item":"https://sakyowon.co.kr/map/"}]}}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#f5f1e6;--card:var(--sk-card,#fff);--ink:#1e2b1c;--ink2:#3d5238;--mute:#56684f;--g9:#0d3b2c;--g7:#2c5842;--g6:#4a6741;--line:rgba(60,80,50,.2);--r:14px;--tap:var(--sk-tap,44px);--font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic','맑은 고딕',sans-serif;--serif:Georgia,'Noto Serif KR',serif}
+*{box-sizing:border-box}html{font-size:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1rem;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--g7)}a:focus-visible,.btn:focus-visible{outline:3px solid #b47d14;outline-offset:2px}
+.wrap{max-width:1152px;margin:0 auto;padding:0 16px}
+header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;min-height:var(--tap)}
+.brand .mark{width:40px;height:40px;border-radius:50%;background:var(--g7);color:#faf6ec;font-family:var(--serif);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex-shrink:0}
+.brand .nm{font-size:1.3rem;font-family:var(--serif);font-weight:700;color:var(--g9);line-height:1.3}.brand .sub{font-size:.875rem;color:var(--mute)}
+.sp{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap);padding:0 18px;border:1px solid var(--line);background:#fff;border-radius:999px;color:var(--ink);text-decoration:none;font-size:1rem}
+.btn.p{background:var(--g7);border-color:var(--g7);color:#fff;font-weight:600}
+.btn.big{min-height:52px;padding:0 26px;font-size:1.0625rem}
+main{padding:28px 0 8px}
+h1{font-family:var(--serif);font-size:1.75rem;line-height:1.3;color:var(--g9);margin:0 0 8px}
+.lead{margin:0 0 16px;color:var(--ink2);max-width:60ch}
+.open{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 24px;padding:16px 18px;background:#edf2e5;border:1px solid #dbe4d0;border-radius:var(--r)}
+.open p{margin:0;color:var(--ink2);flex:1 1 240px}
+.body{max-width:68ch}
+.body h2{font-size:1.3rem;color:var(--g9);margin:28px 0 10px;line-height:1.4}
+.body h3{font-size:1.125rem;color:var(--g9);margin:0 0 6px;line-height:1.4}.body h4{font-size:1rem;margin:14px 0 4px;color:var(--ink2)}
+.body p{margin:0 0 10px}.body ul,.body ol{margin:0 0 10px;padding-left:1.3em}.body li{margin:3px 0}
+.body ul.steps{list-style:none;padding:0}.body small{font-size:.875rem;color:var(--ink2)}
+.body .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:0 0 14px}
+.body .card>:last-child{margin-bottom:0}
+.body a{display:inline-block;padding:10px 0;margin:-10px 0}
+.tw{overflow-x:auto}.body table{border-collapse:collapse;width:100%;font-size:.9375rem;margin:0 0 10px}.body th,.body td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.body thead th{background:#edf2e5}
+.again{margin:28px 0 0}
+footer{margin:36px 0 0;padding:18px 0 40px;border-top:1px solid var(--line);font-size:.9rem;color:var(--mute);line-height:1.8}
+footer a{display:inline-flex;align-items:center;min-height:var(--tap)}
+@media(max-width:560px){h1{font-size:1.5rem}.brand .sub{display:none}.open .btn{width:100%}header.top .btn{padding:0 14px}header.top .btn.wide{display:none}.brand .hm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">사교원</span><span><span class="nm">사교원<span class="hm"> 통합사이트</span></span><br><span class="sub">로컬리스트 플랫폼 · 사회혁신교육원사회적협동조합</span></span></a>
+    <span class="sp"></span>
+    
+    <a class="btn" href="/#/login">로그인</a>
+    <a class="btn p" href="/join/">회원가입</a>
+  </header>
+  <main>
+    <h1>둘러보기</h1>
+    <p class="lead">사이트 전체를 한눈에 봅니다. 앞은 회원서비스, 뒤는 누구나 보는 사교원 홈페이지입니다.</p>
+    <div class="open"><p>이 쪽은 통합사이트 「둘러보기」 화면의 글만 옮긴 소개입니다. 신청·입력은 화면에서 합니다.</p><a class="btn p big" href="/#/map">이 화면 열기</a></div>
+    <div class="body">
+<h2>회원서비스</h2>
+<p>햇소자 · 의정지원시스템 · 연대지능활동가 아카데미 · 사회혁신AX컨설팅 — 고른 서비스만 내 사이드바에 놓이고, 세부 메뉴는 로그인한 뒤 사이드바에서 엽니다.</p>
+<div class="card">
+<h3>햇소자</h3>
+<p>햇빛소득마을 조합을 세우고 꾸려 갑니다.</p>
+<p>협동조합회원 연합회원</p>
+<p>협동조합과 연합회가 설립부터 건설, 운영, 세금신고까지 걸음마다 챙깁니다. 자료함과 AI 상담도 함께 씁니다. 로그인하면 사이드바에서 세부 메뉴를 엽니다.</p>
+<p><a href="/#/join">회원가입</a> <a href="/hatsoja/?from=home">소개 화면 보기 ›</a></p>
+</div>
+<div class="card">
+<h3>의정지원시스템</h3>
+<p>지방의회 의정 활동을 AI 가 돕습니다.</p>
+<p>정책회원</p>
+<p>공약·조례·문서작성·브리핑·행감 자료실로 의원실의 하루 업무를 돕습니다. 로그인하면 사이드바에서 세부 메뉴를 엽니다.</p>
+<p><a href="/#/join">회원가입</a> <a href="https://talk.sakyowon.co.kr/system?from=home" rel="noopener">소개 화면 보기 ›</a></p>
+</div>
+<div class="card">
+<h3>사회혁신AX컨설팅</h3>
+<p>팀러닝과 도메인AI 로 조직의 일하는 방식을 바꿉니다.</p>
+<p>기관·단체 누구나</p>
+<p>조합 설립·운영, 연합회 사무국 셋업, 의회·지자체 AI 교육, AX 구축 컨설팅, 팀러닝 — 다섯 컨설팅의 견적을 바로 보고 의뢰합니다. 대표 컨설턴트 김일영·김성훈.</p>
+<p><a href="/#/axc">의뢰·견적 받기</a> <a href="/#/axc">자세히 보기 ›</a></p>
+</div>
+<div class="card">
+<h3>연대지능활동가 아카데미</h3>
+<p>내 일을 AI 와 함께 해 보며 배우고, 팀러닝으로 함께 풉니다.</p>
+<p>개인회원</p>
+<p>나의 AI 작업대 만들기·도메인AI 구축하기·팀러닝·혼자하기 꿀팁 20 교육과정과 화상회의·위키 같은 교육도구를 한곳에서 씁니다. 로그인하면 사이드바에서 세부 메뉴를 엽니다.</p>
+<p><a href="/#/join">회원가입</a> <a href="/academy-site/?from=home">소개 화면 보기 ›</a></p>
+</div>
+<h2>사교원 홈페이지</h2>
+<p>누구나 보는 공개 페이지입니다.</p>
+<h3>현장사업</h3>
+<div class="card">
+<p>현장 소식</p>
+<p>망남어촌신활력 (전남광주 완도)</p>
+<p>사업 안내 · 소식 · 기획안/보고서 · KPI · 예산 집행실적</p>
+<p><a href="https://vitality.sakyowon.co.kr/" rel="noopener">열기</a></p>
+</div>
+<div class="card">
+<p>현장 소식</p>
+<p>양양군 후진항생활권 어촌신활력증진사업</p>
+<p>강원 양양 · 사업 소개와 소식</p>
+<p><a href="https://vitality.sakyowon.co.kr/?region=%EC%96%91%EC%96%91" rel="noopener">열기</a></p>
+</div>
+<div class="card">
+<p>조합 소식</p>
+<p>망남마을협동조합</p>
+<p>마을사업 · 마을학교 · 플로깅 · 물멍 예약 · 경영공시</p>
+<p><a href="/mangnam-coop/">열기</a></p>
+</div>
+<h3>연구</h3>
+<div class="card">
+<p>보고서·발제문</p>
+<p>연구자료</p>
+<p>보고서 31건 검색·열람</p>
+<p><a href="https://home.sakyowon.co.kr/#/research" rel="noopener">열기</a></p>
+</div>
+<div class="card">
+<p>과제 소개</p>
+<p>시민재생에너지 AI</p>
+<p>고성능컴퓨팅 과제 소개</p>
+<p><a href="/cre/">열기</a></p>
+</div>
+<div class="card">
+<p>지식 모음</p>
+<p>사교원 위키</p>
+<p>공개 지식 431쪽 (별도 운영)</p>
+<p><a href="/sakyowon-wiki/">열기 ↗</a></p>
+</div>
+<div class="card">
+<p>공동 지식</p>
+<p>연대지능 위키</p>
+<p>품앗이 공동 지식베이스</p>
+<p><a href="https://wiki.poomasi.org/" rel="noopener">열기 ↗</a></p>
+</div>
+<h3>시민참여 (시범)</h3>
+<div class="card">
+<h4>시민주권 모니터링 플랫폼</h4>
+<p>시정·의정 묻고 답하기 · 시민제보 → AI 이슈브리핑 · 회의록·조례·보도자료·입찰 자동 수집 감시판</p>
+<p><a href="/simin/">열기</a></p>
+</div>
+<h3>소개</h3>
+<div class="card">
+<h4>사교원 소개</h4>
+<p>지향·활동·걸어온 길·특장점</p>
+<p><a href="https://home.sakyowon.co.kr/#/about" rel="noopener">열기</a></p>
+</div>
+<div class="card">
+<h4>경영공시</h4>
+<p>정관·규약 · 재무제표 · 조합원 현황</p>
+<p><a href="https://home.sakyowon.co.kr/#/disclosure" rel="noopener">열기</a></p>
+</div>
+<p><b>여기까지 둘러보셨어요.</b> <br><a href="/#/join">회원가입</a> · <a href="/#/ask">문의하기</a></p>
+    </div>
+    <p class="again"><a class="btn p big" href="/#/map">이 화면 열기</a> <a class="btn big" href="/">통합사이트 첫 화면</a></p>
+  </main>
+  <footer>
+  <b>사회혁신교육원사회적협동조합</b> · 본사 대전광역시 서구 관저중로80번길 8, 3층 · 사업자등록번호 397-82-00424 · 교육·컨설팅·IT · 활동 지역 전남광주통합특별시·전북특별자치도<br> 이사장 김일영 · 대표 전화 <a href="tel:070-4196-4677">070-4196-4677</a> · 이메일 <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br> <a href="/account-privacy.html">개인정보처리방침</a> · <a href="https://wiki.poomasi.org/" rel="noopener">연대지능 위키 ↗</a> · <a href="/sakyowon-wiki/">사교원 위키</a> · <a href="/#/map">둘러보기</a> · <a href="/#/start">첫 화면</a> · <a href="/#/ask">문의하기</a>
+  </footer>
+</div>
+</body>
+</html>
