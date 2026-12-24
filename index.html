@@ -86,9 +86,9 @@ try{var _h=location.hash||'';if(localStorage.getItem('sk_in')==='1'&&!/^#\/(map|
 <meta name="apple-mobile-web-app-title" content="사교원 허브">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
-  :root{--bg:#f5f1e6;--card:#fff;--ink:#1e2b1c;--ink2:#3d5238;--mute:#6e8469;--g9:#0d3b2c;--g7:#2c5842;--g6:#4a6741;--g1:#dbe4d0;--g0:#edf2e5;--gold:#b47d14;--gold1:#f6eac9;--line:rgba(60,80,50,.2);--danger:#b03a3a;--r:14px;--font:'Pretendard Variable',Pretendard,-apple-system,sans-serif;--serif:Georgia,'Noto Serif KR',serif}
+  :root{--bg:#f5f1e6;--card:#fff;--ink:#1e2b1c;--ink2:#3d5238;--mute:#56684f;--g9:#0d3b2c;--g7:#2c5842;--g6:#4a6741;--g1:#dbe4d0;--g0:#edf2e5;--gold:#b47d14;--gold1:#f6eac9;--line:rgba(60,80,50,.2);--danger:#b03a3a;--r:14px;--font:'Pretendard Variable',Pretendard,-apple-system,sans-serif;--serif:Georgia,'Noto Serif KR',serif}
   /* 글자 크기 — html 의 font-size 를 100/112/125% 로 바꾸면(가+ 가−) rem 단위 글자가 함께 커진다 */
-  html{font-size:15px}
+  html{font-size:calc(15px * var(--fs,1))}   /* 12-24: 가+ 가− 배율은 --fs 로만 건다. 기준 px 은 CSS(휴대폰 16px)가 정한다 */
   *{box-sizing:border-box}html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1rem;line-height:1.6}
   a{color:var(--g7);text-decoration:none}
@@ -725,7 +725,12 @@ svg.ic.s{width:17px;height:17px}
   #hdrStaff,header.top .hlink{display:none}
   #acctStaff{display:flex}
   .side .sfix a,.side .sg li a,.side .smore a{min-height:var(--tap)}
-  .u2 .btn.sm{min-height:40px}
+  .u2 .btn,.u2 .btn.sm,.btn,.mbtn,#authClose{min-height:44px}   /* 12-24 지시13: 누르는 곳 44px */
+  .mbtn{height:auto}.remid span{white-space:normal}
+  .f input,.f select,.modal .f input{min-height:44px}
+  header.top a.brand{min-height:44px}
+  .u2 a:not([class]),.modal a:not([class]){padding-block:14px}   /* 글줄 안 고리: 줄 높이는 그대로 두고 눌리는 높이만 44px 로 */
+  .modal label:has(>input[type=checkbox]),.u2 label:has(>input[type=checkbox]),.u2 label:has(>input[type=radio]){min-height:44px;display:flex;align-items:center}
   .u2 .mx table{min-width:760px}.u2 .mx tbody th{min-width:128px;max-width:150px}.u2 .mx td span{white-space:nowrap}
   .u2 .hero2 .h1{font-size:1.8rem}
   .u2 .tiles{grid-template-columns:1fr}
@@ -747,7 +752,7 @@ svg.ic.s{width:17px;height:17px}
 .u2 .pcard .pdet{margin-top:8px}.u2 .pcard .pdet summary{cursor:pointer;color:var(--g9);font-weight:600;min-height:44px;display:flex;align-items:center}
 .u2 .mxhint{display:none;margin:0 0 6px;color:var(--mute);font-size:.95rem}
 footer{font-size:.9rem}
-@media(max-width:760px){html{font-size:16px}#topnav a{font-size:.8rem}.u2 .mxhint{display:block}footer a{display:inline-flex;align-items:center;min-height:44px}footer .fs button{min-width:44px;min-height:44px}}
+@media(max-width:760px){html{font-size:calc(16px * var(--fs,1))}#topnav a{font-size:.8rem}.u2 .mxhint{display:block}footer a{display:inline-flex;align-items:center;min-height:44px}footer .fs button{min-width:44px;min-height:44px}}
 </style>
 </head>
 <body>
@@ -2927,7 +2932,7 @@ const FS_LV = [100, 112, 125];
 function applyFont() {
   let v = 100; try { v = +localStorage.getItem('sk_font') || 100; } catch (_) {}
   if (!FS_LV.includes(v)) v = 100;
-  document.documentElement.style.fontSize = (15 * v / 100) + 'px'; document.documentElement.dataset.fs = v;
+  document.documentElement.style.fontSize = ''; document.documentElement.style.setProperty('--fs', String(v / 100)); document.documentElement.dataset.fs = v;   // 12-24 지시13: 인라인 px 이 휴대폰 16px 규칙을 덮던 것 — 배율만 넘긴다
   document.querySelectorAll('[data-fs]').forEach(b => { b.disabled = +b.dataset.fs < 0 ? v === FS_LV[0] : v === FS_LV[FS_LV.length - 1]; });   // 머리띠·계정 메뉴 두 벌
 }
 function stepFont(d) { const v = +document.documentElement.dataset.fs || 100; const i = Math.max(0, Math.min(FS_LV.length - 1, FS_LV.indexOf(v) + d)); try { localStorage.setItem('sk_font', String(FS_LV[i])); } catch (_) {} applyFont(); }
