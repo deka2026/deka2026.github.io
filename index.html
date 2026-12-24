@@ -530,7 +530,6 @@ footer .fs{margin-left:6px}
 @media(max-width:700px){
   .u2 .g3,.u2 .g2,.u2 .g4,.u2 .tiles,.u2 .form{grid-template-columns:1fr}
   .u2 .usec{padding:24px 0}
-.u2 .hero2 p.htel{font-size:1rem;margin:16px 0 0}.u2 .hero2 p.htel a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
   .u2 .usec h2{font-size:1.3rem}
   .u2 .card{padding:16px}
   .u2 .btn{padding:7px 12px}
@@ -567,6 +566,7 @@ svg.ic.s{width:17px;height:17px}
 .u2 .hero2 .eyebrow{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 14px;font-size:.9rem;margin-bottom:14px}
 .u2 .hero2 .h1{font-family:var(--serif);font-size:2.7rem;line-height:1.25;color:#fff;max-width:640px}
 .u2 .hero2 p{font-size:1.15rem;margin:12px 0 24px;max-width:520px;color:#fff}
+.u2 .hero2 p.htel{font-size:1rem;margin:16px 0 0}.u2 .hero2 p.htel a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .u2 .hero2 .cta{justify-content:flex-start}
 .u2 .btn.w{background:#fff;color:var(--g9);border-color:#fff}
 .u2 .btn.w:hover{background:var(--g0)}
@@ -610,11 +610,11 @@ svg.ic.s{width:17px;height:17px}
 .u2 .pcard li{display:flex;gap:7px;align-items:flex-start}
 .u2 .pcard li .ic{color:var(--c);margin-top:2px}
 .tg.tex{background:var(--acat);color:var(--aca)}
-.tg.tin{background:var(--polt);color:var(--pol)}
 .u2 details.mxd{margin-top:18px}
 .u2 details.mxd>summary{cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:600;color:var(--g7);list-style:none}
 .u2 details.mxd>summary::-webkit-details-marker{display:none}
 .u2 details.mxd[open]>summary{margin-bottom:12px;background:var(--g0)}
+.tg.tin{background:var(--polt);color:var(--pol)}
 .u2 .band2{position:relative;overflow:hidden;color:#fff;text-align:center;padding:54px 0;background:#3b2a1a}
 .u2 .band2::after{content:"";position:absolute;inset:0;background:rgba(30,18,6,.5)}
 .u2 .band2 .uw{position:relative;z-index:1}
@@ -662,13 +662,13 @@ svg.ic.s{width:17px;height:17px}
 .u2 .greet .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .u2 .greet .cchip{background:rgba(255,255,255,.94)}
 .u2 .tile .hd{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--mute);margin-bottom:6px}
-.u2 .tile .hd .ic{color:var(--g6)}
 .u2 .ringrow{display:flex;align-items:center;gap:14px}
 .u2 .ring{width:76px;height:76px;flex:none}
 .u2 .ring text{font-size:15px;font-weight:700;fill:var(--g9)}
 .u2 .bars{display:grid;gap:9px}
 .u2 .bar .bl{display:flex;justify-content:space-between;font-size:.88rem}
 .u2 .bar .bl b{color:var(--g9)}
+.u2 .tile .hd .ic{color:var(--g6)}
 .u2 .bar .bk{height:10px;border-radius:99px;background:#e9ece4;overflow:hidden;margin-top:3px}
 .u2 .bar .bk i{display:block;height:100%;border-radius:99px;background:var(--cb,var(--g6))}
 .u2 .notices li{display:flex;gap:7px;align-items:flex-start;font-size:.92rem;padding:2px 0}
@@ -706,7 +706,6 @@ svg.ic.s{width:17px;height:17px}
 .u2 .mbl li:first-child{border-top:0;padding-top:0}
 .u2 .mbl li .nm{font-weight:700;color:var(--g9)}.u2 .mbl li .am{margin-left:auto;white-space:nowrap}
 .u2 .tile.wide{grid-column:1/-1}
-<noscript><style>#shell,#vStart{display:block!important}#shell>*:not(#app),#app>*:not(#vStart){display:none!important}#app{display:block!important}#topnav{display:none!important}</style></noscript>
 .u2 .myacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .u2 .dash{padding:14px}
 .u2 .msg{margin:8px 0 0}
@@ -756,6 +755,7 @@ svg.ic.s{width:17px;height:17px}
 footer{font-size:.9rem}
 @media(max-width:760px){html{font-size:calc(16px * var(--fs,1))}#topnav a{font-size:.8rem}.u2 .mxhint{display:block}footer a{display:inline-flex;align-items:center;min-height:44px}footer .fs button{min-width:44px;min-height:44px}}
 </style>
+<noscript><style>#shell,#vStart{display:block!important}#shell>*:not(#app),#app>*:not(#vStart){display:none!important}#app{display:block!important}#topnav{display:none!important}</style></noscript>
 </head>
 <body>
 <div class="wrap">
@@ -911,7 +911,6 @@ footer{font-size:.9rem}
             </section>
             <section class="dcard lcard" aria-labelledby="lc3T">
               <h3 id="lc3T"><span>🏢 조직 서버·NAS 자동 업로드</span><button class="btn sm" type="button" data-say="내 컴퓨터 자료 자동으로 올리고 싶어" aria-label="조직 서버 연결을 AI 대화창에 묻기">💬 AI 대화창에 묻기</button></h3>
-  이사장 김일영 · 대표 전화 <a href="tel:070-4196-4677">070-4196-4677</a> · 이메일 <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br>
               <p class="sub" style="margin:0 0 6px">자체 서버나 NAS 가 있는 조합·기관은 그 장비의 「클라우드 동기화(WebDAV)」에 같은 주소와 전용 열쇠를 넣어 예약 실행합니다.</p>
               <ol class="steps">
                 <li>NAS 관리 화면 → 클라우드 동기화 → 「WebDAV」 추가, 주소는 위 네트워크 드라이브 주소</li>
@@ -945,6 +944,7 @@ footer{font-size:.9rem}
 
 <footer>
   <b>사회혁신교육원사회적협동조합</b> · 본사 대전광역시 서구 관저중로80번길 8, 3층 · 사업자등록번호 397-82-00424 · 교육·컨설팅·IT · 활동 지역 전남광주통합특별시·전북특별자치도<br>
+  이사장 김일영 · 대표 전화 <a href="tel:070-4196-4677">070-4196-4677</a> · 이메일 <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br>
   <span class="mgronly" hidden><a href="admin.html" rel="nofollow">🔐 통합관리자</a> · <a href="data.html" rel="nofollow">▦ 데이터 저장소</a> · </span><a href="account-privacy.html">개인정보처리방침</a> · <a href="https://wiki.poomasi.org/" target="_blank" rel="noopener">연대지능 위키 ↗</a> · <a href="sakyowon-wiki/">사교원 위키</a> · <a href="#/map">둘러보기</a> · <a href="#/start">첫 화면</a> · <a href="#/ask">문의하기</a>
   <span class="fs" role="group" aria-label="글자 크기"><button type="button" data-fs="-1" aria-label="글자 작게">가−</button><button type="button" data-fs="1" aria-label="글자 크게">가+</button></span>
 </footer>
