@@ -262,6 +262,10 @@ input,select,textarea{font-family:inherit;font-size:14px;}
 .side-tools button{text-align:left;background:none;border:none;color:var(--primary);cursor:pointer;padding:2px 4px;font-size:12.5px;}
 .side-item.on:hover{background:var(--primary-dark);}
 .side-emoji{width:22px;text-align:center;}
+.hs-ico{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em;}
+.side-emoji .hs-ico{width:20px;height:20px;vertical-align:-4px;color:var(--primary);}
+.side-item.on .side-emoji .hs-ico{color:#fff;}
+h3 .hs-ico{color:var(--primary);margin-right:4px;}
 .main{min-width:0;}
 
 /* Public shell — 로그인 전 공개 페이지 사이드 메뉴 (2026-09-26) */
@@ -728,7 +732,7 @@ footer{
 /* 2026-11-21 통합사이트 시각 언어 맞춤 — 토큰·머리 메뉴·사진 히어로·색 타일·사진 카드 (기능 무변경) */
 :root{
   --paper:#f5f1e6;--paper-soft:#ede6d3;--card:#fff;
-  --ink:#1e2b1c;--ink-soft:#3d5238;--ink-faint:#6e8469;
+  --ink:#1e2b1c;--ink-soft:#3d5238;--ink-faint:#56684f;
   --primary:#2c5842;--primary-dark:#0d3b2c;--primary-light:#4a6741;--primary-50:#edf2e5;--primary-100:#dbe4d0;
   --gold:#b47d14;--gold-soft:#f6eac9;--gold-dark:#8a5e0c;
   --line:rgba(60,80,50,.2);--line-soft:rgba(60,80,50,.13);
@@ -889,8 +893,65 @@ body.hs-in .hs-login-only{display:none!important;}
 }
 </style>
 <style>.sk-map-box{height:440px;border-radius:12px;border:1px solid var(--line-soft,#ddd);margin:10px 0}@media(max-width:600px){.sk-map-box{height:300px}}</style>
+<style id="hv-mobile-a11y">
+/* 2026-12-24 [지시13] 휴대폰(760px 이하) 글씨·누르는 곳 — 본문 16px, 보조 글 14px 이상, 누르는 곳·입력 칸 44px 이상.
+   인라인 style 을 하나씩 고치지 않고 공통 규칙으로 올린다(화면 구조·기능 무변경). */
+@media (max-width:760px){
+  html{font-size:16px;-webkit-text-size-adjust:100%;}
+  body{font-size:16px;}
+  /* (1) 클래스로 정한 14px 미만 보조 글씨 */
+  .role-btn,.role-btn .caret,.role-tag,.demo-switch button,.btn-sm,.badge,.avatar,.user-name,.user-role,.subtab,
+  .dt-pane .kpi-sub,.dt-pane .form-hint,.dt-pane .tbl th,.dt-pane table th,.dt-pane table td,.ac-flow,
+  .side-label,.side-eye,.side-use,.side-tools,.side-tools button,.pub-sidebar .side-note,.kpi-l,.kpi-sub,.tl-dot,
+  .case-tag,.case-meta,.form-row label,.form-hint,.md-doc .doc-note,.md-doc .doc-quote,.md-doc .doc-tbl,.tbl th,
+  .hs-pgrp>summary,.hs-prow .hs-pname,.hs-prow .hs-pcopy,.hs-fcard,.ask-group .ask-q,.ask-tip,.toast,.foot-in,
+  .text-small,.mode-bar,.mode-bar .btn,.pwa-bar,.inline-err,.todo-card .todo-sub,.prc-amt small,.pub-nav a,
+  .top-actions .btn,.hero-pill,.hero-chips span,.photo-card .pc-more,.side-pill,.side-caret,.pub-photo span,.hub-back{font-size:14px;}
+  /* (2) 인라인 style 로 정한 9~13.5px 글씨 */
+  [style*="font-size:9"],[style*="font-size: 9"],[style*="font-size:10"],[style*="font-size: 10"],[style*="font-size:11"],[style*="font-size: 11"],[style*="font-size:12"],[style*="font-size: 12"],[style*="font-size:13"],[style*="font-size: 13"]{font-size:14px!important;}
+  /* (2-1) 본문 글(설명 문단·절차·자주 묻는 질문·안내·단추)은 16px */
+  .sec-head .sec-desc,.sec-title p,.feature p,.photo-card p,.cta-band p,.tl-body,.faq-body,.md-doc .doc-p,.md-doc .doc-list,
+  .modal-sub,.msg,.prc-free,.prc-menus,.prc-opt .ds,.prc-hint,.prc-tab,.side-item,.btn,.btn-lg,h4{font-size:16px;}
+  .btn-sm,.mode-bar .btn,.top-actions .btn{font-size:14px;}
+  /* (2-2) 칸이 좁아 무너지는 표는 카드 꼴로 (class="tbl tbl-cards", td 에 data-label) */
+  table.tbl-cards thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  table.tbl-cards,table.tbl-cards tbody{display:block;}
+  table.tbl-cards tr{display:block;padding:11px 0;border-top:1px solid var(--line-soft);}
+  table.tbl-cards tbody tr:first-child{border-top:0;}
+  table.tbl-cards td{display:block;padding:2px 0;border:0;}
+  table.tbl-cards td:first-child{font-weight:700;font-size:15px;}
+  table.tbl-cards td+td::before{content:attr(data-label) " · ";font-weight:700;color:var(--ink-soft);}
+  /* (3) 누르는 곳·입력 칸 최소 44px */
+  .btn,.btn-sm,.mode-bar .btn,.top-actions .btn,.nav-toggle,.prc-tab,.subtab,.role-btn,.demo-switch button,
+  .side-tools button,.side-pill,.side-item,.side-row,.hs-prow .hs-pname,.hs-prow .hs-pcopy,.hs-pgrp>summary,.topnav-in>.brand{min-height:44px;}
+  .nav-toggle{min-width:44px;}
+  .input,.select,.textarea,input[type=text],input[type=number],input[type=tel],input[type=email],input[type=password],input[type=search],input[type=date],select,textarea{min-height:44px;font-size:16px;}
+  input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;flex:none;}
+  .foot-in a{display:inline-block;padding:12px 2px;}
+}
+</style>
 </head>
 <body>
+<!-- 2026-12-24 [지시13] 선 아이콘 묶음 — 손님 사이드 메뉴·상담 신청 화면의 이모지를 대신한다. 쓰는 법: <svg class="hs-ico" aria-hidden="true"><use href="#hi-phone"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <symbol id="hi-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></symbol>
+  <symbol id="hi-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="hi-sprout" viewBox="0 0 24 24"><path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 15c0-3 2.5-5 7-5 0 3.5-2.5 5-7 5z"/></symbol>
+  <symbol id="hi-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.2v.1"/></symbol>
+  <symbol id="hi-map" viewBox="0 0 24 24"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4z"/><path d="M9 4v13.5M15 6.5V20"/></symbol>
+  <symbol id="hi-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></symbol>
+  <symbol id="hi-edit" viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8.5 13h7M8.5 16.5h5"/></symbol>
+  <symbol id="hi-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3.5"/></symbol>
+  <symbol id="hi-phone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.8 4.5-2.3 1.5a11 11 0 0 0 6 6l1.5-2.3 4.5 1.8V19a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="hi-bank" viewBox="0 0 24 24"><path d="M3 9.5l9-5.5 9 5.5"/><path d="M4.5 9.5h15M6 10v8M10 10v8M14 10v8M18 10v8M3.5 18.5h17M3 21h18"/></symbol>
+  <symbol id="hi-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 4 5v13.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z"/><path d="M12 6.5V20"/></symbol>
+  <symbol id="hi-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="hi-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></symbol>
+  <symbol id="hi-building" viewBox="0 0 24 24"><path d="M5 21V4h10v17"/><path d="M15 9h4v12"/><path d="M3 21h18"/><path d="M8.5 8h3M8.5 12h3M8.5 16h3"/></symbol>
+  <symbol id="hi-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></symbol>
+  <symbol id="hi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.5l3.5 2"/></symbol>
+  <symbol id="hi-form" viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="17" rx="2"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></symbol>
+</svg>
 
 <!-- ═════════════════ TOP NAV ═════════════════ -->
 <nav class="topnav">
@@ -1147,7 +1208,7 @@ body.hs-in .hs-login-only{display:none!important;}
       국·공유재산은 재생에너지 설비 설치 시 <b>사용료를 약 80% 감면</b>받는 반면,
       개인 소유 토지를 임대하면 임대료만큼 마을에 남는 몫이 줄어듭니다.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <select class="select" id="diag-type" style="width:auto;min-width:130px;" onchange="svDiagUnit()">
+        <select class="select" id="diag-type" aria-label="부지 종류" style="width:auto;min-width:130px;" onchange="svDiagUnit()">
           <option value="수상형">수상형 (저수지)</option>
           <option value="지상형">지상형 (육상)</option>
           <option value="건물형">건물형 (지붕)</option>
@@ -1403,16 +1464,18 @@ body.hs-in .hs-login-only{display:none!important;}
 <section class="view" id="v-pub-cases">
   <div class="wrap pub-page">
     <div class="sec-head">
-      <h1>참여 사례</h1>
-      <p class="sec-desc">햇빛소득마을 사업에 참여 중인 마을들의 사례를 소개합니다.</p>
+      <h1>참여 사례 (예시)</h1>
+      <p class="sec-desc">햇빛소득마을 사업이 마을에서 어떤 모습으로 진행되는지 유형별로 보여 드립니다.</p>
     </div>
+    <!-- 2026-12-24 [지시5] 아래 사례는 「A리·B리」 예시 — 실제 사례로 읽히지 않게 화면 위에 밝힌다. 실제 사례가 생기면 이 띠를 걷고 바꾼다(이사장 결정 대기). -->
+    <div class="section" role="note" style="border-left:4px solid var(--gold);background:var(--gold-soft);margin-bottom:16px;padding:12px 16px;border-radius:10px;"><b>아래는 이해를 돕기 위한 예시입니다.</b> 실제 마을의 사례가 아니며, 마을 이름(A리·B리 등)·규모·세대 수는 설명을 위해 든 값입니다.</div>
     <div class="pub-photo" style="--ph:url('/img/unified/b_co3.jpg');background-position:center 12%" role="img" aria-label="마을 안 태양광 그늘막"><span>마을 안 태양광 그늘막</span></div>
 
     <div class="grid grid-2">
       <div class="case">
         <div class="case-ph" style="background:#dbeafe" aria-hidden="true">🌊</div>
         <div class="case-body">
-          <span class="case-tag">시범사업 · 진행 중</span>
+          <span class="case-tag">예시 · 시범사업 · 진행 중</span>
           <div class="case-title">완도군 A리 저수지 수상태양광</div>
           <p class="text-mute" style="font-size:14px;">
             저수지 유휴 수면을 활용한 500kW 규모 수상태양광 발전소.
@@ -1429,7 +1492,7 @@ body.hs-in .hs-login-only{display:none!important;}
       <div class="case">
         <div class="case-ph" style="background:#fde7c7" aria-hidden="true">🏠</div>
         <div class="case-body">
-          <span class="case-tag">준비 중</span>
+          <span class="case-tag">예시 · 준비 중</span>
           <div class="case-title">진도군 B리 마을회관 옥상 태양광</div>
           <p class="text-mute" style="font-size:14px;">
             마을회관·경로당 옥상을 활용한 소규모 태양광. 조합원 40세대 규모.
@@ -1445,7 +1508,7 @@ body.hs-in .hs-login-only{display:none!important;}
       <div class="case">
         <div class="case-ph" style="background:#dcf2d6" aria-hidden="true">🌾</div>
         <div class="case-body">
-          <span class="case-tag">준비 중</span>
+          <span class="case-tag">예시 · 준비 중</span>
           <div class="case-title">해남군 C리 유휴 농지 영농형 태양광</div>
           <p class="text-mute" style="font-size:14px;">
             영농 병행 태양광 설치로 농업 소득과 발전 배당을 병행하는 실험적 모델.
@@ -1461,7 +1524,7 @@ body.hs-in .hs-login-only{display:none!important;}
       <div class="case">
         <div class="case-ph" style="background:#ede4fb" aria-hidden="true">🏞</div>
         <div class="case-body">
-          <span class="case-tag">사전 검토</span>
+          <span class="case-tag">예시 · 사전 검토</span>
           <div class="case-title">신안군 D리 폐염전 태양광</div>
           <p class="text-mute" style="font-size:14px;">
             폐염전을 재생에너지 부지로 전환하는 지역 재생 모델.
@@ -1581,12 +1644,12 @@ body.hs-in .hs-login-only{display:none!important;}
     </div>
     <div class="card">
       <h3 class="serif">1. 수집하는 개인정보와 목적</h3>
-      <table class="tbl">
+      <table class="tbl tbl-cards">
         <thead><tr><th>수집 시점</th><th>항목</th><th>목적</th></tr></thead>
         <tbody>
-          <tr><td>상담 신청</td><td>성함, 연락처, 소속(선택), 문의 내용</td><td>상담 응대·답변</td></tr>
-          <tr><td>참여 신청서 접수</td><td>담당자 성함, 연락처, 마을 이름, 진단·계산 입력값</td><td>햇빛소득마을 참여 상담·심사 안내</td></tr>
-          <tr><td>통합 계정 가입 신청</td><td>아이디(이메일), 비밀번호(암호화 저장), 이름, 연락처, 소속</td><td>계정 발급·본인 확인</td></tr>
+          <tr><td data-label="수집 시점">상담 신청</td><td data-label="항목">성함, 연락처, 소속(선택), 문의 내용</td><td data-label="목적">상담 응대·답변</td></tr>
+          <tr><td data-label="수집 시점">참여 신청서 접수</td><td data-label="항목">담당자 성함, 연락처, 마을 이름, 진단·계산 입력값</td><td data-label="목적">햇빛소득마을 참여 상담·심사 안내</td></tr>
+          <tr><td data-label="수집 시점">통합 계정 가입 신청</td><td data-label="항목">아이디(이메일), 비밀번호(암호화 저장), 이름, 연락처, 소속</td><td data-label="목적">계정 발급·본인 확인</td></tr>
         </tbody>
       </table>
       <h3 class="serif">2. 보유 및 이용 기간</h3>
@@ -1612,21 +1675,21 @@ body.hs-in .hs-login-only{display:none!important;}
 
     <div class="grid grid-2">
       <div class="card">
-        <h3 class="serif">📮 상담 신청 폼</h3>
+        <h3 class="serif"><svg class="hs-ico" aria-hidden="true"><use href="#hi-form"/></svg>상담 신청 폼</h3>
         <div class="form-row">
-          <label>성함 <span style="color:var(--danger);">*</span></label>
+          <label for="c-name">성함 <span style="color:var(--danger);">*</span></label>
           <input class="input" id="c-name" placeholder="홍길동">
         </div>
         <div class="form-row">
-          <label>연락처 <span style="color:var(--danger);">*</span></label>
+          <label for="c-phone">연락처 <span style="color:var(--danger);">*</span></label>
           <input class="input" id="c-phone" placeholder="010-0000-0000">
         </div>
         <div class="form-row">
-          <label>소속 마을 · 조직</label>
+          <label for="c-org">소속 마을 · 조직</label>
           <input class="input" id="c-org" placeholder="예: 완도군 ○○리 마을협동조합">
         </div>
         <div class="form-row">
-          <label>상담 유형</label>
+          <label for="c-cat">상담 유형</label>
           <select class="select" id="c-cat">
             <option>사업 참여 문의</option>
             <option>조합 설립 도움 요청</option>
@@ -1635,7 +1698,7 @@ body.hs-in .hs-login-only{display:none!important;}
           </select>
         </div>
         <div class="form-row">
-          <label>내용 <span style="color:var(--danger);">*</span></label>
+          <label for="c-msg">내용 <span style="color:var(--danger);">*</span></label>
           <textarea class="textarea" id="c-msg" placeholder="상담받고 싶은 내용을 자유롭게 적어주세요."></textarea>
         </div>
         <label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 12px;cursor:pointer;">
@@ -1648,17 +1711,17 @@ body.hs-in .hs-login-only{display:none!important;}
 
       <div>
         <div class="card">
-          <h3 class="serif">📞 직접 문의</h3>
+          <h3 class="serif"><svg class="hs-ico" aria-hidden="true"><use href="#hi-phone"/></svg>직접 문의</h3>
           <p class="text-mute">전화·이메일 문의는 아래로 부탁드립니다.</p>
           <div style="margin-top:14px;font-size:14px;line-height:2;">
-            📞 대표전화 · <a href="tel:070-4196-4677">070-4196-4677</a><br>
-            📮 이메일 · <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br>
-            🏢 사회혁신교육원사회적협동조합<br>
-            🌐 <a href="https://sakyowon.co.kr/" target="_blank">sakyowon.co.kr</a>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-phone"/></svg> 대표전화 · <a href="tel:070-4196-4677">070-4196-4677</a><br>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-mail"/></svg> 이메일 · <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-building"/></svg> 사회혁신교육원사회적협동조합<br>
+            <svg class="hs-ico" aria-hidden="true"><use href="#hi-globe"/></svg> <a href="https://sakyowon.co.kr/" target="_blank">sakyowon.co.kr</a>
           </div>
         </div>
         <div class="card">
-          <h3 class="serif">⏰ 응답 시간</h3>
+          <h3 class="serif"><svg class="hs-ico" aria-hidden="true"><use href="#hi-clock"/></svg>응답 시간</h3>
           <p class="text-mute" style="margin:0;">
             영업일 기준 <strong>1~2일 내</strong> 답변드립니다.
             급하신 경우 대표전화 <a href="tel:070-4196-4677"><strong>070-4196-4677</strong></a>로 문의해 주세요.
@@ -1697,7 +1760,7 @@ body.hs-in .hs-login-only{display:none!important;}
     </div>
     <div>
       <a href="https://sakyowon.co.kr/" target="_blank">사교원 사이트</a> ·
-      <a href="https://home.sakyowon.co.kr/sunvillage.html">햇빛소득 종합업무도우미</a> ·
+      <a href="#/pub/about">햇소자 소개</a> ·
       <a href="manual.html">사용 설명서</a> ·
       <a href="#/pub/privacy">개인정보처리방침</a>
       <div id="footAdmin" hidden style="margin-top:8px"><a href="https://sakyowon.co.kr/admin.html" rel="nofollow" style="display:inline-block;padding:5px 14px;border:1px solid rgba(128,128,128,.45);border-radius:999px;font-size:12px;color:inherit;text-decoration:none">🔐 통합 관리자</a></div>
@@ -1713,11 +1776,11 @@ body.hs-in .hs-login-only{display:none!important;}
     <p class="modal-sub">햇소자에 오신 것을 환영합니다.</p>
 
     <div class="form-row">
-      <label>아이디 (사교원 통합 계정 이메일)</label>
+      <label for="lg-email">아이디 (사교원 통합 계정 이메일)</label>
       <input class="input" id="lg-email" inputmode="email" autocomplete="username" placeholder="name@example.com">
     </div>
     <div class="form-row">
-      <label>비밀번호</label>
+      <label for="lg-pw">비밀번호</label>
       <input class="input" id="lg-pw" type="password" placeholder="비밀번호">
     </div>
     <div id="lg-err" style="display:none;"></div>
@@ -1732,9 +1795,9 @@ body.hs-in .hs-login-only{display:none!important;}
       <p class="text-mute text-small" style="margin:0 0 10px;">
         아래 내용을 보내주시면 관리자가 확인 후 <strong>가입 시 등록하신 연락처로</strong> 새 비밀번호를 안내드립니다 (영업일 1일 내).
       </p>
-      <div class="form-row"><label>아이디 (이메일)</label><input class="input" id="pr-id" inputmode="email"></div>
-      <div class="form-row"><label>이름</label><input class="input" id="pr-name"></div>
-      <div class="form-row"><label>연락처</label><input class="input" id="pr-contact" placeholder="010-0000-0000"></div>
+      <div class="form-row"><label for="pr-id">아이디 (이메일)</label><input class="input" id="pr-id" inputmode="email"></div>
+      <div class="form-row"><label for="pr-name">이름</label><input class="input" id="pr-name"></div>
+      <div class="form-row"><label for="pr-contact">연락처</label><input class="input" id="pr-contact" placeholder="010-0000-0000"></div>
       <button class="btn btn-primary" style="width:100%;" onclick="submitPwReset()">초기화 요청 보내기</button>
       <p class="text-mute text-small" style="margin:8px 0 0;">급하시면 대표전화 <a href="tel:070-4196-4677">070-4196-4677</a>로 연락해 주세요.</p>
     </div>
@@ -1758,14 +1821,14 @@ body.hs-in .hs-login-only{display:none!important;}
     <div id="signupPanel" style="display:none;border-top:1px solid var(--line-soft);margin-top:16px;padding-top:14px;">
       <h3 class="serif" style="margin:0 0 4px;">통합 계정 가입 신청</h3>
       <p class="text-mute text-small" style="margin:0 0 10px;">계정 하나로 사교원 모든 사이트를 이용합니다. 관리자 승인 후 로그인할 수 있습니다.</p>
-      <div class="form-row"><label>아이디 (이메일 주소)</label><input class="input" id="su-id" type="email" autocomplete="email" placeholder="name@example.com" onblur="checkUsernameAvail()" oninput="clearUsernameCheck()">
+      <div class="form-row"><label for="su-id">아이디 (이메일 주소)</label><input class="input" id="su-id" type="email" autocomplete="email" placeholder="name@example.com" onblur="checkUsernameAvail()" oninput="clearUsernameCheck()">
         <div class="form-hint" id="su-id-check"></div></div>
-      <div class="form-row"><label>비밀번호 (8자 이상)</label><input class="input" id="su-pw" type="password"></div>
-      <div class="form-row"><label>이름 <span style="color:#b03a3a">*</span></label><input class="input" id="su-name" autocomplete="name"></div>
+      <div class="form-row"><label for="su-pw">비밀번호 (8자 이상)</label><input class="input" id="su-pw" type="password"></div>
+      <div class="form-row"><label for="su-name">이름 <span style="color:#b03a3a">*</span></label><input class="input" id="su-name" autocomplete="name"></div>
       <div class="form-row"><label>활동지역 <span style="color:#b03a3a">*</span></label><div style="display:flex;gap:6px"><select class="input" id="su-sido" style="flex:1"><option value="">광역</option></select><select class="input" id="su-sigungu" style="flex:1"><option value="">시군구</option></select></div></div>
-      <div class="form-row"><label>전화번호 <span class="text-mute text-small">(조합·연합회 신청은 필수)</span></label><input class="input" id="su-contact" inputmode="tel" placeholder="010-0000-0000"></div>
-      <div class="form-row"><label>소속 마을·조직 (선택)</label><input class="input" id="su-org"></div>
-      <div class="form-row"><label>회원 등급</label><select class="input" id="su-tier"><option value="coop">협동조합회원 — 햇빛소득마을 마을협동조합 (승인 후 이용)</option><option value="federation">연합회원 — 협동조합 연합회 (승인 후 이용)</option><option value="general">무료이용회원 — 둘러보기·AI 질문 (바로 가입)</option></select></div>
+      <div class="form-row"><label for="su-contact">전화번호 <span class="text-mute text-small">(조합·연합회 신청은 필수)</span></label><input class="input" id="su-contact" inputmode="tel" placeholder="010-0000-0000"></div>
+      <div class="form-row"><label for="su-org">소속 마을·조직 (선택)</label><input class="input" id="su-org"></div>
+      <div class="form-row"><label for="su-tier">회원 등급</label><select class="input" id="su-tier"><option value="coop">협동조합회원 — 햇빛소득마을 마을협동조합 (승인 후 이용)</option><option value="federation">연합회원 — 협동조합 연합회 (승인 후 이용)</option><option value="general">무료이용회원 — 둘러보기·AI 질문 (바로 가입)</option></select></div>
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-bottom:10px;cursor:pointer;">
         <input type="checkbox" id="su-consent" style="margin-top:3px;">
         <span>(필수) 만 14세 이상이며, 계정 발급을 위한 개인정보 수집·이용에 동의합니다. <a href="#/pub/privacy" target="_blank">처리방침</a></span>
@@ -1931,8 +1994,8 @@ const ROLE_MENUS = {
       ['mem','video','🎬','활동 영상 만들기'],
     ]],
     /* 2026-10-22 상담 체인(분류→도구→RAG→HPC→출처·기준일)은 관리자가 먼저 써 보는 실험실 뒤에 둔다. 라이브 /api/ai/chat 은 그대로. */
-    ['<span class="tmp">실험실</span>', [
-      ['adm','lab','🧪','<span class="tmp">상담 체인 실험실</span>'],
+    ['실험실', [
+      ['adm','lab','🧪','상담 체인 실험실'],
     ]],
   ],
   /* 연합회 메뉴는 두 갈래로 나눈다 (2026-09-29).
@@ -3302,7 +3365,7 @@ function navigate(){
   const [scope, page] = route.split('/');
 
   // Access control — 등급별 허용 메뉴(ROLE_MENUS) 기준
-  if(scope !== 'pub' && !u && _ssoPending){ const m = document.getElementById('appMain'); if(m) m.innerHTML = '<div class="card" style="margin:24px 0;text-align:center;color:var(--ink-mute,#6e8469)">통합 계정을 확인하는 중입니다…</div>'; return; }   // 11-27: 확인 끝나면 ssoBoot 가 다시 그린다
+  if(scope !== 'pub' && !u && _ssoPending){ const m = document.getElementById('appMain'); if(m) m.innerHTML = '<div class="card" style="margin:24px 0;text-align:center;color:var(--ink-mute,#56684f)">통합 계정을 확인하는 중입니다…</div>'; return; }   // 11-27: 확인 끝나면 ssoBoot 가 다시 그린다
   if(scope !== 'pub' && !u){ location.hash = '#/pub/home'; openLogin(); toast('로그인이 필요합니다.'); return; }
   if(!canAccess(u, scope, page || 'dashboard')){
     const role = normalizeRole(u.role);
@@ -3535,21 +3598,24 @@ function hsMapInit(){
 
 /* 공개 페이지 사이드 메뉴 — 손님 메뉴(ROLE_MENUS.guest)와 같은 항목 + 안내·로그인 CTA */
 const PUB_DESC = {
-  home:'플랫폼 소개와 로그인·진단 바로가기', about:'햇빛소득마을 사업의 구조와 취지', cases:'참여 마을들의 진행 사례', faq:'자주 묻는 질문과 답변', pricing:'기본 이용료 + 고른 메뉴 — 한 달 요금 계산(2027년 1월부터 적용)',
+  home:'플랫폼 소개와 로그인·진단 바로가기', about:'햇빛소득마을 사업의 구조와 취지', cases:'사업 유형별 진행 예시', faq:'자주 묻는 질문과 답변', pricing:'기본 이용료 + 고른 메뉴 — 한 달 요금 계산(2027년 1월부터 적용)',
   map:'우리 마을 생활권(걸어서 1시간·차로 30분)과 전남 시군별 태양광 설비', diagnose:'무료 자가진단 · 간이 수익 계산 · 신청서 초안', join:'신청 → 승인 → 이용 절차 안내', contact:'사업 참여·조합 설립 상담 신청', privacy:'개인정보 처리방침',
 };
+/* 2026-12-24 [지시13] 손님 사이드 메뉴는 이모지 대신 선 아이콘(위 <symbol id="hi-…">)으로 그린다. 짝이 없는 이모지는 그대로 둔다. */
+const HS_ICO = {'🏠':'home','☀':'sun','🌾':'sprout','❓':'help','🗺️':'map','🗺':'map','🧭':'compass','📝':'edit','💳':'card','📞':'phone','🏛':'bank','📖':'book','🔒':'lock'};
+function hsIco(e){ const n = HS_ICO[e]; return n ? '<svg class="hs-ico" aria-hidden="true"><use href="#hi-' + n + '"/></svg>' : e; }
 function renderPubSidebar(active){
   const box = document.getElementById('pubSidebar');
   if(!box) return;
   const u = currentUser();
-  const item = (p, e, n) => `<button class="side-item ${p===active?'on':''}" onclick="location.hash='#/pub/${p}'" title="${PUB_DESC[p]||''}"><span class="side-emoji">${e}</span>${n}</button>`;
-  const ext  = (p, e, n) => `<button class="side-item" onclick="${menuOnclick('ext', p)}" title="${menuTitle('ext', p)}"><span class="side-emoji">${e}</span>${n}</button>`;
+  const item = (p, e, n) => `<button class="side-item ${p===active?'on':''}" onclick="location.hash='#/pub/${p}'" title="${PUB_DESC[p]||''}"><span class="side-emoji">${hsIco(e)}</span>${n}</button>`;
+  const ext  = (p, e, n) => `<button class="side-item" onclick="${menuOnclick('ext', p)}" title="${menuTitle('ext', p)}"><span class="side-emoji">${hsIco(e)}</span>${n}</button>`;
   const groups = (ROLE_MENUS.guest || []).map(([label, items]) => `
     <div class="side-group"><div class="side-label">${label}</div>${items.map(([s,p,e,n]) => s === 'ext' ? ext(p, e, n) : item(p, e, n)).join('')}</div>`).join('');
   const guide = `<div class="side-group"><div class="side-label">안내</div>
-    <button class="side-item" onclick="location.href='manual.html'" title="사용 설명서 (웹)"><span class="side-emoji">📖</span>이용안내</button>
+    <button class="side-item" onclick="location.href='manual.html'" title="사용 설명서 (웹)"><span class="side-emoji">${hsIco('📖')}</span>이용안내</button>
     ${item('privacy','🔒','개인정보 처리방침')}
-    <button class="side-item" onclick="location.href='tel:070-4196-4677'" title="대표전화로 바로 전화"><span class="side-emoji">📞</span>전화 상담 070-4196-4677</button>
+    <button class="side-item" onclick="location.href='tel:070-4196-4677'" title="대표전화로 바로 전화"><span class="side-emoji">${hsIco('📞')}</span>전화 상담 070-4196-4677</button>
   </div>`;
   const cta = hsApplyWho()
     ? `<div class="side-cta">${hsApplyBtns('btn-sm')}</div>
@@ -5816,13 +5882,13 @@ function pwStratForm(i){
   const mix = base ? base.mix : (cur.mix || {조합원배당:20, 마을연금:20, 공동사업:30, 조기상환:10, 재투자:20});
   const name = base ? base.name : (cur.name || '우리 조합 전략');
   showDyn({title: base ? '「' + base.name + '」을 우리 조합 전략으로' : '우리 조합 배분 전략 정하기', sub:'비율은 마을 사정에 맞게 고칠 수 있습니다. 합은 100%여야 합니다.', size:'md',
-    body: '<div class="form-row"><label>전략 이름</label><input class="input" id="psName" maxlength="30" value="' + escapeHtml(name) + '"></div>'
+    body: '<div class="form-row"><label for="psName">전략 이름</label><input class="input" id="psName" maxlength="30" value="' + escapeHtml(name) + '"></div>'
       + '<input type="hidden" id="psBase" value="' + escapeHtml(base ? base.name : (cur.base || '직접')) + '">'
       + '<div style="display:grid;grid-template-columns:1fr 110px;gap:6px 10px;align-items:center;">'
       + PW_USES.map(function(k){ return '<label for="ps-' + k + '">' + PW_USE_LABEL[k] + '</label><span><input class="input" type="number" min="0" max="100" step="1" id="ps-' + k + '" value="' + (mix[k] || 0) + '" oninput="pwStratSum()" style="width:80px;"> %</span>'; }).join('')
       + '</div><p id="psSum" style="font-weight:600;margin:8px 0;"></p>'
-      + '<div class="form-row"><label>총회 의결일(의결했으면)</label><input class="input" type="date" id="psDate" value="' + escapeHtml(cur.resolved_on || '') + '"></div>'
-      + '<div class="form-row"><label>메모(선택)</label><input class="input" id="psNote" maxlength="300" value="' + escapeHtml(cur.note || '') + '" placeholder="예: 3년 뒤 다시 의결"></div>'
+      + '<div class="form-row"><label for="psDate">총회 의결일(의결했으면)</label><input class="input" type="date" id="psDate" value="' + escapeHtml(cur.resolved_on || '') + '"></div>'
+      + '<div class="form-row"><label for="psNote">메모(선택)</label><input class="input" id="psNote" maxlength="300" value="' + escapeHtml(cur.note || '') + '" placeholder="예: 3년 뒤 다시 의결"></div>'
       + '<p class="text-mute" style="font-size:12.5px;margin-bottom:0;">지금 비교 칸에 넣은 매출·원리금·조합원 수도 함께 남깁니다. 배분 비율의 최종 결정은 조합 총회 의결 사항입니다.</p>',
     foot: '<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="pwStratSave()">✅ 우리 조합 전략으로 저장</button>'});
   pwStratSum();
@@ -8460,7 +8526,7 @@ function expFormWire(){
 function expFormExtra(r){
   const 이름들 = Array.from(new Set((MOCK.tax.vendors || []).map(v => v.name).concat(regLoad('expenses').map(x => x.vendor)).filter(Boolean)));
   return `<datalist id="exp-vendors">${이름들.map(n => `<option value="${escapeHtml(n)}">`).join('')}</datalist>
-    <div class="form-row"><label>영수증 파일 (사진·PDF)${r.docName ? ' — 지금: ' + escapeHtml(r.docName) : ''}</label><input type="file" id="rg-file" accept="image/*,.pdf"></div>
+    <div class="form-row"><label for="rg-file">영수증 파일 (사진·PDF)${r.docName ? ' — 지금: ' + escapeHtml(r.docName) : ''}</label><input type="file" id="rg-file" accept="image/*,.pdf"></div>
     <p class="text-mute" style="font-size:12px;margin:0;">계정은 「무슨 일에 쓴 돈인가」로 고릅니다. 주민환원 잔치 장보기·식사처럼 업체가 여러 곳이어도 사업 구분을 「주민환원」으로 두면 모두 주민환원사업비로 합산됩니다.
     현금은 현금영수증(승인번호나 사진)이 있어야 대조 완료가 됩니다. 건당 30천원(부가세 포함)을 넘는 지출을 세금계산서·카드전표·현금영수증 없이 받으면 그 금액의 2%가 가산세로 붙고(법인세법 제75조의5·시행령 제158조), 30천원 넘는 접대비는 비용으로 인정되지 않습니다(같은 법 제25조·시행령 제41조).</p>`;
 }
@@ -8528,10 +8594,10 @@ function minRecPick(files){
   if(f.size > 95 * 1024 * 1024){ toast('녹음 파일은 95MB 까지 받습니다. 나눠서 올리거나 m4a 로 줄여 주세요.'); return; }
   const 오늘 = new Date().toISOString().slice(0, 10);
   showDyn({title:'🎙️ 회의 녹음으로 회의록 만들기', sub:'「' + f.name + '」(' + (f.size / 1048576).toFixed(1) + 'MB) — 아는 것만 적으세요. 참석자 이름을 적으면 받아쓴 이름이 더 정확해집니다.',
-    body:`<div class="form-row"><label>회의</label><select class="select" id="mr-type"><option>정기총회</option><option>임시총회</option><option selected>이사회</option><option>마을총회</option><option>기타 회의</option></select></div>
-      <div class="form-row"><label>회의일</label><input class="input" type="date" id="mr-date" value="${오늘}"></div>
-      <div class="form-row"><label>장소</label><input class="input" id="mr-place" placeholder="예: 마을회관"></div>
-      <div class="form-row"><label>참석자 (쉼표로)</label><input class="input" id="mr-att" placeholder="예: 김철수, 이영희, 박민수"></div>
+    body:`<div class="form-row"><label for="mr-type">회의</label><select class="select" id="mr-type"><option>정기총회</option><option>임시총회</option><option selected>이사회</option><option>마을총회</option><option>기타 회의</option></select></div>
+      <div class="form-row"><label for="mr-date">회의일</label><input class="input" type="date" id="mr-date" value="${오늘}"></div>
+      <div class="form-row"><label for="mr-place">장소</label><input class="input" id="mr-place" placeholder="예: 마을회관"></div>
+      <div class="form-row"><label for="mr-att">참석자 (쉼표로)</label><input class="input" id="mr-att" placeholder="예: 김철수, 이영희, 박민수"></div>
       <p class="text-mute" style="font-size:12px;margin:0;">녹음 소리는 사교원 서버 안에서만 받아쓰고 바로 지웁니다. 정리할 때는 참석자 이름을 「참석자1」처럼 바꾼 글만 AI 엔진에 보냅니다. 1시간 녹음은 15분쯤 걸립니다 — 창을 닫아도 계속 만듭니다.</p>
       <div id="mr-prog" class="text-mute" style="font-size:12.5px;margin-top:8px;"></div>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" id="mr-go">올리고 만들기</button>`, size:'md'});
@@ -8754,11 +8820,11 @@ function memCycle(){
 }
 function taskEdit(){
   showDyn({title:'업무 더하기', sub:'우리 조합만의 반복 업무를 더합니다',
-    body:`<div class="form-row"><label>업무</label><input class="input" id="tk-t" placeholder="예: 경로당 난방비 지급 확인"></div>
-      <div class="form-row"><label>주기</label><select class="select" id="tk-c"><option>월</option><option>분기</option><option>반기</option><option>연</option><option>한 번</option></select></div>
-      <div class="form-row"><label>달(주기가 월이면 비워 둠)</label><input class="input" id="tk-m" placeholder="예: 1·4·7·10월 · 12월 · 1~2월"></div>
-      <div class="form-row"><label>날</label><input class="input" id="tk-d" placeholder="예: 25일 · 말일"></div>
-      <div class="form-row"><label>담당</label><input class="input" id="tk-w" placeholder="예: 회계 이사"></div>`,
+    body:`<div class="form-row"><label for="tk-t">업무</label><input class="input" id="tk-t" placeholder="예: 경로당 난방비 지급 확인"></div>
+      <div class="form-row"><label for="tk-c">주기</label><select class="select" id="tk-c"><option>월</option><option>분기</option><option>반기</option><option>연</option><option>한 번</option></select></div>
+      <div class="form-row"><label for="tk-m">달(주기가 월이면 비워 둠)</label><input class="input" id="tk-m" placeholder="예: 1·4·7·10월 · 12월 · 1~2월"></div>
+      <div class="form-row"><label for="tk-d">날</label><input class="input" id="tk-d" placeholder="예: 25일 · 말일"></div>
+      <div class="form-row"><label for="tk-w">담당</label><input class="input" id="tk-w" placeholder="예: 회계 이사"></div>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="taskSaveForm()">더하기</button>`});
 }
 function taskSaveForm(){
@@ -8900,8 +8966,8 @@ const GW_FIELDS = {
 };
 function gwNewDoc(){
   showDyn({title:'새 기안', sub:'결재가 끝나면 해당 대장에 적힙니다',
-    body:`<div class="form-row"><label>종류</label><select class="select" id="gwk" onchange="gwDocForm()">${Object.keys(GW_FIELDS).map(k => `<option value="${k}">${GW_KIND[k]}</option>`).join('')}</select></div>
-      <div class="form-row"><label>제목(비우면 내용으로)</label><input class="input" id="gwt"></div><div id="gwf"></div>`,
+    body:`<div class="form-row"><label for="gwk">종류</label><select class="select" id="gwk" onchange="gwDocForm()">${Object.keys(GW_FIELDS).map(k => `<option value="${k}">${GW_KIND[k]}</option>`).join('')}</select></div>
+      <div class="form-row"><label for="gwt">제목(비우면 내용으로)</label><input class="input" id="gwt"></div><div id="gwf"></div>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="gwDocSave()">결재 올리기</button>`});
   gwDocForm();
 }
@@ -8917,9 +8983,9 @@ async function gwDocSave(){
 }
 function gwPayout(){
   showDyn({title:'배당·지급 명세', sub:'조합원 명부의 출자금 비율(또는 균등)로 나눕니다. 원천징수는 「지급·원천징수」 메뉴에서 따로 합니다.',
-    body:`<div class="form-row"><label>지급 총액(원)</label><input class="input" id="gwp-t" placeholder="예: 5,400,000"></div>
-      <div class="form-row"><label>나누는 방식</label><select class="select" id="gwp-b"><option value="share">출자 비율</option><option value="equal">균등</option></select></div>
-      <div class="form-row"><label>사업연도</label><input class="input" id="gwp-y" placeholder="예: 2026"></div>
+    body:`<div class="form-row"><label for="gwp-t">지급 총액(원)</label><input class="input" id="gwp-t" placeholder="예: 5,400,000"></div>
+      <div class="form-row"><label for="gwp-b">나누는 방식</label><select class="select" id="gwp-b"><option value="share">출자 비율</option><option value="equal">균등</option></select></div>
+      <div class="form-row"><label for="gwp-y">사업연도</label><input class="input" id="gwp-y" placeholder="예: 2026"></div>
       <div id="gwp-out" class="text-small"></div>`,
     foot:`<button class="btn btn-outline" onclick="gwPayoutGo(false)">미리 보기</button><button class="btn btn-primary" onclick="gwPayoutGo(true)">결재 올리기</button>`});
 }
@@ -8979,11 +9045,11 @@ function gwMeetings(me){
 }
 function gwNewMeeting(){
   showDyn({title:'회의 만들기', sub:'안건은 한 줄에 하나. 정관 변경처럼 특별결의 안건은 줄 앞에 * 를 붙입니다.',
-    body:`<div class="form-row"><label>종류</label><select class="select" id="gwm-t"><option>정기총회</option><option>임시총회</option><option>이사회</option><option>기타</option></select></div>
-      <div class="form-row"><label>날짜</label><input class="input" type="date" id="gwm-d"></div>
-      <div class="form-row"><label>장소</label><input class="input" id="gwm-p" placeholder="예: 마을회관"></div>
-      <div class="form-row"><label>이름(비우면 「연도+종류」)</label><input class="input" id="gwm-n"></div>
-      <div class="form-row"><label>안건</label><textarea class="input" rows="5" id="gwm-a" placeholder="2026년 결산 승인&#10;잉여금 처분안 승인&#10;*정관 변경"></textarea></div>`,
+    body:`<div class="form-row"><label for="gwm-t">종류</label><select class="select" id="gwm-t"><option>정기총회</option><option>임시총회</option><option>이사회</option><option>기타</option></select></div>
+      <div class="form-row"><label for="gwm-d">날짜</label><input class="input" type="date" id="gwm-d"></div>
+      <div class="form-row"><label for="gwm-p">장소</label><input class="input" id="gwm-p" placeholder="예: 마을회관"></div>
+      <div class="form-row"><label for="gwm-n">이름(비우면 「연도+종류」)</label><input class="input" id="gwm-n"></div>
+      <div class="form-row"><label for="gwm-a">안건</label><textarea class="input" rows="5" id="gwm-a" placeholder="2026년 결산 승인&#10;잉여금 처분안 승인&#10;*정관 변경"></textarea></div>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="gwMeetingSave()">만들기</button>`});
 }
 async function gwMeetingSave(){
@@ -9052,8 +9118,8 @@ function gwNotices(me){
 }
 function gwNewNotice(){
   showDyn({title:'공지 쓰기', sub:'게시하면 받는 사람에게 사이트 알림이 갑니다',
-    body:`<div class="form-row"><label>제목</label><input class="input" id="gwn-t"></div><div class="form-row"><label>내용</label><textarea class="input" rows="6" id="gwn-b"></textarea></div>
-      <div class="form-row"><label>받는 사람</label><select class="select" id="gwn-a"><option value="all">조합원 전체</option><option value="officers">임원만</option></select></div>
+    body:`<div class="form-row"><label for="gwn-t">제목</label><input class="input" id="gwn-t"></div><div class="form-row"><label for="gwn-b">내용</label><textarea class="input" rows="6" id="gwn-b"></textarea></div>
+      <div class="form-row"><label for="gwn-a">받는 사람</label><select class="select" id="gwn-a"><option value="all">조합원 전체</option><option value="officers">임원만</option></select></div>
       <label><input type="checkbox" id="gwn-p" checked> 바로 게시</label> <label style="margin-left:12px;"><input type="checkbox" id="gwn-pin"> 위에 고정</label>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="gwNoticeSave()">저장</button>`});
 }
@@ -9080,10 +9146,10 @@ function gwMembers(me){
     <h4 style="margin:14px 0 6px;">초대 번호 만들기</h4><p class="text-small text-mute" style="margin:0 0 8px;">통합 계정이 있는 사람이 「조합 들어가기」에 번호를 넣으면 요청이 옵니다. 번호는 7일 동안 한 번 쓸 수 있습니다.</p>
     <div style="display:flex;gap:6px;align-items:center;"><select class="select" style="width:auto;" id="gwi-r"><option>조합원</option><option>사무국</option><option>이사</option><option>감사</option></select><button class="btn btn-outline btn-sm" onclick="gwInvite()">번호 만들기</button><span id="gwi-out"></span></div></div>` : '';
   const 설정 = 대표 ? `<div class="card mt-20"><div class="card-title"><h3 class="serif">⚙ 결재·회의 설정</h3></div>
-    <div class="form-row"><label>기본 결재선(쉼표로, 예: 대표 · 이사,대표)</label><input class="input" id="gws-l" value="${gwE((s.line || []).join(','))}"></div>
-    <div class="form-row"><label>큰 금액 기준(원) 이상이면</label><input class="input" id="gws-ba" value="${gwE(s.big_amount)}"></div>
-    <div class="form-row"><label>큰 금액 결재선</label><input class="input" id="gws-bl" value="${gwE((s.big_line || []).join(','))}"></div>
-    <div class="form-row"><label>총회 소집 통지 기간(일, 우리 정관)</label><input class="input" id="gws-nd" value="${gwE(s.notice_days)}"></div>
+    <div class="form-row"><label for="gws-l">기본 결재선(쉼표로, 예: 대표 · 이사,대표)</label><input class="input" id="gws-l" value="${gwE((s.line || []).join(','))}"></div>
+    <div class="form-row"><label for="gws-ba">큰 금액 기준(원) 이상이면</label><input class="input" id="gws-ba" value="${gwE(s.big_amount)}"></div>
+    <div class="form-row"><label for="gws-bl">큰 금액 결재선</label><input class="input" id="gws-bl" value="${gwE((s.big_line || []).join(','))}"></div>
+    <div class="form-row"><label for="gws-nd">총회 소집 통지 기간(일, 우리 정관)</label><input class="input" id="gws-nd" value="${gwE(s.notice_days)}"></div>
     <label><input type="checkbox" id="gws-ai" ${s.ai_auto !== false ? 'checked' : ''}> 조합 AI 가 일정·임원 알림을 승인 없이 넣는 것 허용</label>
     <div style="margin-top:10px;"><button class="btn btn-primary btn-sm" onclick="gwSettings()">설정 저장</button></div></div>` : '';
   return `<div class="card"><div class="card-title"><h3 class="serif">👥 구성원·역할</h3></div>${목록}
@@ -9550,24 +9616,24 @@ function memReview(){
       <div class="card">
         <h3 class="serif">📤 서류 제출</h3>
         <div class="form-row">
-          <label>서류 종류</label>
+          <label for="rvKind">서류 종류</label>
           <select class="select" id="rvKind">
             ${Object.keys(REVIEW_GUIDE).map(k => `<option${pre && pre.kind === k ? ' selected' : ''}>${escapeHtml(k)}</option>`).join('')}
           </select>
         </div>
         <div class="form-row">
-          <label>서류 본문 붙여넣기</label>
+          <label for="rvText">서류 본문 붙여넣기</label>
           <textarea class="textarea" id="rvText" rows="6" placeholder="검토할 서류의 본문(텍스트)을 붙여넣으세요. 스캔본·사진은 아래에 이미지로 첨부할 수 있습니다.">${pre ? escapeHtml(pre.text) : ''}</textarea>
           ${pre ? '<div class="form-hint">✓ 방금 생성한 문서 본문을 자동으로 채웠습니다. [검토 시작]을 누르면 됩니다.</div>' : ''}
         </div>
         <div class="form-row">
-          <label>스캔본·사진 첨부 (선택)</label>
+          <label for="rvFile">스캔본·사진 첨부 (선택)</label>
           <input class="input" type="file" id="rvFile" accept="image/*" multiple onchange="rvAddFiles(this.files)">
           <div class="form-hint">이미지 파일(JPG·PNG 등, 각 5MB 이하). PDF·한글 문서는 본문을 위에 붙여넣어 주세요.</div>
           <div id="rvFileList" class="text-small text-mute"></div>
         </div>
         <div class="form-row">
-          <label>중점 확인 사항 (선택)</label>
+          <label for="rvMemo">중점 확인 사항 (선택)</label>
           <textarea class="textarea" id="rvMemo" placeholder="예: 조합원 배당 조항이 협동조합법에 맞는지 확인해 주세요."></textarea>
         </div>
         <button class="btn btn-primary" id="rvBtn" onclick="runReview()">검토 시작</button>
@@ -9749,7 +9815,7 @@ function memLaw(){
     <div class="card">
       <h3 class="serif">💬 법령 질의</h3>
       <div class="form-row">
-        <label>질문 내용</label>
+        <label for="lawQ">질문 내용</label>
         <textarea class="textarea" id="lawQ" rows="3" placeholder="예: 마을협동조합이 발전사업 허가를 받으려면 어떤 서류가 필요한가요?"></textarea>
         <div class="form-hint">용량(kW)·지목·사업 단계 등 구체 정보를 함께 적으면 더 정확한 답을 받습니다.</div>
       </div>
@@ -12030,21 +12096,21 @@ function memRevenueBody(){
       <div class="card">
         <h3 class="serif">⚙️ 입력값</h3>
         <div class="form-row">
-          <label>설비 용량 (${term('kW') || 'kW'})</label>
+          <label for="rv-cap">설비 용량 (${term('kW') || 'kW'})</label>
           <input class="input" id="rv-cap" type="number" value="1000">
         </div>
         <div class="form-row">
-          <label>발전소 주소</label>
+          <label for="rv-addr">발전소 주소</label>
           <input class="input" id="rv-addr" type="text" placeholder="예: 해남군 (시군까지만 넣어도 됩니다)">
           <div class="form-hint"><b>시군까지만 넣으면 됩니다</b>(예: 해남군, 신안군). 근거 자료가 <b>전남 시군별</b> 실측 ${term('이용률')}(2025 발전량 ÷ 설비)이라 읍면·리·번지를 더 넣어도 결과는 같습니다. 비우거나 전남 밖이면 전남광주 평균을 씁니다.</div>
         </div>
         <div class="form-row">
-          <label>발전소 유형</label>
+          <label for="rv-type">발전소 유형</label>
           <select class="input" id="rv-type"><option value="지상형">지상형</option><option value="수상형">수상형</option><option value="건물형">건물형(지붕)</option></select>
           <div class="form-hint">유형에 따라 초기 투자비 단가가 달라집니다</div>
         </div>
         <div class="form-row">
-          <label>조합원 수</label>
+          <label for="rv-mem">조합원 수</label>
           <input class="input" id="rv-mem" type="number" value="17">
         </div>
         <button class="btn btn-primary" onclick="calcRevenue()">계산하기</button>
@@ -12208,43 +12274,8 @@ async function genRevenueReport(){
 }
 
 /* ═════════════════ 회계·세무 자동화 ═════════════════ */
-const ACCOUNTING_TEMPLATES = [
-  {kind:'income',   icon:'📈', title:'월간 수입지출 명세서', desc:'월별 수입·지출 항목 요약과 잔액 정리',        period:'month'},
-  {kind:'ledger',   icon:'📔', title:'세무기장 (분개장)',     desc:'거래를 차변·대변으로 자동 분개 기록',       period:'month'},
-  {kind:'wht',      icon:'💰', title:'원천세 신고자료',       desc:'근로·사업소득 원천징수 명세 정리',          period:'month'},
-  {kind:'vat',      icon:'📃', title:'부가세 신고자료',       desc:'매출·매입 세액 계산과 신고서 초안',         period:'quarter'},
-  {kind:'corp',     icon:'🏢', title:'법인세 신고자료',       desc:'손익·세무조정·산출세액 정리',              period:'year'},
-];
-const UPLOAD_KINDS = {
-  bank:    {label:'통장 거래내역', icon:'🏦', accept:'.csv,.xls,.xlsx'},
-  invoice: {label:'세금계산서',    icon:'🧾', accept:'.pdf,.xls,.xlsx'},
-  receipt: {label:'지출 영수증',   icon:'📇', accept:'.pdf,image/*'},
-};
-
-/* memAccounting → 세무 모듈(아래)에서 재정의: 자료 이관 허브 */
-function uploadFiles(kind, files){
-  if(!files || !files.length) return;
-  const now = new Date();
-  const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  let csvCount = 0;
-  for(const f of files){
-    const item = {
-      id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
-      kind, name: f.name,
-      size: f.size < 1024 ? f.size + ' B' : f.size < 1048576 ? (f.size/1024).toFixed(0) + ' KB' : (f.size/1048576).toFixed(2) + ' MB',
-      date: today,
-    };
-    MOCK.uploads.unshift(item);
-    // 통장 CSV는 내용까지 저장 — 월마감·보고서 메뉴에서 바로 분류·집계에 사용
-    if(/\.csv$/i.test(f.name) && f.size < 512*1024){
-      csvCount++;
-      _readTextFile(f, text => { item._text = text; persistUploads(); });
-    }
-  }
-  persistUploads();
-  toast(`${files.length}개 파일이 업로드되었습니다.` + (csvCount ? ' 통장 CSV는 월마감·보고서에서 바로 사용할 수 있습니다.' : ' (파일 원본 저장은 백엔드 연동 후)'));
-  refresh();
-}
+/* 2026-12-24 [지시15] 옛 회계 자료 화면 묶음(renderAccountingSample·startAccounting 등 11개 함수와 ACCOUNTING_TEMPLATES·UPLOAD_KINDS)을 지웠다.
+   부르는 곳이 없었다(memAccounting 은 세무 모듈에서 재정의). 다른 곳에서 쓰는 _readTextFile·_downloadAccountingHtml 만 남긴다. */
 /* CSV 텍스트 읽기 — UTF-8 우선, 한글 깨짐(�) 감지 시 EUC-KR 재시도 (은행 다운로드 양식 대응) */
 function _readTextFile(file, cb){
   const rd = new FileReader();
@@ -12259,150 +12290,6 @@ function _readTextFile(file, cb){
   };
   rd.onerror = () => cb('');
   rd.readAsText(file, 'utf-8');
-}
-function removeUpload(id){
-  MOCK.uploads = MOCK.uploads.filter(f => f.id !== id);
-  persistUploads();
-  toast('업로드 항목을 삭제했습니다.');
-  refresh();
-}
-function clearUploads(){
-  if(!confirm('업로드된 모든 자료를 삭제하시겠습니까?')) return;
-  MOCK.uploads = [];
-  persistUploads();
-  toast('업로드 자료가 모두 삭제되었습니다.');
-  refresh();
-}
-
-function startAccounting(kind){
-  const tpl = ACCOUNTING_TEMPLATES.find(x => x.kind === kind);
-  if(!tpl) return;
-  const now = new Date();
-  const yyyy = now.getFullYear();
-  const mm = String(now.getMonth()+1).padStart(2,'0');
-  let periodField = '';
-  if(tpl.period === 'month'){
-    periodField = `
-      <div class="form-row"><label>대상 월 <span style="color:var(--danger);">*</span></label>
-        <input class="input" id="ap-period" type="month" value="${yyyy}-${mm}"></div>`;
-  } else if(tpl.period === 'quarter'){
-    const q = Math.ceil((now.getMonth()+1)/3);
-    periodField = `
-      <div class="form-row"><label>대상 분기 <span style="color:var(--danger);">*</span></label>
-        <select class="select" id="ap-period">
-          <option value="${yyyy}-Q1"${q===1?' selected':''}>${yyyy}년 1분기 (1~3월)</option>
-          <option value="${yyyy}-Q2"${q===2?' selected':''}>${yyyy}년 2분기 (4~6월)</option>
-          <option value="${yyyy}-Q3"${q===3?' selected':''}>${yyyy}년 3분기 (7~9월)</option>
-          <option value="${yyyy}-Q4"${q===4?' selected':''}>${yyyy}년 4분기 (10~12월)</option>
-        </select></div>`;
-  } else {
-    periodField = `
-      <div class="form-row"><label>대상 회계연도 <span style="color:var(--danger);">*</span></label>
-        <input class="input" id="ap-period" type="number" value="${yyyy}" min="2020" max="${yyyy+1}"></div>`;
-  }
-  const bankCount    = MOCK.uploads.filter(f=>f.kind==='bank').length;
-  const invCount     = MOCK.uploads.filter(f=>f.kind==='invoice').length;
-  const receiptCount = MOCK.uploads.filter(f=>f.kind==='receipt').length;
-  const noData = (bankCount + invCount + receiptCount) === 0;
-  showDyn({
-    title: tpl.title + ' 생성',
-    sub: '업로드된 자료를 기반으로 AI가 자동 정리합니다.',
-    body: `
-      ${noData ? `<div class="card" style="background:var(--gold-soft);border-color:var(--gold);margin-bottom:16px;padding:12px 14px;">
-        <strong>ⓘ</strong> 업로드된 자료가 없습니다. 예시 자료로 견본을 만듭니다.
-      </div>` : ''}
-      ${periodField}
-      <div class="form-row"><label>포함할 자료</label>
-        <div style="font-size:13px;color:var(--ink-soft);padding:8px 12px;background:var(--paper-soft);border-radius:6px;">
-          <label style="display:block;margin:4px 0;"><input type="checkbox" id="ap-bank" ${bankCount?'checked':'disabled'}> 조합 통장 거래내역 (${bankCount}개)</label>
-          <label style="display:block;margin:4px 0;"><input type="checkbox" id="ap-inv" ${invCount?'checked':'disabled'}> 세금계산서 (${invCount}개)</label>
-          <label style="display:block;margin:4px 0;"><input type="checkbox" id="ap-rec" ${receiptCount?'checked':'disabled'}> 지출 영수증 (${receiptCount}개)</label>
-        </div>
-      </div>
-      <div class="form-row">
-        <label>참고사항 (선택)</label>
-        <textarea class="textarea" id="ap-note" placeholder="예: 7월 임시총회 관련 지출은 별도 항목으로 표기"></textarea>
-      </div>`,
-    foot: `<button class="btn btn-outline" onclick="closeDyn()">취소</button>
-           <button class="btn btn-primary" onclick="generateAccounting('${escapeJs(kind)}')">✨ AI로 초안 생성</button>`,
-    size: 'lg'
-  });
-}
-
-function generateAccounting(kind){
-  const tpl = ACCOUNTING_TEMPLATES.find(x => x.kind === kind);
-  if(!tpl){ closeDyn(); return; }
-  const period = document.getElementById('ap-period').value;
-  if(!period){ toast('대상 기간을 입력해 주세요.'); return; }
-  const note = document.getElementById('ap-note').value.trim();
-
-  document.getElementById('dynBody').innerHTML = `
-    <div class="loading-box">
-      <div><span class="spinner"></span>AI가 <strong>${escapeHtml(tpl.title)}</strong> 초안을 작성 중입니다...</div>
-      <div class="text-small text-mute" style="margin-top:8px;">업로드된 자료를 분석하는 중 (체험: 즉시 완료)</div>
-    </div>`;
-  document.getElementById('dynFoot').innerHTML = `<button class="btn btn-ghost" onclick="closeDyn()">닫기</button>`;
-
-  setTimeout(() => {
-    const content = renderAccountingSample(kind, period, note);
-    _lastAcc = {kind, period, note, content, title: tpl.title};
-    document.getElementById('dynBody').innerHTML = `
-      <p class="text-mute text-small" style="margin-bottom:12px;">
-        ✓ 초안이 작성되었습니다. 내용을 확인하고 필요 시 편집·다운로드하세요.
-        <br><em>* 실제 서비스에서는 업로드하신 파일을 AI가 분석해 실제 수치가 반영됩니다.</em>
-      </p>
-      <div class="doc-preview" style="font-family:var(--font-sans);font-size:12.5px;">${content}</div>`;
-    document.getElementById('dynFoot').innerHTML = `
-      <button class="btn btn-ghost" onclick="closeDyn()">닫기</button>
-      <button class="btn btn-outline" onclick="startAccounting('${escapeJs(kind)}')">↻ 다시 생성</button>
-      <button class="btn btn-outline" onclick="downloadAccountingCurrent()">📥 내려받기</button>
-      <button class="btn btn-primary" onclick="saveAccounting()">💾 저장</button>`;
-  }, 900);
-}
-let _lastAcc = null;
-
-function saveAccounting(){
-  if(!_lastAcc){ closeDyn(); return; }
-  const {kind, period, title, content} = _lastAcc;
-  const tpl = ACCOUNTING_TEMPLATES.find(x => x.kind === kind);
-  const u = currentUser();
-  const villageRaw = (u && u.village) ? u.village : '조합';
-  const newAcc = {
-    id: 'a' + Date.now().toString(36),
-    kind,
-    title: `${villageRaw} ${period} ${title}`,
-    typeLabel: tpl.title,
-    period,
-    date: new Date().toISOString().slice(0,10),
-    _content: content,
-  };
-  MOCK.accounting.unshift(newAcc);
-  persistAccounting();
-  _lastAcc = null;
-  closeDyn();
-  toast(`"${newAcc.title}"이(가) 저장되었습니다.`);
-  refresh();
-}
-function viewAccounting(id){
-  const a = MOCK.accounting.find(x => x.id === id);
-  if(!a){ toast('자료를 찾을 수 없습니다.'); return; }
-  showDyn({
-    title: a.title,
-    sub: `${a.typeLabel} · ${a.period} · 생성일 ${a.date}`,
-    body: `<div class="doc-preview" style="font-family:var(--font-sans);font-size:12.5px;">${a._content}</div>`,
-    foot: `<button class="btn btn-ghost" onclick="closeDyn()">닫기</button>
-           <button class="btn btn-outline" onclick="downloadAccounting('${escapeJs(id)}')">📥 내려받기</button>`,
-    size: 'lg'
-  });
-}
-function downloadAccountingCurrent(){
-  if(!_lastAcc) return;
-  _downloadAccountingHtml(_lastAcc.title, _lastAcc.period, _lastAcc.content);
-}
-function downloadAccounting(id){
-  const a = MOCK.accounting.find(x => x.id === id);
-  if(!a) return;
-  _downloadAccountingHtml(a.typeLabel, a.period, a._content, a.title);
 }
 function _downloadAccountingHtml(title, period, content, filename, villageOverride){
   const today = new Date().toISOString().slice(0,10);
@@ -12444,179 +12331,6 @@ ${content}
   setTimeout(() => URL.revokeObjectURL(url), 100);
   toast('자료가 다운로드되었습니다. (Excel/A4 인쇄 최적화)');
 }
-function removeAccounting(id){
-  const a = MOCK.accounting.find(x => x.id === id);
-  if(!a) return;
-  if(!confirm(`"${a.title}"을(를) 삭제하시겠습니까?`)) return;
-  MOCK.accounting = MOCK.accounting.filter(x => x.id !== id);
-  persistAccounting();
-  toast('자료가 삭제되었습니다.');
-  refresh();
-}
-
-function renderAccountingSample(kind, period, note){
-  const yy = period.slice(0,4);
-  const noteBlock = note ? `<div class="section"><h4 style="margin:0 0 4px;">👤 담당자 참고 사항</h4><div style="font-size:11pt;">${escapeHtml(note)}</div></div>` : '';
-  switch(kind){
-    case 'income': {
-      const rev = [
-        ['한전 발전판매 정산 수입', 8547320],
-        ['보통예금 이자 수입',       23450],
-        ['조합원 출자금 납입',    1500000],
-      ];
-      const exp = [
-        ['인건비 (관리인·회계이사)',  1850000],
-        ['전력계통 이용료·검침료',      320000],
-        ['시설 유지관리비',              680000],
-        ['보험료 (배상책임·재산)',       450000],
-        ['회계·세무 자문료',            500000],
-        ['소모품·통신비·기타',           180000],
-      ];
-      const totalRev = rev.reduce((s,r)=>s+r[1],0);
-      const totalExp = exp.reduce((s,r)=>s+r[1],0);
-      const prev = 4200000;
-      const curr = prev + totalRev - totalExp;
-      return `
-        <h3>■ 대상 기간: ${escapeHtml(period)}</h3>
-        ${noteBlock}
-        <table><thead><tr><th style="width:60%;">항목</th><th>금액 (원)</th></tr></thead>
-          <tbody><tr><td colspan="2" style="background:#e8f0e5;font-weight:700;">수입</td></tr>
-          ${rev.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1].toLocaleString()}</td></tr>`).join('')}
-          <tr class="total"><td>수입 합계</td><td class="num">${totalRev.toLocaleString()}</td></tr>
-          <tr><td colspan="2" style="background:#f6e5d9;font-weight:700;">지출</td></tr>
-          ${exp.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1].toLocaleString()}</td></tr>`).join('')}
-          <tr class="total"><td>지출 합계</td><td class="num">${totalExp.toLocaleString()}</td></tr>
-          </tbody></table>
-        <div class="section">
-          <h4 style="margin:0 0 8px;">📊 잔액 정리</h4>
-          <table><tr><td>전월 이월액</td><td class="num">${prev.toLocaleString()}</td></tr>
-            <tr><td>당월 순이익</td><td class="num">${(totalRev-totalExp).toLocaleString()}</td></tr>
-            <tr class="total"><td>당월 말 잔액</td><td class="num">${curr.toLocaleString()}</td></tr></table>
-        </div>`;
-    }
-
-    case 'ledger': {
-      const entries = [
-        ['2026-07-01','001','현금',            '매출액',          '한전 발전판매 정산 (6월분)', 8547320],
-        ['2026-07-03','002','인건비',          '보통예금',        '관리인 김OO 인건비 지급',    1500000],
-        ['2026-07-05','003','전력계통이용료',  '보통예금',        '한전 계통이용료',             320000],
-        ['2026-07-10','004','시설유지관리비',  '보통예금',        '태양광 세척·점검 위탁',       680000],
-        ['2026-07-15','005','회계·세무자문료', '보통예금',        '월 세무 자문 계약',           500000],
-        ['2026-07-20','006','보통예금',        '조합원 출자금',   '신규조합원 5명 출자 납입',    1500000],
-        ['2026-07-25','007','소모품비',        '보통예금',        '사무용품·통신비',              180000],
-        ['2026-07-30','008','보험료',          '보통예금',        '배상책임보험·재산보험',        450000],
-      ];
-      return `
-        <h3>■ ${escapeHtml(period)} 일반전표 (분개장)</h3>
-        ${noteBlock}
-        <table><thead><tr><th>날짜</th><th>전표</th><th>차변</th><th>대변</th><th>적요</th><th>금액</th></tr></thead>
-          <tbody>${entries.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td>${e[2]}</td><td>${e[3]}</td><td>${escapeHtml(e[4])}</td><td class="num">${e[5].toLocaleString()}</td></tr>`).join('')}
-          </tbody></table>
-        <div class="section">
-          <h4 style="margin:0;">📎 참고</h4>
-          <div style="font-size:11pt;">・ 위 전표는 업로드된 통장 거래내역·세금계산서·영수증을 AI가 자동 분개한 초안입니다.<br>
-          ・ 계정과목이 애매한 항목은 <b>회계 담당자 확인 요망</b>으로 별도 표기됩니다.</div>
-        </div>`;
-    }
-
-    case 'wht': {
-      const rows = [
-        ['근로소득','김OO (관리인)',      1500000, 35000, 3500],
-        ['근로소득','이OO (회계이사)',      500000, 8500, 850],
-        ['사업소득','박OO (기술자문)',      800000, 26400, 2640],
-      ];
-      const t1 = rows.reduce((s,r)=>s+r[3],0);
-      const t2 = rows.reduce((s,r)=>s+r[4],0);
-      return `
-        <h3>■ ${escapeHtml(period)}분 원천세 신고 자료</h3>
-        ${noteBlock}
-        <table><thead><tr><th>구분</th><th>지급 대상</th><th>지급 총액</th><th>소득세</th><th>지방소득세</th></tr></thead>
-          <tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2].toLocaleString()}</td><td class="num">${r[3].toLocaleString()}</td><td class="num">${r[4].toLocaleString()}</td></tr>`).join('')}
-          <tr class="total"><td colspan="3">합계</td><td class="num">${t1.toLocaleString()}</td><td class="num">${t2.toLocaleString()}</td></tr>
-          </tbody></table>
-        <div class="section">
-          <h4 style="margin:0 0 8px;">💰 납부할 세액</h4>
-          <table><tr><td>소득세 (국세청)</td><td class="num">${t1.toLocaleString()} 원</td></tr>
-            <tr><td>지방소득세 (관할 지자체)</td><td class="num">${t2.toLocaleString()} 원</td></tr>
-            <tr class="total"><td>합계</td><td class="num">${(t1+t2).toLocaleString()} 원</td></tr></table>
-          <p style="font-size:10.5pt;color:#666;margin:8px 0 0;">※ 납부 기한: 지급일의 다음 달 10일까지</p>
-        </div>`;
-    }
-
-    case 'vat': {
-      const revenue = 25641960;
-      const revVat = Math.round(revenue * 0.1);
-      const purchase = 2850000;
-      const purchaseVat = Math.round(purchase * 0.1);
-      const payable = revVat - purchaseVat;
-      return `
-        <h3>■ ${escapeHtml(period)} 부가가치세 신고 자료</h3>
-        ${noteBlock}
-        <div class="section"><h4 style="margin:0 0 8px;">📌 매출 (과세)</h4>
-          <table>
-            <tr><td>세금계산서 발행 3매 (한전 발전판매)</td><td class="num">${revenue.toLocaleString()}</td></tr>
-            <tr class="total"><td>매출액 합계</td><td class="num">${revenue.toLocaleString()}</td></tr>
-            <tr><td>매출세액 (매출액의 10%)</td><td class="num">${revVat.toLocaleString()}</td></tr>
-          </table></div>
-        <div class="section"><h4 style="margin:0 0 8px;">📌 매입 (과세)</h4>
-          <table>
-            <tr><td>세금계산서 수취 5매 (유지관리·자문 등)</td><td class="num">${purchase.toLocaleString()}</td></tr>
-            <tr class="total"><td>매입액 합계</td><td class="num">${purchase.toLocaleString()}</td></tr>
-            <tr><td>매입세액 (공제)</td><td class="num">${purchaseVat.toLocaleString()}</td></tr>
-          </table></div>
-        <div class="section" style="border-color:#b47d14;background:#f8ecd0;">
-          <h4 style="margin:0 0 8px;color:#95630f;">💰 납부할 부가가치세</h4>
-          <table><tr><td>매출세액</td><td class="num">${revVat.toLocaleString()}</td></tr>
-            <tr><td>매입세액 (공제)</td><td class="num">− ${purchaseVat.toLocaleString()}</td></tr>
-            <tr class="total"><td>납부세액</td><td class="num">${payable.toLocaleString()} 원</td></tr>
-          </table>
-          <p style="font-size:10.5pt;color:#666;margin:8px 0 0;">※ 신고·납부 기한: 1기 예정 4/25 · 1기 확정 7/25 · 2기 예정 10/25 · 2기 확정 다음 해 1/25</p>
-        </div>`;
-    }
-
-    case 'corp': {
-      const revenue = 102500000;
-      const cogs    = 38500000;
-      const opInc   = revenue - cogs;
-      const otherInc = 1200000;
-      const preTax  = opInc + otherInc;
-      const rate = 0.10;
-      const taxable = preTax;
-      const tax = Math.round(taxable * rate);
-      return `
-        <h3>■ ${escapeHtml(period)} 회계연도 법인세 예상 신고</h3>
-        ${noteBlock}
-        <div class="section"><h4 style="margin:0 0 8px;">💼 손익계산 (요약)</h4>
-          <table>
-            <tr><td>매출액</td><td class="num">${revenue.toLocaleString()}</td></tr>
-            <tr><td>매출원가·판관비</td><td class="num">${cogs.toLocaleString()}</td></tr>
-            <tr class="total"><td>영업이익</td><td class="num">${opInc.toLocaleString()}</td></tr>
-            <tr><td>영업외수익 (이자수익 등)</td><td class="num">${otherInc.toLocaleString()}</td></tr>
-            <tr class="total"><td>법인세비용차감전순이익</td><td class="num">${preTax.toLocaleString()}</td></tr>
-          </table></div>
-        <div class="section"><h4 style="margin:0 0 8px;">📐 세무조정</h4>
-          <table>
-            <tr><td>익금산입·손금불산입</td><td class="num">0</td></tr>
-            <tr><td>손금산입·익금불산입</td><td class="num">0</td></tr>
-            <tr class="total"><td>각 사업연도 소득금액</td><td class="num">${taxable.toLocaleString()}</td></tr>
-          </table></div>
-        <div class="section" style="border-color:#b47d14;background:#f8ecd0;">
-          <h4 style="margin:0 0 8px;color:#95630f;">💰 산출세액</h4>
-          <table>
-            <tr><td>과세표준</td><td class="num">${taxable.toLocaleString()}</td></tr>
-            <tr><td>세율 (2억 이하 10%)</td><td class="num">${(rate*100).toFixed(0)}%</td></tr>
-            <tr class="total"><td>산출세액</td><td class="num">${tax.toLocaleString()} 원</td></tr>
-          </table>
-          <p style="font-size:10.5pt;color:#666;margin:8px 0 0;">※ 신고·납부 기한: 사업연도 종료 후 3개월 이내</p>
-          <p style="font-size:10.5pt;color:#666;margin:4px 0 0;">※ 협동조합은 조세특례에 따라 감면·배제 대상 확인 필요 (담당 세무사 상담 권장)</p>
-        </div>`;
-    }
-
-    default:
-      return '<p>샘플 미구현</p>';
-  }
-}
-
 function memMembers(){
   return `
     <div class="sec-head">
@@ -12942,20 +12656,20 @@ function closingStart(){
     title: '월 마감 실행',
     sub: '통장 거래내역을 자동 분류하고 월간 운영보고서를 생성합니다.',
     body: `
-      <div class="form-row"><label>대상 조합 <span style="color:var(--danger);">*</span></label>
+      <div class="form-row"><label for="cl-village">대상 조합 <span style="color:var(--danger);">*</span></label>
         <select class="select" id="cl-village">
           ${MOCK.villages.map(v => `<option value="${escapeHtml(v.name)}"${v.name === _myName ? ' selected' : ''}>${escapeHtml(v.name)}</option>`).join('')}
         </select>${_myName ? '<p class="text-mute" style="font-size:12px;margin:4px 0 0;">내 소속 조합이 기본으로 잡혀 있습니다.</p>' : ''}</div>
-      <div class="form-row"><label>대상 월 <span style="color:var(--danger);">*</span></label>
+      <div class="form-row"><label for="cl-period">대상 월 <span style="color:var(--danger);">*</span></label>
         <input class="input" id="cl-period" type="month" value="${defYm}"></div>
-      <div class="form-row"><label>통장 거래내역 (업로드된 CSV)</label>
+      <div class="form-row"><label for="cl-file">통장 거래내역 (업로드된 CSV)</label>
         <select class="select" id="cl-file">
           ${taxRows.length ? `<option value="__inbox__">📥 자료함에 올린 통장 거래 ${taxRows.length}건 (${escapeHtml(taxRows[0].date)} ~ ${escapeHtml(taxRows[taxRows.length-1].date)})</option>` : ''}
           ${bankFiles.length
             ? bankFiles.map(f => `<option value="${escapeJs(f.id)}">${escapeHtml(f.name)} (${escapeHtml(f.date)})</option>`).join('')
             : (taxRows.length ? '' : '<option value="">— 올린 통장 자료 없음 —</option>')}
         </select></div>
-      <div class="form-row"><label>또는 CSV 파일 직접 선택 (선택 시 이 파일 우선)</label>
+      <div class="form-row"><label for="cl-direct">또는 CSV 파일 직접 선택 (선택 시 이 파일 우선)</label>
         <input class="input" id="cl-direct" type="file" accept=".csv"></div>`,
     foot: `<button class="btn btn-outline" onclick="closeDyn()">취소</button>
            <button class="btn btn-primary" onclick="closingRun()">✅ 마감 실행</button>`,
@@ -13282,8 +12996,8 @@ function shareEditHtml(){
   const 미리 = {}; (_SHARE.preview || []).forEach(function(p){ 미리[p.key] = p; });
   return '<div style="background:var(--paper-soft);border-radius:10px;padding:14px 16px;margin-top:14px;">'
     + '<h4 style="margin:0 0 8px;">⚙️ 현황판 꾸미기 — 조합원에게 보일 것을 고르세요</h4>'
-    + '<div class="form-row"><label>현황판 제목</label><input class="input" id="shTitle" maxlength="60" value="' + escapeHtml(s.title || '') + '" placeholder="예: ○○햇빛발전협동조합 조합원 소식"></div>'
-    + '<div class="form-row"><label>인사말·소개(선택)</label><textarea class="textarea" id="shIntro" maxlength="600" placeholder="조합원께 드리는 짧은 인사">' + escapeHtml(s.intro || '') + '</textarea></div>'
+    + '<div class="form-row"><label for="shTitle">현황판 제목</label><input class="input" id="shTitle" maxlength="60" value="' + escapeHtml(s.title || '') + '" placeholder="예: ○○햇빛발전협동조합 조합원 소식"></div>'
+    + '<div class="form-row"><label for="shIntro">인사말·소개(선택)</label><textarea class="textarea" id="shIntro" maxlength="600" placeholder="조합원께 드리는 짧은 인사">' + escapeHtml(s.intro || '') + '</textarea></div>'
     + '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px;">'
     + (_SHARE.choices || []).map(function(c){ const p = 미리[c.key];
         const 지금 = p ? (p.value != null ? Number(p.value).toLocaleString() + (p.unit ? ' ' + p.unit : '') : (p.events ? p.events.length + '건' : (p.parts ? p.parts.length + '항목' : (p.text || '')))) : '';
@@ -14295,9 +14009,9 @@ function svDraft(){
       <b>제출 전 이장·추진위원회의 검토·확정이 필요하며</b>, 공모 양식(HWPX·PDF) 변환은 정식 서비스에서 지원됩니다.<br>
       신청서(서식2) 외에 <b>체크리스트(서식1)·사업계획서(서식3)·기타 증빙자료·지방정부 사업지원계획서(서식4)</b>를 함께 제출해야 하며,
       마을총회 의결서·조합 설립인가서·정관·조합원 명부·한전 계통연계 검토의견이 첨부됩니다.</p>
-      <div class="form-row" style="margin-top:10px;"><label>담당자 성함 <span style="color:var(--danger);">*</span></label>
+      <div class="form-row" style="margin-top:10px;"><label for="sv-apply-name">담당자 성함 <span style="color:var(--danger);">*</span></label>
         <input class="input" id="sv-apply-name" placeholder="이장·추진위원장 성함"></div>
-      <div class="form-row"><label>연락처 <span style="color:var(--danger);">*</span></label>
+      <div class="form-row"><label for="sv-apply-phone">연락처 <span style="color:var(--danger);">*</span></label>
         <input class="input" id="sv-apply-phone" placeholder="010-0000-0000"></div>
       <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;cursor:pointer;">
         <input type="checkbox" id="sv-apply-consent" style="margin-top:3px;">
@@ -16657,8 +16371,8 @@ function editDoc(id){
     title: '문서 편집',
     sub: `${doc.type} · ${doc.date}`,
     body: `
-      <div class="form-row"><label>제목</label><input class="input" id="edoc-title" value="${escapeHtml(doc.title)}"></div>
-      <div class="form-row"><label>상태</label>
+      <div class="form-row"><label for="edoc-title">제목</label><input class="input" id="edoc-title" value="${escapeHtml(doc.title)}"></div>
+      <div class="form-row"><label for="edoc-status">상태</label>
         <select class="select" id="edoc-status">
           <option${doc.status==='완료'?' selected':''}>완료</option>
           <option${doc.status==='검토중'?' selected':''}>검토중</option>
@@ -16962,9 +16676,7 @@ function loadContents(){
 }
 function persistContents(){ _save(STORE.contents, MOCK.contents); }
 function loadAccounting(){ const s=_loadArr(STORE.accounting); if(s) MOCK.accounting = s; }
-function persistAccounting(){ _save(STORE.accounting, MOCK.accounting); }
 function loadUploads(){ const s=_loadArr(STORE.uploads); if(s) MOCK.uploads = s; }
-function persistUploads(){ _save(STORE.uploads, MOCK.uploads); }
 function loadClosings(){ const s=_loadArr(STORE.closings); if(s) MOCK.closings = s; }
 function persistClosings(){ _save(STORE.closings, MOCK.closings); }
 
@@ -16977,12 +16689,12 @@ function addMember(){
     title: '조합원 추가',
     sub: '새 조합원 정보를 입력하세요',
     body: `
-      <div class="form-row"><label>성명 <span style="color:var(--danger);">*</span></label><input class="input" id="am-name" placeholder="예: 홍길동"></div>
-      <div class="form-row"><label>직위</label>
+      <div class="form-row"><label for="am-name">성명 <span style="color:var(--danger);">*</span></label><input class="input" id="am-name" placeholder="예: 홍길동"></div>
+      <div class="form-row"><label for="am-role">직위</label>
         <select class="select" id="am-role"><option>조합원</option><option>이사</option><option>감사</option><option>이사장</option></select></div>
-      <div class="form-row"><label>출자금 (천원)</label><input class="input" id="am-share" type="number" placeholder="예: 3000"></div>
-      <div class="form-row"><label>가입일</label><input class="input" id="am-date" type="date" value="${today}"></div>
-      <div class="form-row"><label>연락처</label><input class="input" id="am-phone" placeholder="010-0000-0000"></div>
+      <div class="form-row"><label for="am-share">출자금 (천원)</label><input class="input" id="am-share" type="number" placeholder="예: 3000"></div>
+      <div class="form-row"><label for="am-date">가입일</label><input class="input" id="am-date" type="date" value="${today}"></div>
+      <div class="form-row"><label for="am-phone">연락처</label><input class="input" id="am-phone" placeholder="010-0000-0000"></div>
       <div class="form-row"><label><input type="checkbox" id="am-voting" checked> 의결권 부여</label></div>`,
     foot: `<button class="btn btn-outline" onclick="closeDyn()">취소</button>
            <button class="btn btn-primary" onclick="submitAddMember()">추가</button>`
@@ -17027,17 +16739,17 @@ function editMember(originalName){
     title: '조합원 정보 수정',
     sub: `${m.name} · ${m.role}`,
     body: `
-      <div class="form-row"><label>성명</label><input class="input" id="em-name" value="${escapeHtml(m.name)}"></div>
-      <div class="form-row"><label>직위</label>
+      <div class="form-row"><label for="em-name">성명</label><input class="input" id="em-name" value="${escapeHtml(m.name)}"></div>
+      <div class="form-row"><label for="em-role">직위</label>
         <select class="select" id="em-role">
           <option${m.role==='이사장'?' selected':''}>이사장</option>
           <option${m.role==='이사'?' selected':''}>이사</option>
           <option${m.role==='감사'?' selected':''}>감사</option>
           <option${m.role==='조합원'?' selected':''}>조합원</option>
         </select></div>
-      <div class="form-row"><label>출자금 (천원)</label><input class="input" id="em-share" type="number" value="${Math.round((parseFloat(m.share) || 0) * 10)}"></div>
-      <div class="form-row"><label>가입일</label><input class="input" id="em-date" type="date" value="${m.joinDate}"></div>
-      <div class="form-row"><label>연락처</label><input class="input" id="em-phone" value="${escapeHtml(m.phone || '')}"></div>
+      <div class="form-row"><label for="em-share">출자금 (천원)</label><input class="input" id="em-share" type="number" value="${Math.round((parseFloat(m.share) || 0) * 10)}"></div>
+      <div class="form-row"><label for="em-date">가입일</label><input class="input" id="em-date" type="date" value="${m.joinDate}"></div>
+      <div class="form-row"><label for="em-phone">연락처</label><input class="input" id="em-phone" value="${escapeHtml(m.phone || '')}"></div>
       <div class="form-row"><label><input type="checkbox" id="em-voting"${m.voting?' checked':''}> 의결권 부여</label></div>`,
     foot: `<button class="btn btn-danger btn-sm" onclick="removeMember('${escapeJs(originalName)}')" style="margin-right:auto;">🗑 지우기</button>
            <button class="btn btn-outline" onclick="closeDyn()">취소</button>
@@ -17271,14 +16983,14 @@ function editEvent(originalTitle){
   showDyn({
     title: '일정 편집',
     body: `
-      <div class="form-row"><label>제목</label><input class="input" id="ee-title" value="${escapeHtml(e.title)}"></div>
-      <div class="form-row"><label>구분</label>
+      <div class="form-row"><label for="ee-title">제목</label><input class="input" id="ee-title" value="${escapeHtml(e.title)}"></div>
+      <div class="form-row"><label for="ee-kind">구분</label>
         <select class="select" id="ee-kind">
           ${['총회','이사회','마감','계약','기타'].map(k => `<option${e.kind===k?' selected':''}>${k}</option>`).join('')}
         </select></div>
-      <div class="form-row"><label>일시</label><input class="input" id="ee-date" type="date" value="${e.date}"></div>
+      <div class="form-row"><label for="ee-date">일시</label><input class="input" id="ee-date" type="date" value="${e.date}"></div>
       <div class="form-row"><label><input type="checkbox" id="ee-urgent"${e.urgent?' checked':''}> 긴급 표시</label></div>
-      <div class="form-row"><label>비고</label><textarea class="textarea" id="ee-note">${escapeHtml(e.note || '')}</textarea></div>`,
+      <div class="form-row"><label for="ee-note">비고</label><textarea class="textarea" id="ee-note">${escapeHtml(e.note || '')}</textarea></div>`,
     foot: `<button class="btn btn-outline" onclick="closeDyn()">취소</button>
            <button class="btn btn-primary" onclick="submitEditEvent('${escapeJs(originalTitle)}')">저장</button>`
   });
@@ -17313,12 +17025,12 @@ function addEvent(){
   showDyn({
     title: '일정 추가',
     body: `
-      <div class="form-row"><label>제목 <span style="color:var(--danger);">*</span></label><input class="input" id="ae-title" placeholder="예: 정기 이사회"></div>
-      <div class="form-row"><label>구분</label>
+      <div class="form-row"><label for="ae-title">제목 <span style="color:var(--danger);">*</span></label><input class="input" id="ae-title" placeholder="예: 정기 이사회"></div>
+      <div class="form-row"><label for="ae-kind">구분</label>
         <select class="select" id="ae-kind"><option>총회</option><option>이사회</option><option>마감</option><option>계약</option><option>기타</option></select></div>
-      <div class="form-row"><label>일시 <span style="color:var(--danger);">*</span></label><input class="input" id="ae-date" type="date"></div>
+      <div class="form-row"><label for="ae-date">일시 <span style="color:var(--danger);">*</span></label><input class="input" id="ae-date" type="date"></div>
       <div class="form-row"><label><input type="checkbox" id="ae-urgent"> 긴급 표시</label></div>
-      <div class="form-row"><label>비고</label><textarea class="textarea" id="ae-note"></textarea></div>`,
+      <div class="form-row"><label for="ae-note">비고</label><textarea class="textarea" id="ae-note"></textarea></div>`,
     foot: `<button class="btn btn-outline" onclick="closeDyn()">취소</button>
            <button class="btn btn-primary" onclick="submitAddEvent()">추가</button>`
   });
@@ -17377,17 +17089,17 @@ function editVillage(originalName){
     title: '마을·조합 정보 수정',
     sub: `${v.name}`,
     body: `
-      <div class="form-row"><label>마을 이름</label><input class="input" id="ev-name" value="${escapeHtml(v.name)}"></div>
-      <div class="form-row"><label>지역</label><input class="input" id="ev-region" value="${escapeHtml(v.region)}"></div>
-      <div class="form-row"><label>조합원 수</label><input class="input" id="ev-members" type="number" value="${v.members||0}"></div>
-      <div class="form-row"><label>설비 규모</label><input class="input" id="ev-capacity" value="${escapeHtml(v.capacity||'')}"></div>
-      <div class="form-row"><label>진행 단계</label>
+      <div class="form-row"><label for="ev-name">마을 이름</label><input class="input" id="ev-name" value="${escapeHtml(v.name)}"></div>
+      <div class="form-row"><label for="ev-region">지역</label><input class="input" id="ev-region" value="${escapeHtml(v.region)}"></div>
+      <div class="form-row"><label for="ev-members">조합원 수</label><input class="input" id="ev-members" type="number" value="${v.members||0}"></div>
+      <div class="form-row"><label for="ev-capacity">설비 규모</label><input class="input" id="ev-capacity" value="${escapeHtml(v.capacity||'')}"></div>
+      <div class="form-row"><label for="ev-phase">진행 단계</label>
         <select class="select" id="ev-phase">
           ${['사전 검토','주민동의 수집','조합설립 준비','발전허가 신청','착공','완료'].map(p => `<option${v.phase===p?' selected':''}>${p}</option>`).join('')}
         </select></div>
-      <div class="form-row"><label>진행률 (%)</label><input class="input" id="ev-progress" type="number" min="0" max="100" value="${v.progress||0}"></div>
-      <div class="form-row"><label>1차 마감일</label><input class="input" id="ev-deadline" type="date" value="${v.deadline && v.deadline !== '미정' ? v.deadline : ''}"></div>
-      <div class="form-row"><label>담당자</label><input class="input" id="ev-manager" value="${escapeHtml(v.manager||'')}" placeholder="예: 사교원 김OO 실장"></div>`,
+      <div class="form-row"><label for="ev-progress">진행률 (%)</label><input class="input" id="ev-progress" type="number" min="0" max="100" value="${v.progress||0}"></div>
+      <div class="form-row"><label for="ev-deadline">1차 마감일</label><input class="input" id="ev-deadline" type="date" value="${v.deadline && v.deadline !== '미정' ? v.deadline : ''}"></div>
+      <div class="form-row"><label for="ev-manager">담당자</label><input class="input" id="ev-manager" value="${escapeHtml(v.manager||'')}" placeholder="예: 사교원 김OO 실장"></div>`,
     foot: `<button class="btn btn-outline" onclick="closeDyn()">취소</button>
            <button class="btn btn-primary" onclick="submitEditVillage('${escapeJs(originalName)}')">저장</button>`
   });
@@ -17461,7 +17173,7 @@ function assignManager(villageName){
     title: '담당자 배정',
     sub: villageName,
     body: `
-      <div class="form-row"><label>담당자 이름</label>
+      <div class="form-row"><label for="am-manager">담당자 이름</label>
         <input class="input" id="am-manager" value="${escapeHtml(v.manager || '')}" placeholder="예: 사교원 김OO 실장"></div>
       <div class="form-row"><label>등록된 관리자·회원 목록에서 선택 (선택사항)</label>
         <select class="select" onchange="if(this.value){document.getElementById('am-manager').value=this.value;}">
@@ -17486,14 +17198,14 @@ function addVillage(){
   showDyn({
     title: '마을·조합 등록',
     body: `
-      <div class="form-row"><label>마을 이름 <span style="color:var(--danger);">*</span></label><input class="input" id="av-name" placeholder="예: 완도군 △△리"></div>
-      <div class="form-row"><label>지역</label><input class="input" id="av-region" placeholder="예: 전남광주통합특별시 완도"></div>
-      <div class="form-row"><label>조합 대표자 이메일</label><input class="input" id="av-email" type="email" placeholder="representative@example.com"></div>
-      <div class="form-row"><label>예상 설비 규모</label><input class="input" id="av-capacity" placeholder="예: 500kW"></div>
-      <div class="form-row"><label>조합원 수</label><input class="input" id="av-members" type="number" placeholder="예: 0"></div>
-      <div class="form-row"><label>진행 단계</label>
+      <div class="form-row"><label for="av-name">마을 이름 <span style="color:var(--danger);">*</span></label><input class="input" id="av-name" placeholder="예: 완도군 △△리"></div>
+      <div class="form-row"><label for="av-region">지역</label><input class="input" id="av-region" placeholder="예: 전남광주통합특별시 완도"></div>
+      <div class="form-row"><label for="av-email">조합 대표자 이메일</label><input class="input" id="av-email" type="email" placeholder="representative@example.com"></div>
+      <div class="form-row"><label for="av-capacity">예상 설비 규모</label><input class="input" id="av-capacity" placeholder="예: 500kW"></div>
+      <div class="form-row"><label for="av-members">조합원 수</label><input class="input" id="av-members" type="number" placeholder="예: 0"></div>
+      <div class="form-row"><label for="av-phase">진행 단계</label>
         <select class="select" id="av-phase"><option>사전 검토</option><option>주민동의 수집</option><option>조합설립 준비</option><option>발전허가 신청</option><option>착공</option></select></div>
-      <div class="form-row"><label>1차 마감일</label><input class="input" id="av-deadline" type="date"></div>`,
+      <div class="form-row"><label for="av-deadline">1차 마감일</label><input class="input" id="av-deadline" type="date"></div>`,
     foot: `<button class="btn btn-outline" onclick="closeDyn()">취소</button>
            <button class="btn btn-primary" onclick="submitAddVillage()">등록</button>`
   });
@@ -17582,14 +17294,14 @@ async function setMemberStatusReal(id, status, reason){
     showDyn({
       title:'가입 신청 거절',
       body:`<p>거절 사유를 선택해 주세요. 사유는 기록에 남고, 신청자 안내에 사용됩니다.</p>
-        <div class="form-row"><label>사유</label>
+        <div class="form-row"><label for="rj-reason">사유</label>
           <select class="select" id="rj-reason">
             <option>마을 관계자 확인 불가</option>
             <option>중복 신청</option>
             <option>기재 정보 불충분</option>
             <option>기타</option>
           </select></div>
-        <div class="form-row"><label>추가 메모 (선택)</label><input class="input" id="rj-note"></div>`,
+        <div class="form-row"><label for="rj-note">추가 메모 (선택)</label><input class="input" id="rj-note"></div>`,
       foot:`<button class="btn btn-ghost" onclick="closeDyn()">취소</button>
         <button class="btn btn-primary" onclick="confirmReject(${+id})">거절 처리</button>`,
     });
@@ -17728,13 +17440,13 @@ function editUser(email){
     title: '회원 정보 수정',
     sub: `${u.name} (${u.email})`,
     body: `
-      <div class="form-row"><label>이름</label><input class="input" id="eu-name" value="${escapeHtml(u.name)}"></div>
-      <div class="form-row"><label>소속 마을</label><input class="input" id="eu-village" value="${escapeHtml(u.village)}"></div>
-      <div class="form-row"><label>등급</label>
+      <div class="form-row"><label for="eu-name">이름</label><input class="input" id="eu-name" value="${escapeHtml(u.name)}"></div>
+      <div class="form-row"><label for="eu-village">소속 마을</label><input class="input" id="eu-village" value="${escapeHtml(u.village)}"></div>
+      <div class="form-row"><label for="eu-role">등급</label>
         <select class="select" id="eu-role">
           ${Object.entries(ROLES).map(([k, r]) => `<option value="${k}"${normalizeRole(u.role)===k?' selected':''}>${r.emoji} ${r.label} — ${r.desc}</option>`).join('')}
         </select></div>
-      <div class="form-row"><label>상태</label>
+      <div class="form-row"><label for="eu-status">상태</label>
         <select class="select" id="eu-status">
           <option${u.status==='승인'?' selected':''}>승인</option>
           <option${u.status==='승인대기'?' selected':''}>승인대기</option>
@@ -17876,21 +17588,21 @@ function addContent(kind){
   const titles = {notice:'새 공지사항', faq:'FAQ 추가', files:'파일 등록', tpl:'문서 템플릿 추가'};
   const today = new Date().toISOString().slice(0,10);
   const body = kind === 'files' ? `
-      <div class="form-row"><label>파일명 <span style="color:var(--danger);">*</span></label><input class="input" id="ac-title" placeholder="예: 발전사업 허가 신청서 v2.docx"></div>
-      <div class="form-row"><label>파일 (실제 업로드는 백엔드 연동 후)</label><input class="input" type="file" id="ac-file"></div>
-      <div class="form-row"><label>분류</label>
+      <div class="form-row"><label for="ac-title">파일명 <span style="color:var(--danger);">*</span></label><input class="input" id="ac-title" placeholder="예: 발전사업 허가 신청서 v2.docx"></div>
+      <div class="form-row"><label for="ac-file">파일 (실제 업로드는 백엔드 연동 후)</label><input class="input" type="file" id="ac-file"></div>
+      <div class="form-row"><label for="ac-cat">분류</label>
         <select class="select" id="ac-cat"><option>정관·규정</option><option>회의록 양식</option><option>신청서 양식</option><option>가이드라인</option></select></div>
-      <div class="form-row"><label>설명</label><textarea class="textarea" id="ac-body"></textarea></div>
+      <div class="form-row"><label for="ac-body">설명</label><textarea class="textarea" id="ac-body"></textarea></div>
     ` : kind === 'faq' ? `
-      <div class="form-row"><label>질문 <span style="color:var(--danger);">*</span></label><input class="input" id="ac-title" placeholder="예: 이용료가 있나요?"></div>
-      <div class="form-row"><label>답변 <span style="color:var(--danger);">*</span></label><textarea class="textarea" id="ac-body" style="min-height:180px;"></textarea></div>
+      <div class="form-row"><label for="ac-title">질문 <span style="color:var(--danger);">*</span></label><input class="input" id="ac-title" placeholder="예: 이용료가 있나요?"></div>
+      <div class="form-row"><label for="ac-body">답변 <span style="color:var(--danger);">*</span></label><textarea class="textarea" id="ac-body" style="min-height:180px;"></textarea></div>
     ` : `
-      <div class="form-row"><label>제목 <span style="color:var(--danger);">*</span></label><input class="input" id="ac-title"></div>
-      ${kind === 'notice' ? `<div class="form-row"><label>분류</label>
+      <div class="form-row"><label for="ac-title">제목 <span style="color:var(--danger);">*</span></label><input class="input" id="ac-title"></div>
+      ${kind === 'notice' ? `<div class="form-row"><label for="ac-cat">분류</label>
         <select class="select" id="ac-cat"><option>공고</option><option>법령</option><option>플랫폼</option><option>자료</option></select></div>` : ''}
-      ${kind === 'tpl' ? `<div class="form-row"><label>태그</label>
+      ${kind === 'tpl' ? `<div class="form-row"><label for="ac-cat">태그</label>
         <select class="select" id="ac-cat"><option>설립</option><option>운영</option><option>회계</option><option>인허가</option><option>계약</option></select></div>` : ''}
-      <div class="form-row"><label>내용 <span style="color:var(--danger);">*</span></label><textarea class="textarea" id="ac-body" style="min-height:180px;"></textarea></div>`;
+      <div class="form-row"><label for="ac-body">내용 <span style="color:var(--danger);">*</span></label><textarea class="textarea" id="ac-body" style="min-height:180px;"></textarea></div>`;
   showDyn({
     title: titles[kind] || '콘텐츠 추가',
     body,
@@ -17956,7 +17668,7 @@ function admDashboard(){
       <div class="kpi"><div class="kpi-n">${MOCK.villages.length}</div><div class="kpi-l">등록된 마을·조합</div></div>
       <div class="kpi"><div class="kpi-n">${MOCK.users.length}</div><div class="kpi-l">전체 회원</div><div class="kpi-sub">승인대기 ${pendingUsers}명</div></div>
       <div class="kpi"><div class="kpi-n">${MOCK.documents.length}</div><div class="kpi-l">생성된 문서</div></div>
-      <div class="kpi"><div class="kpi-n">${MOCK.inquiries.length}</div><div class="kpi-l">누적 문의</div><div class="kpi-sub">미처리 ${pendingInq}건</div></div>
+      <div class="kpi"><div class="kpi-n">${MOCK.inquiries.length}</div><div class="kpi-l">누적 문의(견본)</div><div class="kpi-sub">미처리 ${pendingInq}건</div></div>
     </div>
 
     <div class="grid grid-2 mt-20">
@@ -17978,7 +17690,7 @@ function admDashboard(){
       </div>
 
       <div class="card">
-        <div class="card-title"><h3 class="serif">📮 미처리 문의</h3>
+        <div class="card-title"><h3 class="serif">📮 미처리 문의 <span class="badge badge-gold">견본</span></h3>
           <a href="#/adm/inquiries" class="text-small">전체보기 →</a></div>
         ${MOCK.inquiries.filter(q=>q.status==='미처리').map(q => `
           <div style="padding:10px 0;border-bottom:1px solid var(--line-soft);cursor:pointer;" onclick="answerInquiry('${escapeJs(q.id)}')">
@@ -18348,10 +18060,12 @@ function admInquiries(){
       <h1>문의 처리</h1>
       <p class="sec-desc">공개 페이지에서 접수된 상담 신청을 처리합니다.</p>
     </div>
+    <!-- 2026-12-24 [지시5] 이 목록은 서버 접수분이 아니라 코드에 든 견본(MOCK.inquiries)이다. 서버 연결 전까지 견본임을 밝힌다. -->
+    <div class="section" role="note" style="border-left:4px solid var(--gold);background:var(--gold-soft);margin-bottom:16px;padding:12px 16px;border-radius:10px;"><b>견본 자료입니다.</b> 아래 목록은 화면 모양을 보이기 위한 견본이며, 공개 화면 「상담 신청」으로 실제 접수된 문의가 아닙니다. 실제 접수분은 아직 이 화면에 연결되어 있지 않습니다.</div>
 
     <div class="card">
       <div class="card-title">
-        <h3 class="serif">📮 문의 목록</h3>
+        <h3 class="serif">📮 문의 목록 <span class="badge badge-gold">견본</span></h3>
         <select class="select" style="width:auto;">
           <option>전체</option><option>미처리</option><option>처리중</option><option>완료</option>
         </select>
@@ -19440,7 +19154,7 @@ function admLab(){
   setTimeout(hsVoiceSetup, 0);   // 2026-11-24 소리로 묻고 듣기(실험실만)
   return `
     <div class="sec-head">
-      <h1 class="tmp">🧪 상담 체인 실험실</h1>
+      <h1>🧪 상담 체인 실험실</h1>
       <p class="sec-desc">질문 → 가리기 → 분류(규칙·HPC 한 단어) → 도구/법령/서류/RAG 가지 → HPC 답 → 출력 파서 → 출처·기준일.
         근거가 없으면 지어내지 않고 「없음」으로 답합니다. 관리자만 보이며 라이브 AI 상담에는 아직 영향이 없습니다.</p>
     </div>
@@ -19860,7 +19574,7 @@ function bookSectionHtml(){
   return `
     <div class="card" style="border:2px solid var(--primary);margin-bottom:20px;">
       <div class="card-title"><h3 class="serif">📒 자기 기장 — 우리가 직접 장부를 씁니다</h3>
-        <select class="select" style="width:auto;" onchange="_BOOK_P=_bookPeriods()[this.value];refresh()">${ps.map(function(p, i){ return '<option value="' + i + '"' + (p.label === _BOOK_P.label ? ' selected' : '') + '>' + p.label + '</option>'; }).join('')}</select></div>
+        <select class="select" aria-label="기간 고르기" style="width:auto;" onchange="_BOOK_P=_bookPeriods()[this.value];refresh()">${ps.map(function(p, i){ return '<option value="' + i + '"' + (p.label === _BOOK_P.label ? ' selected' : '') + '>' + p.label + '</option>'; }).join('')}</select></div>
       <p class="text-mute" style="margin-top:0;font-size:13px;">아래 「통장 거래내역」에 올린 통장 원본과 홈택스 전자세금계산서 목록으로 분개를 <b>제안</b>합니다. 계정이 애매한 줄은 「확인 필요」로 남고, 사람이 계정을 고르면 그 값이 우선합니다. 통장 원본·적요는 고치지 않습니다.</p>
       <div class="grid grid-4" style="gap:10px;">
         <div class="kpi"><div class="kpi-n">${J.length}</div><div class="kpi-l">분개한 거래</div><div class="kpi-sub" style="${확인 ? 'color:var(--danger);' : ''}">확인 필요 ${확인}건</div></div>
@@ -20185,7 +19899,7 @@ function taxEditContacts(){
         <label><input type="checkbox" id="tc-public" ${p.publicCorp?'checked':''}> 공익법인 지정</label>
         <label><input type="checkbox" id="tc-staff" ${p.hasStaff?'checked':''}> 급여 직원 있음</label>
         <label><input type="checkbox" id="tc-hometax" ${p.hometax?'checked':''}> 홈택스 수임동의 완료</label></div></div>
-      <div class="form-row"><label>조합 코드(파일명용)</label><input class="input" id="tc-code" placeholder="예: WANDO-A" value="${escapeHtml(p.coopCode)}"></div>`,
+      <div class="form-row"><label for="tc-code">조합 코드(파일명용)</label><input class="input" id="tc-code" placeholder="예: WANDO-A" value="${escapeHtml(p.coopCode)}"></div>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="taxSaveContacts()">저장</button>`});
 }
 function taxSaveContacts(){
@@ -20203,7 +19917,7 @@ const TAX_HANDOVER_CHECK = ['미제출 패키지 인계','진행 중 보정 요�
 function taxHandoverStart(){
   const c = MOCK.tax.contacts;
   showDyn({title:'담당자 변경 — 인수인계', sub:'인수인계 기간(기본 30일) 동안 체크리스트를 완료해야 변경이 끝납니다.',
-    body:`<div class="form-row"><label>현 담당자</label><input class="input" id="th-from" value="${escapeHtml(c.main.name)}"></div>
+    body:`<div class="form-row"><label for="th-from">현 담당자</label><input class="input" id="th-from" value="${escapeHtml(c.main.name)}"></div>
       <div class="form-row"><label>새 담당자 *</label><div style="display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px;"><input class="input" id="th-to" placeholder="성명"><input class="input" id="th-phone" placeholder="전화"><input class="input" id="th-email" placeholder="이메일"></div></div>
       <div class="form-row"><label>인수인계 기간</label><div style="display:flex;gap:6px;align-items:center;"><input class="input" type="date" id="th-start" value="${_ymd()}" style="width:auto;"> ~ <input class="input" type="date" id="th-end" value="${(()=>{const d=new Date();d.setDate(d.getDate()+30);return _ymd(d);})()}" style="width:auto;"></div></div>
       <p class="text-mute" style="font-size:12.5px;">체크리스트: ${TAX_HANDOVER_CHECK.join(' · ')}</p>`,
@@ -20306,12 +20020,12 @@ function taxExportGrant(){
 function taxAddEvidence(txId){
   const tx = txId ? _taxTx(txId) : null;
   showDyn({title:'증빙 등록', sub:'스캔본 원칙, 사진 가능. 계약서는 거래일·금액·거래처·사업자번호 4가지 필수.',
-    body:`<div class="form-row"><label>종류 *</label><select class="select" id="ev-kind" onchange="document.getElementById('ev-lease').style.display=this.value==='계약서'?'':'none'">${TAX_EVIDENCE_KINDS.map(k=>`<option>${k}</option>`).join('')}</select></div>
-      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>거래일 *</label><input class="input" type="date" id="ev-date" value="${tx ? tx.date : _ymd()}"></div><div><label>금액 *</label><input class="input" type="number" id="ev-amount" value="${tx ? (tx.out||tx.inn) : ''}"></div></div>
-      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>거래처 *</label><input class="input" id="ev-vendor" value="${tx && taxVendor(tx.vendorId) ? escapeHtml(taxVendor(tx.vendorId).name) : ''}"></div><div><label>사업자번호 (계약서 필수)</label><input class="input" id="ev-bizno" placeholder="000-00-00000"></div></div>
-      <div class="form-row" style="display:flex;gap:16px;flex-wrap:wrap;"><label><input type="checkbox" id="ev-vat" checked> 부가세 포함 금액</label><label><input type="checkbox" id="ev-grant" onchange="document.getElementById('ev-grantcode').style.display=this.checked?'':'none'"> 보조금 집행분</label><input class="input" id="ev-grantcode" placeholder="보조금 사업코드" style="display:none;width:160px;"></div>
-      <div class="form-row" id="ev-lease" style="display:none;"><label>임대차 계약이면</label><select class="select" id="ev-leasetype"><option value="">해당 없음</option><option>토지 임차</option><option>시설(지붕) 임차</option></select></div>
-      <div class="form-row"><label>파일 (스캔·사진·PDF)</label><input type="file" id="ev-file" accept="image/*,.pdf"></div>`,
+    body:`<div class="form-row"><label for="ev-kind">종류 *</label><select class="select" id="ev-kind" onchange="document.getElementById('ev-lease').style.display=this.value==='계약서'?'':'none'">${TAX_EVIDENCE_KINDS.map(k=>`<option>${k}</option>`).join('')}</select></div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="ev-date">거래일 *</label><input class="input" type="date" id="ev-date" value="${tx ? tx.date : _ymd()}"></div><div><label for="ev-amount">금액 *</label><input class="input" type="number" id="ev-amount" value="${tx ? (tx.out||tx.inn) : ''}"></div></div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="ev-vendor">거래처 *</label><input class="input" id="ev-vendor" value="${tx && taxVendor(tx.vendorId) ? escapeHtml(taxVendor(tx.vendorId).name) : ''}"></div><div><label for="ev-bizno">사업자번호 (계약서 필수)</label><input class="input" id="ev-bizno" placeholder="000-00-00000"></div></div>
+      <div class="form-row" style="display:flex;gap:16px;flex-wrap:wrap;"><label><input type="checkbox" id="ev-vat" checked> 부가세 포함 금액</label><label for="ev-grantcode"><input type="checkbox" id="ev-grant" onchange="document.getElementById('ev-grantcode').style.display=this.checked?'':'none'"> 보조금 집행분</label><input class="input" id="ev-grantcode" placeholder="보조금 사업코드" style="display:none;width:160px;"></div>
+      <div class="form-row" id="ev-lease" style="display:none;"><label for="ev-leasetype">임대차 계약이면</label><select class="select" id="ev-leasetype"><option value="">해당 없음</option><option>토지 임차</option><option>시설(지붕) 임차</option></select></div>
+      <div class="form-row"><label for="ev-file">파일 (스캔·사진·PDF)</label><input type="file" id="ev-file" accept="image/*,.pdf"></div>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="taxSaveEvidence('${escapeJs(txId||'')}')">저장</button>`});
 }
 function taxSaveEvidence(txId){
@@ -20399,10 +20113,10 @@ function taxNewReturn(pkgId){
   const p = MOCK.tax.packages.find(x => x.id === pkgId); if(!p) return;
   const due = (()=>{ const d = new Date(); d.setDate(d.getDate()+3); return _ymd(d); })();
   showDyn({title:'보정 요청 (세무사 화면)', sub:`패키지 ${p.ym} v${p.ver} — 사유 코드와 기한을 붙여 담당자에게 알립니다.`,
-    body:`<div class="form-row"><label>항목</label><select class="select" id="rt-item"><option>급여대장</option><option>통장 거래내역</option><option>증빙 목록</option><option>계약서</option><option>기타</option></select></div>
-      <div class="form-row"><label>사유 코드</label><select class="select" id="rt-code">${TAX_RETURN_CODES.map(c=>`<option>${c}</option>`).join('')}</select></div>
-      <div class="form-row"><label>내용</label><textarea class="textarea" id="rt-note" placeholder="예: 9/20 ATM 현금출금 300,000원 사용처"></textarea></div>
-      <div class="form-row"><label>보정 기한</label><input class="input" type="date" id="rt-due" value="${due}" style="width:auto;"></div>`,
+    body:`<div class="form-row"><label for="rt-item">항목</label><select class="select" id="rt-item"><option>급여대장</option><option>통장 거래내역</option><option>증빙 목록</option><option>계약서</option><option>기타</option></select></div>
+      <div class="form-row"><label for="rt-code">사유 코드</label><select class="select" id="rt-code">${TAX_RETURN_CODES.map(c=>`<option>${c}</option>`).join('')}</select></div>
+      <div class="form-row"><label for="rt-note">내용</label><textarea class="textarea" id="rt-note" placeholder="예: 9/20 ATM 현금출금 300,000원 사용처"></textarea></div>
+      <div class="form-row"><label for="rt-due">보정 기한</label><input class="input" type="date" id="rt-due" value="${due}" style="width:auto;"></div>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="taxSaveReturn('${escapeJs(p.id)}')">요청 보내기</button>`});
 }
 function taxSaveReturn(pkgId){
@@ -20544,10 +20258,10 @@ function taxRecordPayment(k, nature, gross, wh, net){
 function taxSunIncomeStart(){
   const mem = MOCK.members.length;
   showDyn({title:'햇빛소득 지급 회차', sub:'총회 의결이 없으면 만들 수 없습니다. 조합원=배당소득, 비조합원 주민=기타소득(원칙).',
-    body:`<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>지급 회차(년-월) *</label><input class="input" type="month" id="si-ym" value="${_ymNow()}"></div><div><label>총회 의결일 *</label><input class="input" type="date" id="si-decided"></div></div>
-      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>배당 재원(정관 적립금 차감 후, 원) *</label><input class="input" type="number" id="si-fund" value="12000000"></div><div><label>정관상 적립금 비율(참고)</label><input class="input" type="number" id="si-reserve" value="10"></div></div>
-      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label>조합원 수</label><input class="input" type="number" id="si-mn" value="${mem}"></div><div><label>비조합원 주민 수</label><input class="input" type="number" id="si-rn" value="0"></div><div><label>주민 몫 비율(%)</label><input class="input" type="number" id="si-rpct" value="0"></div></div>
-      <div class="form-row"><label>배분 기준</label><select class="select" id="si-basis"><option>균등</option><option>출자 비례</option></select></div>
+    body:`<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="si-ym">지급 회차(년-월) *</label><input class="input" type="month" id="si-ym" value="${_ymNow()}"></div><div><label for="si-decided">총회 의결일 *</label><input class="input" type="date" id="si-decided"></div></div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="si-fund">배당 재원(정관 적립금 차감 후, 원) *</label><input class="input" type="number" id="si-fund" value="12000000"></div><div><label for="si-reserve">정관상 적립금 비율(참고)</label><input class="input" type="number" id="si-reserve" value="10"></div></div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label for="si-mn">조합원 수</label><input class="input" type="number" id="si-mn" value="${mem}"></div><div><label for="si-rn">비조합원 주민 수</label><input class="input" type="number" id="si-rn" value="0"></div><div><label for="si-rpct">주민 몫 비율(%)</label><input class="input" type="number" id="si-rpct" value="0"></div></div>
+      <div class="form-row"><label for="si-basis">배분 기준</label><select class="select" id="si-basis"><option>균등</option><option>출자 비례</option></select></div>
       <p class="text-mute" style="font-size:12.5px;">원천징수: 조합원 15.4%, 주민 22%(필요경비 적용 여부는 세무사 확인). 지급월 다음 달 10일까지 원천세 신고·납부.</p>`,
     foot:`<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="taxSunIncomeSave()">계산·저장</button>`});
 }
@@ -20650,9 +20364,9 @@ function memLedgers(){
 function taxEditVendor(id){
   const v = MOCK.tax.vendors.find(x => x.id === id) || {name:'', type:'매입처', acct:'', bizNo:'', kw:''};
   showDyn({title: id ? '거래처 수정' : '거래처 추가', sub:'거래처마다 표준 계정 하나를 지정합니다.',
-    body:`<div class="form-row"><label>거래처명 *</label><input class="input" id="vd-name" value="${escapeHtml(v.name)}"></div>
-      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>유형</label><select class="select" id="vd-type">${['매출처','매입처','교부기관','조합원','임대인','금융','공공','직원','주민'].map(t=>`<option${t===v.type?' selected':''}>${t}</option>`).join('')}</select></div><div><label>표준 계정 *</label><input class="input" id="vd-acct" value="${escapeHtml(v.acct)}" placeholder="예: 발전설비유지관리비"></div></div>
-      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>사업자번호</label><input class="input" id="vd-bizno" value="${escapeHtml(v.bizNo)}"></div><div><label>적요 추천 키워드(|로 구분)</label><input class="input" id="vd-kw" value="${escapeHtml(v.kw)}"></div></div>`,
+    body:`<div class="form-row"><label for="vd-name">거래처명 *</label><input class="input" id="vd-name" value="${escapeHtml(v.name)}"></div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="vd-type">유형</label><select class="select" id="vd-type">${['매출처','매입처','교부기관','조합원','임대인','금융','공공','직원','주민'].map(t=>`<option${t===v.type?' selected':''}>${t}</option>`).join('')}</select></div><div><label for="vd-acct">표준 계정 *</label><input class="input" id="vd-acct" value="${escapeHtml(v.acct)}" placeholder="예: 발전설비유지관리비"></div></div>
+      <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="vd-bizno">사업자번호</label><input class="input" id="vd-bizno" value="${escapeHtml(v.bizNo)}"></div><div><label for="vd-kw">적요 추천 키워드(|로 구분)</label><input class="input" id="vd-kw" value="${escapeHtml(v.kw)}"></div></div>`,
     foot:`${id && !TAX_VENDOR_SEED.some(s=>s.id===id) ? `<button class="btn btn-danger btn-sm" style="margin-right:auto;" onclick="taxRemoveVendor('${escapeJs(id)}')">지우기</button>` : ''}<button class="btn btn-outline" onclick="closeDyn()">취소</button><button class="btn btn-primary" onclick="taxSaveVendor('${escapeJs(id)}')">저장</button>`});
 }
 function taxSaveVendor(id){
@@ -20746,11 +20460,11 @@ function memTaxJoin(){
           <ol style="padding-left:20px;font-size:13.5px;"><li>${taxContactsOk() ? '✅' : '⬜'} 세무 담당자·부담당·대표 연락처 등록 ${taxContactsOk() ? '' : '<a href="#/mem/accounting" onclick="_acTab=\'agent\'" style="color:var(--primary);">(등록하기)</a>'}</li>
             <li>${T.profile.hometax ? '✅' : '⬜'} 홈택스 세무사 수임동의</li><li>⬜ 연합회 표준 단가 통지 수령</li><li>⬜ 조합–세무사 사무소 개별 계약</li><li>⬜ 첫 달: 급여대장·통장 패키지·담당자 등록 3가지만</li></ol>
           <button class="btn btn-ghost btn-sm" onclick="taxApplyReset()">신청 취소</button>`
-        : `<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>기관명 *</label><input class="input" id="ap-org" value="${escapeHtml(v.name + ' 마을협동조합')}"></div><div><label>조직유형</label><select class="select" id="ap-type"><option>일반협동조합</option><option>사회적협동조합</option><option>마을기업</option><option>기타</option></select></div></div>
-          <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label>대표자명 *</label><input class="input" id="ap-rep" value="${escapeHtml(T.contacts.rep.name)}"></div><div><label>대표자 연락처 *</label><input class="input" id="ap-reptel" value="${escapeHtml(T.contacts.rep.phone)}"></div></div>
-          <div class="form-row"><label>주소</label><input class="input" id="ap-addr" value="${escapeHtml(v.region || '')}"></div>
-          <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label>사업자등록번호 *</label><input class="input" id="ap-bizno" placeholder="000-00-00000"></div><div><label>전화번호</label><input class="input" id="ap-tel"></div><div><label>팩스번호</label><input class="input" id="ap-fax"></div></div>
-          <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label>담당자명 *</label><input class="input" id="ap-mgr" value="${escapeHtml(T.contacts.main.name || u.name || '')}"></div><div><label>연락처 *</label><input class="input" id="ap-mgrtel" value="${escapeHtml(T.contacts.main.phone)}"></div><div><label>이메일</label><input class="input" id="ap-mgremail" value="${escapeHtml(T.contacts.main.email || u.email || '')}"></div></div>
+        : `<div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="ap-org">기관명 *</label><input class="input" id="ap-org" value="${escapeHtml(v.name + ' 마을협동조합')}"></div><div><label for="ap-type">조직유형</label><select class="select" id="ap-type"><option>일반협동조합</option><option>사회적협동조합</option><option>마을기업</option><option>기타</option></select></div></div>
+          <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div><label for="ap-rep">대표자명 *</label><input class="input" id="ap-rep" value="${escapeHtml(T.contacts.rep.name)}"></div><div><label for="ap-reptel">대표자 연락처 *</label><input class="input" id="ap-reptel" value="${escapeHtml(T.contacts.rep.phone)}"></div></div>
+          <div class="form-row"><label for="ap-addr">주소</label><input class="input" id="ap-addr" value="${escapeHtml(v.region || '')}"></div>
+          <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label for="ap-bizno">사업자등록번호 *</label><input class="input" id="ap-bizno" placeholder="000-00-00000"></div><div><label for="ap-tel">전화번호</label><input class="input" id="ap-tel"></div><div><label for="ap-fax">팩스번호</label><input class="input" id="ap-fax"></div></div>
+          <div class="form-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label for="ap-mgr">담당자명 *</label><input class="input" id="ap-mgr" value="${escapeHtml(T.contacts.main.name || u.name || '')}"></div><div><label for="ap-mgrtel">연락처 *</label><input class="input" id="ap-mgrtel" value="${escapeHtml(T.contacts.main.phone)}"></div><div><label for="ap-mgremail">이메일</label><input class="input" id="ap-mgremail" value="${escapeHtml(T.contacts.main.email || u.email || '')}"></div></div>
           <div style="background:var(--paper-soft);border-radius:8px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;">
             <b>개인정보 제공 및 이용 동의</b><br>1. 수집·이용 목적: 세무회계 비용절감 프로젝트 업체 정보 확인<br>2. 수집 항목: 성명, 주소, 연락처, 사업자등록번호<br>3. 보유·이용 기간: 신청 접수를 위해 이용·보관<br>4. 수집된 개인정보는 위 목적 외 다른 목적으로 사용하지 않습니다.<br>
             <label style="display:block;margin-top:6px;"><input type="checkbox" id="ap-agree"> 동의합니다</label></div>
@@ -20951,6 +20665,40 @@ document.addEventListener('keydown', e => {
     st.wasShown=now;
   }
   hook(); try{ new MutationObserver(hook).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']}); }catch(e){}
+})();
+</script>
+<script>
+/* 2026-12-24 [지시13] 이름표 없는 입력 칸에 이름 달기 — 화면이 그려질 때마다, 라벨·aria-label 이 없는 입력 칸에
+   같은 줄(.form-row·표의 같은 줄)의 라벨 글이나 안내 글(placeholder·title)을 aria-label 로 붙인다. 보이는 모양·값은 바꾸지 않는다. */
+(function(){
+  function txt(el){ return el ? (el.textContent || '').replace(/\s+/g, ' ').replace(/\*/g, '').trim().slice(0, 60) : ''; }
+  function name(el){
+    var row = el.closest('.form-row');
+    if(row){ var l = row.querySelector('label'); if(txt(l)) return txt(l); }
+    var td = el.closest('td');
+    if(td && td.parentNode){ var first = td.parentNode.querySelector('th,td'); if(first && first !== td && txt(first)) return txt(first); }
+    var prev = el.previousElementSibling;
+    if(prev && /^(LABEL|B|STRONG|SPAN)$/.test(prev.tagName) && txt(prev)) return txt(prev);
+    var own = (el.getAttribute('placeholder') || el.getAttribute('title') || '').trim().slice(0, 60);
+    if(own) return own;
+    if(el.type === 'file') return '파일 고르기';
+    if(el.type === 'checkbox' || el.type === 'radio'){ var nx = el.nextElementSibling; return txt(nx) || txt(el.parentNode); }
+    return '';
+  }
+  function run(){
+    var list = document.querySelectorAll('input:not([type=hidden]):not([aria-label]):not([aria-labelledby]),select:not([aria-label]):not([aria-labelledby]),textarea:not([aria-label]):not([aria-labelledby])');
+    for(var i = 0; i < list.length; i++){
+      var el = list[i];
+      if(el.closest('label')) continue;
+      if(el.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id) + '"]')) continue;
+      var n = name(el);
+      if(n) el.setAttribute('aria-label', n);
+    }
+  }
+  var t = 0;
+  function later(){ clearTimeout(t); t = setTimeout(run, 250); }
+  later();
+  try{ new MutationObserver(later).observe(document.body, {childList:true, subtree:true}); }catch(e){}
 })();
 </script>
 <!-- 11-27 이사장 지시: 아카데미의 「설치」 단추 기능을 공용 스크립트로 -->
