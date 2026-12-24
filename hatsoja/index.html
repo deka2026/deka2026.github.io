@@ -233,7 +233,20 @@ input,select,textarea{font-family:inherit;font-size:14px;}
 .dt-pane [style*="font-size:9px"],.dt-pane [style*="font-size:9.5px"],.dt-pane [style*="font-size:10px"],.dt-pane [style*="font-size:10.5px"],
 .dt-pane [style*="font-size:11px"],.dt-pane [style*="font-size:11.5px"],.dt-pane [style*="font-size:12px"],
 .dt-pane [style*="font-size: 10px"],.dt-pane [style*="font-size: 11px"],.dt-pane [style*="font-size: 12px"]{font-size:12.5px !important;}
-.rv-pane[hidden]{display:none!important;}
+/* 2026-12-24 이사장 지시(12-14): 가로 탭 대신 구역을 아래로 펼친다 — 맨 위 차례 고리(.sec-toc)와 구역 제목(.sec-part-h) */
+.sec-toc{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;margin:0 0 20px;padding:12px 16px;background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);}
+.sec-toc[hidden]{display:none;}
+.sec-toc-h{font-size:13.5px;font-weight:700;color:var(--ink-soft);}
+.sec-toc ol{list-style:none;counter-reset:sectoc;display:flex;flex-direction:column;gap:2px;margin:0;padding:0;flex:1 1 260px;}
+.sec-toc li{counter-increment:sectoc;}
+.sec-toc a{display:flex;align-items:center;gap:8px;min-height:36px;padding:4px 6px;border-radius:8px;color:var(--primary-dark);font-size:14.5px;font-weight:600;text-decoration:none;}
+.sec-toc a::before{content:counter(sectoc);flex:none;width:22px;height:22px;border-radius:50%;background:var(--primary-50);color:var(--primary-dark);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;}
+.sec-toc a:hover{background:var(--primary-50);text-decoration:underline;}
+.sec-part{scroll-margin-top:84px;margin:0 0 34px;}
+.sec-part + .sec-part{padding-top:26px;border-top:1px solid var(--line);}
+.sec-part-h{display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.35;margin:0 0 14px;color:var(--ink);}
+.sec-part-no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;font-size:14px;font-weight:700;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;}
+@media (max-width:720px){ .sec-toc a{min-height:44px;font-size:16px;} .sec-part-h{font-size:20px;} .sec-part{scroll-margin-top:70px;} }
 @media (max-width:720px){ .rv-pane table.tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;} }  /* 20년 표는 휴대폰에서 표 안에서만 옆으로 굴림 */
 .ac-flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 14px;font-size:12.5px;color:var(--ink-soft);}
 .ac-flow b{background:var(--primary-50);border-radius:6px;padding:3px 8px;font-weight:600;color:var(--ink);}
@@ -3361,6 +3374,9 @@ function currentRoute(){
 }
 function navigate(){
   const route = currentRoute();
+  /* 12-24 탭 → 아래로 펼친 구역: 같은 화면을 다시 그릴 때(단추를 눌러 refresh)는 맨 위로 올리지 않고 보던 자리를 지킨다(구역 화면만) */
+  const _keepY = (window._navPrevRoute === route) ? window.scrollY : null;
+  window._navPrevRoute = route;
   const u = currentUser();
   const [scope, page] = route.split('/');
 
@@ -3423,6 +3439,7 @@ function navigate(){
     if(scope === 'mem' && FIN_PAGES.indexOf(page) !== -1) finLoad(page);
     if(scope === 'adm' && page === 'consult') admFinLoad();
     if(scope === 'mem' && (page === 'dist' || page === 'revenue')) distLoad();
+    if(scope === 'mem' && page === 'dist' && _keepY === null) setTimeout(() => secScroll(document.querySelector('.rv-pane[data-rv="plan"]')), 60);   // 12-24 탭 → 구역: 옛 주소는 셋째 구역에서 연다
     if(scope === 'mem' && page === 'library') shareLoad();
     if(scope === 'mem' && (page === 'power' || page === 'dist' || page === 'revenue' || page === 'docs' || page === 'home')){ if(_MY_STRAT === undefined) pwStratLoad(); else { pwMineRender(); distStratRender(); rvTabLabel(); } }
     if(scope === 'mem' && page === 'power' && _MY_MONTHLY === null) powerLoadMine();
@@ -3434,7 +3451,9 @@ function navigate(){
   updateConvenienceUI(scope, page || 'dashboard');
   renderRoleNav();   // 상단 등급 메뉴의 현재 위치 표시 갱신
   요금날짜반영();
-  window.scrollTo({top:0, behavior:'instant'});
+  if(_keepY !== null && document.querySelector('#appMain .sec-part')) window.scrollTo({top:_keepY, behavior:'instant'});
+  else window.scrollTo({top:0, behavior:'instant'});
+  if(scope === 'mem' && page === 'accounting' && _acTab === 'agent'){ _acTab = 'book'; setTimeout(() => secScroll(document.getElementById('ac-part-agent')), 60); }   // 「(등록하기)」 등 셋째 구역으로 바로 오는 길
 }
 /* 12-14: 무료 시범 기간 문구의 날짜는 서버(/api/membership/plans 의 billing_from)에서 받아 쓴다 —
    이사장님이 요금 시작일을 바꾸면 화면 문구가 따라간다. 정적 글자는 지금 값과 같아 평소엔 화면 변화가 없다. */
@@ -12030,62 +12049,62 @@ async function askLaw(){
   }
 }
 
-/* 11-27 H-05: 깊이 보기 화면은 맨 위 탭 단추로 카드 묶음을 나눈다(rvShow 방식 — 다 그려 두고 hidden 만 바꿈, 넣던 값·불러온 자료가 남는다).
-   고른 탭은 화면별로 기억해 다시 그려도(자료 도착 뒤 renderMemberPage) 같은 탭이 열린다. */
+/* 11-27 H-05 → 2026-12-24 이사장 지시(12-14 「탭을 가로로 놓지 말고 아래로 순서대로」):
+   깊이 보기 화면은 탭으로 숨기지 않고 구역을 위에서 아래로 차례로 다 펼친다. 맨 위에는 구역으로 가는 차례 고리만 둔다.
+   전에도 모든 칸을 한 번에 그려 두고 hidden 만 바꿨으므로(넣던 값·불러온 자료 유지) 그리는 코드는 그대로다.
+   함수 이름(dtTabs·dtPane·dtShow)은 부르는 자리가 많아 그대로 둔다 — dtTabs=차례, dtPane=구역, dtShow=그 구역으로 굴리기. */
 const _DT = {};
+function dtLabel(n){ return String(n).replace(/^[^0-9A-Za-z가-힣]+/, ''); }   // 차례·구역 제목에서는 앞머리 이모지를 뗀다
 function dtTabs(pg, tabs){
-  if(!tabs.some(t => t[0] === _DT[pg])) _DT[pg] = tabs[0][0];
-  const cur = _DT[pg];
-  return `<div class="subtabs" data-dtbar="${pg}" role="tablist">${tabs.map(([k, n]) =>
-    `<button type="button" class="subtab ${k === cur ? 'on' : ''}" data-dt="${pg}:${k}" role="tab" aria-selected="${k === cur}" onclick="dtShow('${pg}','${k}')">${n}</button>`).join('')}</div>`;
+  _DT[pg] = tabs;
+  return `<nav class="sec-toc" data-dtbar="${pg}" aria-label="이 화면의 차례"><span class="sec-toc-h">차례</span><ol>${tabs.map(([k, n]) =>
+    `<li><a href="javascript:void(0)" data-dt="${pg}:${k}" onclick="dtShow('${pg}','${k}');return false;">${dtLabel(n)}</a></li>`).join('')}</ol></nav>`;
 }
 function dtPane(pg, k, html){
-  return `<div class="dt-pane" data-dtpane="${pg}:${k}"${_DT[pg] === k ? '' : ' hidden'}>${html}</div>`;
+  const tabs = _DT[pg] || [], i = tabs.findIndex(t => t[0] === k);
+  const 제목 = i === -1 ? '' : `<h2 class="sec-part-h serif"><span class="sec-part-no">${i + 1}</span>${dtLabel(tabs[i][1])}</h2>`;
+  return `<section class="dt-pane sec-part" id="dt-${pg}-${k}" data-dtpane="${pg}:${k}">${제목}${html}</section>`;
 }
-function dtShow(pg, k){
-  _DT[pg] = k;
-  document.querySelectorAll('[data-dt^="' + pg + ':"]').forEach(b => { const on = b.dataset.dt === pg + ':' + k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  document.querySelectorAll('[data-dtpane^="' + pg + ':"]').forEach(el => { el.hidden = el.dataset.dtpane !== pg + ':' + k; });
-  const bar = document.querySelector('[data-dtbar="' + pg + '"]');
-  if(bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({block:'start'});
+function secScroll(el){
+  if(!el) return;
+  try{ el.scrollIntoView({block:'start', behavior: (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth'}); }catch(e){ el.scrollIntoView(); }
 }
+function dtShow(pg, k){ secScroll(document.getElementById('dt-' + pg + '-' + k)); }
 /* 11-26 이사장 지시: 「수익 시뮬레이션·배분 계획」은 한 화면에 세 단추 — ①수익 시뮬레이션 ②배분 전략 선택 ③우리 조합 20년 배분 계획.
    단추를 누르면 다른 페이지로 가지 않고 아래 내용만 바뀐다(세 칸을 한 번에 그려 두고 보이기만 바꿈 — 넣던 값이 남는다).
    옛 주소 #/mem/revenue 는 ①, #/mem/dist 는 ③으로 열린다. */
-const RV_TABS = [['sim','🔮 수익 시뮬레이션'],['strat','🧭 배분 전략 선택'],['plan','📅 우리 조합 20년 배분 계획']];
+const RV_TABS = [['sim','수익 시뮬레이션'],['strat','배분 전략 선택'],['plan','우리 조합 20년 배분 계획']];
 let _RV_TAB = 'sim';
+/* 2026-12-24 이사장 지시(12-14): 세 단추(탭)로 바꿔 보던 것을 위에서 아래로 세 구역으로 다 펼친다. 맨 위는 차례 고리.
+   세 칸은 전에도 한 번에 그려 두었고, 자료(distLoad·pwStratLoad)는 화면에 들어올 때 navigate 가 부른다. */
 function rvTabLabel(){
-  const b = document.querySelector('.subtab[data-rv="plan"]'); if(!b) return;
-  b.textContent = '📅 우리 조합 20년 배분 계획' + (_MY_STRAT && _MY_STRAT.name ? ' · ' + _MY_STRAT.name : '');
+  const 이름 = '우리 조합 20년 배분 계획' + (_MY_STRAT && _MY_STRAT.name ? ' · ' + _MY_STRAT.name : '');
+  document.querySelectorAll('[data-rvlabel="plan"]').forEach(b => { b.textContent = 이름; });
 }
 function rvShow(k){
   if(!RV_TABS.some(t => t[0] === k)) k = 'sim';
   _RV_TAB = k;
-  document.querySelectorAll('.subtab[data-rv]').forEach(b => { const on = b.dataset.rv === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-  document.querySelectorAll('.rv-pane').forEach(el => { el.hidden = el.dataset.rv !== k; });
   if(k === 'plan'){ distLoad(); distStratRender(); }
   if(k === 'strat') pwMineRender();
-  const bar = document.querySelector('.subtabs[data-rvbar]');
-  if(bar && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({block:'start'});
+  secScroll(document.querySelector('.rv-pane[data-rv="' + k + '"]'));
 }
-/* 전략 상자·배분 계획 상자의 연결 — 같은 화면이면 단추만 바꾸고, 다른 화면이면 주소로 간다 */
+/* 전략 상자·배분 계획 상자의 연결 — 같은 화면이면 그 구역으로 굴리고, 다른 화면이면 주소로 간다 */
 function rvGo(k){
   if(document.querySelector('.rv-pane')){ rvShow(k); return false; }
   return true;
 }
 function memRevPlan(tab){
   _RV_TAB = tab || 'sim';
+  const 몸 = {sim: () => memRevenueBody(), strat: () => pwStrategyCard().replace('<div class="card mt-20">', '<div class="card">'), plan: () => memDistBody()};
   return `
     <div class="sec-head">
       <h1>💰 수익 시뮬레이션·배분 계획</h1>
       <p class="sec-desc">① 설비 조건으로 예상 수익을 어림하고, ② 남는 돈을 어디에 쓸지 배분 전략을 고른 뒤, ③ 그 전략으로 우리 조합 20년 배분 계획을 봅니다.
         <button class="btn btn-outline btn-sm" onclick="showGlossary()" style="margin-left:6px;">📖 용어 쉬운 말 풀이</button></p>
     </div>
-    <div class="subtabs" data-rvbar role="tablist">${RV_TABS.map(([k, n]) =>
-      `<button type="button" class="subtab ${k === _RV_TAB ? 'on' : ''}" data-rv="${k}" role="tab" aria-selected="${k === _RV_TAB}" onclick="rvShow('${k}')">${n}</button>`).join('')}</div>
-    <div class="rv-pane" data-rv="sim"${_RV_TAB === 'sim' ? '' : ' hidden'}>${memRevenueBody()}</div>
-    <div class="rv-pane" data-rv="strat"${_RV_TAB === 'strat' ? '' : ' hidden'}>${pwStrategyCard().replace('<div class="card mt-20">', '<div class="card">')}</div>
-    <div class="rv-pane" data-rv="plan"${_RV_TAB === 'plan' ? '' : ' hidden'} id="rvPanePlan">${memDistBody()}</div>`;
+    <nav class="sec-toc" data-rvbar aria-label="이 화면의 차례"><span class="sec-toc-h">차례</span><ol>${RV_TABS.map(([k, n]) =>
+      `<li><a href="javascript:void(0)" data-rv="${k}" data-rvlabel="${k}" onclick="rvShow('${k}');return false;">${n}</a></li>`).join('')}</ol></nav>
+    ${RV_TABS.map(([k, n], i) => `<section class="rv-pane sec-part" data-rv="${k}"><h2 class="sec-part-h serif"><span class="sec-part-no">${i + 1}</span><span data-rvlabel="${k}">${n}</span></h2><div${k === 'plan' ? ' id="rvPanePlan"' : ''}>${몸[k]()}</div></section>`).join('')}`;
 }
 function memRevenue(){ return memRevPlan('sim'); }
 function memRevenueBody(){
@@ -19734,14 +19753,24 @@ function acHead(){
       <p class="sec-desc">조합이 직접 장부를 쓰고(자기 기장), 신고 값을 만들어 대표가 승인한 뒤, 조합 담당자가 홈택스·위택스·4대보험 정보연계센터에 직접 로그인해 제출합니다. 사교원은 계산·기록 도구만 드리고 신고를 대신하지 않습니다.</p></div>
     <div class="ac-flow"><b>① 통장·세금계산서 올리기</b>→<b>② 분개 확인·계정 고치기</b>→<b>③ 신고 일로 보내기</b>→<b>④ 대표 승인</b>→<b>⑤ 담당자가 홈택스에서 직접 제출·접수번호 기록</b></div>`;
 }
+/* 2026-12-24 이사장 지시(12-14 「탭을 가로로 놓지 말고 아래로 순서대로」): 세 단추(탭) 대신 차례 고리 + 아래로 펼친 구역.
+   ① 장부 쓰기와 ③ 세무사에게 맡길 때는 #/mem/accounting 한 화면에 차례로 놓고, ② 신고하기는 화면 전체를 쓰는 서버 신고 도구(tax.html)라
+   그대로 #/mem/taxops 에서 연다(①과 ③ 사이에 그 화면으로 가는 구역을 둔다). */
+const AC_PARTS = [['book','장부 쓰기 · 통장 · 증빙'],['file','신고하기 (세금·4대보험)'],['agent','담당자 · 세무사에게 맡길 때(선택)']];
 function acTabs(cur){
-  return `<div class="subtabs">${[['book','📒 ① 장부 쓰기 · 통장 · 증빙'],['file','🗓️ ② 신고하기 (세금·4대보험)'],['agent','👤 담당자 · 세무사에게 맡길 때(선택)']]
-    .map(([k, n]) => `<button class="subtab ${k === cur ? 'on' : ''}" onclick="acGo('${k}')">${n}</button>`).join('')}</div>`;
+  return `<nav class="sec-toc" aria-label="이 화면의 차례"><span class="sec-toc-h">차례</span><ol>${AC_PARTS
+    .map(([k, n]) => `<li><a href="javascript:void(0)"${k === cur && cur === 'file' ? ' aria-current="page"' : ''} onclick="acGo('${k}');return false;">${n}${cur === 'file' ? (k === 'file' ? ' — 지금 화면' : ' — 장부 화면으로') : (k === 'file' ? ' — 신고 화면으로' : '')}</a></li>`).join('')}</ol></nav>`;
+}
+function acPart(k, html){
+  const i = AC_PARTS.findIndex(t => t[0] === k);
+  return `<section class="sec-part" id="ac-part-${k}"><h2 class="sec-part-h serif"><span class="sec-part-no">${i + 1}</span>${AC_PARTS[i][1]}</h2>${html}</section>`;
 }
 function acGo(k){
-  if(k !== 'file') _acTab = k;
-  const h = k === 'file' ? '#/mem/taxops' : '#/mem/accounting';
-  if(location.hash === h) refresh(); else location.hash = h;
+  if(k === 'file'){ if(location.hash === '#/mem/taxops') return; location.hash = '#/mem/taxops'; return; }
+  const el = document.getElementById('ac-part-' + k);
+  if(el){ secScroll(el); return; }
+  _acTab = k;                       // 다른 화면에서 왔으면 장부 화면을 연 뒤 navigate 가 그 구역으로 굴린다
+  location.hash = '#/mem/accounting';
 }
 function memAccounting(){
   const T = MOCK.tax, ym = _ymPrev();
@@ -19751,7 +19780,6 @@ function memAccounting(){
   const pkg = T.packages.find(p => p.ym === ym);
   const c = T.contacts;
   const contactRow = (k, label) => `<tr><td><strong>${label}</strong></td><td>${escapeHtml(c[k].name || '—')}</td><td>${escapeHtml(c[k].phone || '—')}</td><td>${escapeHtml(c[k].email || '—')}</td></tr>`;
-  const tab = _acTab === 'agent' ? 'agent' : 'book';
   const 장부 = `
     <div class="card mt-20">
       <div class="card-title"><h3 class="serif">🏦 통장 거래내역 — 원본 + 보조 시트</h3>
@@ -19870,7 +19898,9 @@ function memAccounting(){
     </div>
 
 `;
-  return acHead() + acTabs(tab) + (tab === 'agent' ? 맡김 : bookSectionHtml() + 장부) + `
+  const 신고 = `<div class="card"><p style="margin:0 0 10px;font-size:13.5px;">원천세·부가세·법인세와 직원 4대보험 신고는 화면 전체를 쓰는 신고 도구에서 기한 순서로 챙깁니다. 위 「1 장부 쓰기」에서 「📤 세금 신고 일로 보내기」를 누르면 장부 값이 그 화면으로 갑니다.</p>
+      <a class="btn btn-primary" href="#/mem/taxops">신고 화면 열기 →</a></div>`;
+  return acHead() + acTabs('book') + acPart('book', bookSectionHtml() + 장부) + acPart('file', 신고) + acPart('agent', 맡김) + `
     <div class="card mt-20">
       <div class="card-title"><h3 class="serif">🚫 이 화면이 하지 않는 것</h3></div>
       <ul style="padding-left:20px;color:var(--ink-soft);font-size:13.5px;margin:0;">
@@ -20703,6 +20733,15 @@ document.addEventListener('keydown', e => {
 </script>
 <!-- 11-27 이사장 지시: 아카데미의 「설치」 단추 기능을 공용 스크립트로 -->
 <script src="/pwa-install.js" defer data-before="#topActions" data-class="btn btn-outline btn-sm"></script>
-<script src="/hatsoja/demo-player.js?v=20261207r" defer></script>
+<script>
+/* 2026-12-24: 시연 재생기(demo-player.js, 21KB)는 강의 시연 때만 쓴다 — 주소에 ?player= 가 있거나 이 탭에서 이미 켠 때(sessionStorage hsj_player)만 불러온다.
+   켜고 끄는 판정(?player=<묶음 id> / ?player=off)은 재생기 안에 그대로 있다. 여기서는 받을지 말지만 정한다. */
+(function(){
+  var on = false;
+  try{ on = new URLSearchParams(location.search).has('player') || !!sessionStorage.getItem('hsj_player'); }catch(e){}
+  if(!on) return;
+  var s = document.createElement('script'); s.src = '/hatsoja/demo-player.js?v=20261207r'; s.async = false; document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
