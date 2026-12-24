@@ -14,7 +14,7 @@
 <style>
 /* 레이아웃: 위 머리띠 + 탭 + 본문 한 줄기(최대 1040px). 감시 기록은 청록, 문제 제기는 주황 갈색 */
 :root{
-  --bg:#f5f1e6; --surface:#ffffff; --ink:#17232a; --muted:#56646c; --faint:#87949a; --line:#d8dfdc; --line-soft:#e8edeb;
+  --bg:#f5f1e6; --surface:#ffffff; --ink:#17232a; --muted:#56646c; --faint:#5f6c72; --line:#d8dfdc; --line-soft:#e8edeb;
   --accent:#0f5c63; --accent-ink:#0b4a50; --accent-soft:#e0eeed;
   --signal:#b4561b; --signal-soft:#f7e8dc;
   --ok:#2f6b3a; --ok-soft:#e3f0e4; --warn:#8a6a10; --warn-soft:#f6efd6; --bad:#a53333; --bad-soft:#f6e0e0;
@@ -58,6 +58,15 @@ h3{font-size:17px;margin:18px 0 6px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:760px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}}
+/* 12-24 지시13: 휴대폰 — 탭 5개가 한 화면에 들게, 누르는 곳·입력 칸 44px, 보조 글 14px */
+@media (max-width:760px){
+  nav.tabs .wrap{padding-left:4px;padding-right:4px;gap:0}
+  nav.tabs a{flex:1 1 auto;text-align:center;padding:12px 4px;font-size:14px;letter-spacing:-.02em}
+  .btn,.btn.sm,input:not([type=checkbox]):not([type=radio]),select{min-height:44px}
+  button,input,select,textarea{font-size:16px}
+  header.top .who a{display:inline-flex;align-items:center;min-height:44px}
+  .small,.field small,footer,header.top .sub{font-size:14px}
+}
 .tile{background:var(--surface);border:1px solid var(--line-soft);border-radius:10px;padding:14px 16px;min-width:0}
 .tile .k{font-size:13px;color:var(--muted)}
 .tile .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}

@@ -39,6 +39,15 @@ nav.tabs a{padding:12px 14px;text-decoration:none;color:var(--ink-soft);font-wei
 nav.tabs a.on{color:var(--green-700);border-bottom-color:var(--green-600)}
 /* 11-27 전수개선 U-09: 휴대폰에서 탭이 화면 밖으로 잘리지 않게 탭 글씨·여백 줄이기(기본 규칙 뒤에 둠) */
 @media (max-width:480px){nav.tabs a{padding:11px 9px;font-size:14px;flex-shrink:0}}
+/* 12-24 지시13: 휴대폰 — 입력 칸·누르는 곳 44px, 입력 글자 16px, 탭 4개가 한 화면에 들게 */
+@media (max-width:760px){
+  body{font-size:16px}
+  input:not([type=checkbox]):not([type=radio]),select,.filters select,.filters input,.btn{min-height:44px}
+  input,select,textarea{font-size:16px}
+  header.top a{display:inline-flex;align-items:center;min-height:44px}
+  nav.tabs .in{padding:0 4px;gap:0}
+  nav.tabs a{flex:1 1 auto;text-align:center;padding:12px 4px;font-size:14px;letter-spacing:-.02em}
+}
 main{max-width:1080px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:16px;margin-bottom:14px}
 .lead{color:var(--ink-soft);font-size:13.5px;margin:0 0 12px}
