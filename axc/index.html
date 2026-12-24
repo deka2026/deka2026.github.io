@@ -37,14 +37,15 @@ h1{font-family:var(--serif);font-size:1.75rem;line-height:1.3;color:var(--g9);ma
 .lead{margin:0 0 16px;color:var(--ink2);max-width:60ch}
 .open{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 24px;padding:16px 18px;background:var(--g0);border:1px solid var(--g1);border-radius:var(--r)}
 .open p{margin:0;color:var(--ink2);flex:1 1 240px}
-.body{max-width:68ch}
+.body{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}.body>:not(.card):not(.tw){grid-column:1/-1;max-width:68ch}.body>.tw{grid-column:1/-1}.body>h2,.body>h3{margin:18px 0 0}.body>p,.body>ul,.body>ol{margin-bottom:0}
 .body h2{font-size:1.3rem;color:var(--g9);margin:28px 0 10px;line-height:1.4}
 .body h3{font-size:1.125rem;color:var(--g9);margin:0 0 6px;line-height:1.4}.body h4{font-size:1rem;margin:14px 0 4px;color:var(--ink2)}
 .body p{margin:0 0 10px}.body ul,.body ol{margin:0 0 10px;padding-left:1.3em}.body li{margin:3px 0}
 .body ul.steps{list-style:none;padding:0}.body small{font-size:.875rem;color:var(--ink2)}
-.body .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:0 0 14px}
+.body .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin:0;display:flex;flex-direction:column}
 .body .card>:last-child{margin-bottom:0}
 .body a{display:inline-block;padding:10px 0;margin:-10px 0}
+.body .card>p:last-child:has(>a:only-child){margin-top:auto;padding-top:6px}.body .card>p:last-child>a:only-child{display:inline-flex;align-items:center;min-height:var(--tap);margin:0;padding:0 18px;border:1px solid var(--g7);border-radius:999px;color:var(--g9);font-weight:600;text-decoration:none;background:#fff}.body .card>p:last-child>a:only-child:hover{background:var(--g0)}
 .tw{overflow-x:auto}.body table{border-collapse:collapse;width:100%;font-size:.9375rem;margin:0 0 10px}.body th,.body td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.body thead th{background:var(--g0)}
 .again{margin:28px 0 0}
 footer{margin:36px 0 0;padding:18px 0 40px;border-top:1px solid var(--line);font-size:.9rem;color:var(--mute);line-height:1.8}
