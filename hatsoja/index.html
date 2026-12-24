@@ -20733,6 +20733,15 @@ document.addEventListener('keydown', e => {
 </script>
 <!-- 11-27 이사장 지시: 아카데미의 「설치」 단추 기능을 공용 스크립트로 -->
 <script src="/pwa-install.js" defer data-before="#topActions" data-class="btn btn-outline btn-sm"></script>
-<script src="/hatsoja/demo-player.js?v=20261207r" defer></script>
+<script>
+/* 2026-12-24: 시연 재생기(demo-player.js, 21KB)는 강의 시연 때만 쓴다 — 주소에 ?player= 가 있거나 이 탭에서 이미 켠 때(sessionStorage hsj_player)만 불러온다.
+   켜고 끄는 판정(?player=<묶음 id> / ?player=off)은 재생기 안에 그대로 있다. 여기서는 받을지 말지만 정한다. */
+(function(){
+  var on = false;
+  try{ on = new URLSearchParams(location.search).has('player') || !!sessionStorage.getItem('hsj_player'); }catch(e){}
+  if(!on) return;
+  var s = document.createElement('script'); s.src = '/hatsoja/demo-player.js?v=20261207r'; s.async = false; document.body.appendChild(s);
+})();
+</script>
 </body>
 </html>
