@@ -14,12 +14,12 @@
 <style>
 /* 레이아웃: 위 머리띠 + 탭 + 본문 한 줄기(최대 1040px). 감시 기록은 청록, 문제 제기는 주황 갈색 */
 :root{
-  --bg:#f5f1e6; --surface:#ffffff; --ink:#17232a; --muted:#56646c; --faint:#5f6c72; --line:#d8dfdc; --line-soft:#e8edeb;
+  --bg:#f5f1e6; --surface:var(--sk-card,#ffffff); --ink:#17232a; --muted:#56646c; --faint:#5f6c72; --line:#d8dfdc; --line-soft:#e8edeb;
   --accent:#0f5c63; --accent-ink:#0b4a50; --accent-soft:#e0eeed;
   --signal:#b4561b; --signal-soft:#f7e8dc;
   --ok:#2f6b3a; --ok-soft:#e3f0e4; --warn:#8a6a10; --warn-soft:#f6efd6; --bad:#a53333; --bad-soft:#f6e0e0;
   --head:#0d2f33; --head-ink:#eaf3f2;
-  --font:"Pretendard Variable",Pretendard,"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+  --font:var(--sk-font,"Pretendard Variable",Pretendard,"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif); --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10171a; --surface:#172126; --ink:#e3ebe9; --muted:#9eadb2; --faint:#7a898f; --line:#2a373c; --line-soft:#212c31;

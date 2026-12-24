@@ -86,7 +86,8 @@ try{var _h=location.hash||'';if(localStorage.getItem('sk_in')==='1'&&!/^#\/(map|
 <meta name="apple-mobile-web-app-title" content="사교원 허브">
 <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
-  :root{--bg:#f5f1e6;--card:#fff;--ink:#1e2b1c;--ink2:#3d5238;--mute:#56684f;--g9:#0d3b2c;--g7:#2c5842;--g6:#4a6741;--g1:#dbe4d0;--g0:#edf2e5;--gold:#b47d14;--gold1:#f6eac9;--line:rgba(60,80,50,.2);--danger:#b03a3a;--r:14px;--font:'Pretendard Variable',Pretendard,-apple-system,sans-serif;--serif:Georgia,'Noto Serif KR',serif}
+  /* 12-24 공용 토큰: 서버가 싣는 sk-tokens.css 의 값을 쓰고, 없으면(로컬) 뒤의 기존값. 토큰과 값이 눈에 띄게 다른 것(--bg --ink2 --mute --g9 --g7 --gold --line --r --serif)은 그대로 둔다 */
+  :root{--bg:#f5f1e6;--card:var(--sk-card,#fff);--ink:var(--sk-ink,#1e2b1c);--ink2:#3d5238;--mute:#56684f;--g9:#0d3b2c;--g7:#2c5842;--g6:var(--sk-primary,#4a6741);--g1:var(--sk-primary-100,#dbe4d0);--g0:var(--sk-primary-50,#edf2e5);--gold:#b47d14;--gold1:var(--sk-gold-soft,#f6eac9);--line:rgba(60,80,50,.2);--danger:var(--sk-danger,#b03a3a);--r:14px;--font:var(--sk-font,'Pretendard Variable',Pretendard,-apple-system,sans-serif);--serif:Georgia,'Noto Serif KR',serif}
   /* 글자 크기 — html 의 font-size 를 100/112/125% 로 바꾸면(가+ 가−) rem 단위 글자가 함께 커진다 */
   html{font-size:calc(15px * var(--fs,1))}   /* 12-24: 가+ 가− 배율은 --fs 로만 건다. 기준 px 은 CSS(휴대폰 16px)가 정한다 */
   *{box-sizing:border-box}html,body{margin:0;padding:0}
@@ -123,7 +124,7 @@ try{var _h=location.hash||'';if(localStorage.getItem('sk_in')==='1'&&!/^#\/(map|
   .pv button.cur{background:var(--gold);color:#fff;border-color:var(--gold)}.pv .now{margin-left:auto;font-size:0.8rem}
   .pvnote{font-size:0.7667rem;color:var(--gold);padding:0 4px 4px}
   /* 11-04 화면 개편(개선안 13·M4·M5·M6, 알파 시안 docs/사이트AX개편/화면개편/시안) */
-  :root{--tap:44px;--tabH:0px;--skai-bottom:24px}
+  :root{--tap:var(--sk-tap,44px);--tabH:0px;--skai-bottom:24px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   .lockDrop{position:relative;margin:6px 0 8px;padding:12px 34px 12px 14px;border:1px solid #e0c070;background:#fff8e6;border-radius:10px;font-size:0.9333rem;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.08);white-space:normal}.lockDrop .lh{font-weight:700;margin-bottom:4px}.lockDrop .lw{font-size:0.8667rem;color:var(--ink2);margin-bottom:6px}.lockDrop p{margin:0 0 8px}.lockDrop .la{display:flex;gap:6px;flex-wrap:wrap}.lockDrop .lx{position:absolute;top:6px;right:6px;border:none;background:none;font-size:1rem;cursor:pointer;min-width:28px;min-height:28px}
