@@ -11,7 +11,7 @@
 <style>
 :root{
   --paper:#FAF8F2; --paper-soft:#F3EFE4; --card:#FFFFFF;
-  --ink:#1C2621; --ink-soft:#516156; --ink-faint:#8C9A90;
+  --ink:#1C2621; --ink-soft:#516156; --ink-faint:#56684f;
   --primary:#4A6741; --primary-dark:#375030; --primary-50:#EEF3EC; --primary-100:#D8E5D3;
   --gold:#D3A03A; --gold-soft:#F6EAC9; --gold-dark:#95630F;
   --line:#E2DFD2; --line-soft:#ECE9DD;
@@ -116,6 +116,22 @@ figure.shot figcaption{font-size:13px; color:var(--ink-soft); margin-top:6px}
 .news ul{margin:6px 0 0}
 footer.page-foot{margin-top:70px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-soft)}
 html{scroll-behavior:smooth}
+/* 2026-12-24 [지시13] 휴대폰 — 표를 카드 꼴로(옆으로 넘치지 않게), 본문 16px·보조 글 14px 이상, 누르는 곳 44px */
+@media(max-width:760px){
+  body{font-size:16px}
+  .toc{font-size:15px}
+  .toc a{padding:11px 8px}
+  .topbar .back{font-size:14px; padding:11px 14px}
+  .toc-label,.cover .kicker,.cover .meta,.eyebrow,ol.steps .why,.badge,.path,.cycle span,.cycle span i,figure.shot figcaption,footer.page-foot,.tip,.warn,table{font-size:14px}
+  table.tbl-cards{min-width:0}
+  table.tbl-cards thead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+  table.tbl-cards,table.tbl-cards tbody{display:block}
+  table.tbl-cards tr{display:block; padding:11px 14px; border-top:1px solid var(--line)}
+  table.tbl-cards tbody tr:first-child{border-top:0}
+  table.tbl-cards td{display:block; padding:2px 0; border:0; white-space:normal}
+  table.tbl-cards td:first-child{white-space:normal; font-weight:700; font-size:15px; margin-bottom:2px}
+  table.tbl-cards td+td::before{content:attr(data-label) " · "; font-weight:700; color:var(--ink-soft)}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -190,7 +206,7 @@ html{scroll-behavior:smooth}
       <li><b>AI 초안이 표로 보입니다</b> — 문서 생성 초안의 표·목록·서명란이 기호(｜, **) 없이 표와 번호 목록으로 나옵니다. 금액 칸은 오른쪽 정렬, 합계 줄은 굵게. → <a href="#mem-home">문서 생성</a></li>
       <li><b>상담창이 메뉴 위치를 알려 줍니다</b> — 「세금계산서 올리면 어디서 봐?」「무슨 기능이 있어?」처럼 물으면 메뉴 자리와 하는 일을 바로 답합니다. → <a href="#mem-home">상담</a></li>
       <li><b>업무 시작에 넣은 영수증도 지출결의로</b> — 영수증과 세금계산서를 함께 넣어도 서로 값을 덮지 않고 둘 다 지출결의에 들어갑니다. 자료마다 어느 메뉴에서 확인하는지 표로 정리했습니다. → <a href="#mem-home">자료 입력</a></li>
-      <li><b>첫 화면은 「업무 시작」</b> — 상담·자료 입력·문서 생성 세 창이 한 화면에 있습니다. → <a href="#mem-home">업무 시작</a></li>
+      <li><b>첫 화면은 「업무 시작」</b> — 왼쪽 「상담 · 자료」 창과 오른쪽 「할 수 있는 일」 목록, 두 창이 한 화면에 있습니다. → <a href="#mem-home">업무 시작</a></li>
       <li><b>「현황 대시보드」</b>는 볼 항목을 골라 봅니다. 「조합 기본 지표」는 원장에 저장한 조합원 수·설비용량을 먼저 보입니다.</li>
       <li><b>조합 원장(우리 조합 현황)</b>은 값을 고친 뒤 <b>「💾 저장」</b>을 눌러야 반영됩니다. 저장하지 않고 떠나면 물어봅니다. → <a href="#mem-state">현황</a></li>
       <li><b>지출결의는 단추 하나 「📥 자료 넣기」</b> — 영수증 사진·PDF·카드 사용내역을 넣으면 지출결의서를 자동으로 만들고 통장·카드와 대조합니다. → <a href="#mem-expenses">지출결의</a></li>
@@ -225,14 +241,14 @@ html{scroll-behavior:smooth}
   <h2>계정과 등급 — 계정 하나, 등급 다섯</h2>
   <figure class="shot"><img src="img/manual/accounts.jpg" alt="사교원 통합 계정 로그인 창" loading="lazy" width="900" height="605"><figcaption>사교원 통합 계정 로그인 창 — 계정 하나로 여러 사이트에 들어갑니다 (체험·예시 화면)</figcaption></figure>
   <p class="sec-intro">햇소자는 <b>사교원 통합 계정</b> 하나로 로그인합니다. 햇소자만 쓰는 계정은 따로 없습니다. 같은 계정이라도 <b>등급</b>에 따라 보이는 메뉴가 다릅니다.</p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>등급</th><th>누가 쓰나요</th><th>로그인하면 처음 열리는 화면</th></tr></thead>
     <tbody>
-      <tr><td>🏘 협동조합회원</td><td>마을협동조합의 조합원·실무자</td><td>업무 시작</td></tr>
-      <tr><td>🤝 연합회원</td><td>햇빛소득마을 연합회 사무국·임원</td><td>회원조합 지원 현황판</td></tr>
-      <tr><td>🧑‍💼 컨설턴트회원</td><td>햇빛소득마을 신청을 돕는 컨설턴트(조합이 승인한 조합만)</td><td>맡은 조합</td></tr>
-      <tr><td>🔐 관리자</td><td>사교원 운영진</td><td>관리자 대시보드</td></tr>
-      <tr><td>👋 손님</td><td>로그인하지 않은 방문자, 가입 신청 뒤 아직 승인 전인 분</td><td>홈</td></tr>
+      <tr><td data-label="등급">🏘 협동조합회원</td><td data-label="누가 쓰나요">마을협동조합의 조합원·실무자</td><td data-label="로그인하면 처음 열리는 화면">업무 시작</td></tr>
+      <tr><td data-label="등급">🤝 연합회원</td><td data-label="누가 쓰나요">햇빛소득마을 연합회 사무국·임원</td><td data-label="로그인하면 처음 열리는 화면">회원조합 지원 현황판</td></tr>
+      <tr><td data-label="등급">🧑‍💼 컨설턴트회원</td><td data-label="누가 쓰나요">햇빛소득마을 신청을 돕는 컨설턴트(조합이 승인한 조합만)</td><td data-label="로그인하면 처음 열리는 화면">맡은 조합</td></tr>
+      <tr><td data-label="등급">🔐 관리자</td><td data-label="누가 쓰나요">사교원 운영진</td><td data-label="로그인하면 처음 열리는 화면">관리자 대시보드</td></tr>
+      <tr><td data-label="등급">👋 손님</td><td data-label="누가 쓰나요">로그인하지 않은 방문자, 가입 신청 뒤 아직 승인 전인 분</td><td data-label="로그인하면 처음 열리는 화면">홈</td></tr>
     </tbody>
   </table></div>
   <ul>
@@ -312,18 +328,18 @@ html{scroll-behavior:smooth}
   <h2>공개 메뉴</h2>
   <figure class="shot"><img src="img/manual/pub.jpg" alt="공개 메뉴 「사업소개」 화면" loading="lazy" width="900" height="605"><figcaption>공개 메뉴 「사업소개」 화면 (체험·예시 화면)</figcaption></figure>
   <p class="sec-intro">로그인하지 않아도 왼쪽 사이드 메뉴의 <b>둘러보기 · 시작하기</b> 묶음을 씁니다.</p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>메뉴</th><th>무엇을 하는 곳인가요</th></tr></thead>
     <tbody>
-      <tr><td>🏠 홈</td><td>플랫폼 소개와 로그인·진단 바로가기</td></tr>
-      <tr><td>☀ 사업소개</td><td>햇빛소득마을 사업의 구조와 취지</td></tr>
-      <tr><td>🌾 사례</td><td>참여 마을들의 진행 사례</td></tr>
-      <tr><td>❓ FAQ</td><td>자주 묻는 질문과 답</td></tr>
-      <tr><td>🧭 신청·진단</td><td>자가진단, 간이 수익 계산, 신청서 초안 만들기 — 아래에서 자세히</td></tr>
-      <tr><td>📝 가입절차</td><td>신청부터 이용까지의 절차</td></tr>
-      <tr><td>💳 요금 안내</td><td>기본 이용료와 고르는 메뉴 — 정본은 <a href="#price">이용료</a> 절 참고</td></tr>
-      <tr><td>📞 상담신청</td><td>사업 참여·조합 설립 상담을 신청하는 양식 — 아래에서 자세히</td></tr>
-      <tr><td>🏛 시민자산육성지원센터</td><td>센터 업무포털로 가는 바깥 주소(따로 로그인, 새 창)</td></tr>
+      <tr><td data-label="메뉴">🏠 홈</td><td data-label="무엇을 하는 곳인가요">플랫폼 소개와 로그인·진단 바로가기</td></tr>
+      <tr><td data-label="메뉴">☀ 사업소개</td><td data-label="무엇을 하는 곳인가요">햇빛소득마을 사업의 구조와 취지</td></tr>
+      <tr><td data-label="메뉴">🌾 사례</td><td data-label="무엇을 하는 곳인가요">참여 마을들의 진행 사례</td></tr>
+      <tr><td data-label="메뉴">❓ FAQ</td><td data-label="무엇을 하는 곳인가요">자주 묻는 질문과 답</td></tr>
+      <tr><td data-label="메뉴">🧭 신청·진단</td><td data-label="무엇을 하는 곳인가요">자가진단, 간이 수익 계산, 신청서 초안 만들기 — 아래에서 자세히</td></tr>
+      <tr><td data-label="메뉴">📝 가입절차</td><td data-label="무엇을 하는 곳인가요">신청부터 이용까지의 절차</td></tr>
+      <tr><td data-label="메뉴">💳 요금 안내</td><td data-label="무엇을 하는 곳인가요">기본 이용료와 고르는 메뉴 — 정본은 <a href="#price">이용료</a> 절 참고</td></tr>
+      <tr><td data-label="메뉴">📞 상담신청</td><td data-label="무엇을 하는 곳인가요">사업 참여·조합 설립 상담을 신청하는 양식 — 아래에서 자세히</td></tr>
+      <tr><td data-label="메뉴">🏛 시민자산육성지원센터</td><td data-label="무엇을 하는 곳인가요">센터 업무포털로 가는 바깥 주소(따로 로그인, 새 창)</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -368,13 +384,13 @@ html{scroll-behavior:smooth}
   <div class="eyebrow">협동조합회원</div>
   <h2>메뉴 한눈에 보기</h2>
   <p class="sec-intro">협동조합회원으로 로그인하면 사이드바가 아래 순서로 나옵니다. 「깊이 보기」 세 묶음은 처음엔 접혀 있습니다.</p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-scroll">
     <thead><tr><th>묶음</th><th>메뉴</th><th>언제 쓰나요</th></tr></thead>
     <tbody>
       <tr><td rowspan="3">현황</td><td>📊 현황 대시보드</td><td>보고 싶은 항목을 골라 우리 조합 현황을 한 화면에</td></tr>
       <tr><td>📒 조합 원장(확정 값)</td><td>모든 화면이 읽는 우리 조합 기본값을 고치고 저장할 때</td></tr>
       <tr><td>✅ 할 일</td><td>현황과 법령·기한 규칙이 만든 할 일 목록</td></tr>
-      <tr><td>업무</td><td>🏠 업무 시작</td><td>상담·자료 입력·문서 생성 — 매일 여기서 시작</td></tr>
+      <tr><td>업무</td><td>🏠 업무 시작</td><td>상담·자료 넣기·할 수 있는 일(문서 만들기 포함) — 매일 여기서 시작</td></tr>
       <tr><td rowspan="5">조합 대장·업무</td><td>📆 업무 달력</td><td>월·분기·반기·연마다 할 일</td></tr>
       <tr><td>📑 계약서 대장</td><td>조합이 맺은 계약과 만기</td></tr>
       <tr><td>🗂 회의록 대장</td><td>총회·이사회·마을총회 회의록. 녹음으로 초안 만들기</td></tr>
@@ -417,10 +433,10 @@ html{scroll-behavior:smooth}
 <section id="mem-home">
   <div class="eyebrow">협동조합회원 — 업무</div>
   <h2>업무 시작 — 묻고, 넣고, 만든다</h2>
-  <figure class="shot"><img src="img/manual/mem-overview.jpg" alt="「업무 시작」 화면 — 상담·자료 입력·문서 생성 세 창" loading="lazy" width="900" height="605"><figcaption>「업무 시작」 화면 — 상담·자료 입력·문서 생성 세 창 (체험·예시 화면)</figcaption></figure>
+  <figure class="shot"><img src="img/manual/mem-overview.jpg" alt="「업무 시작」 화면 — 왼쪽 「상담 · 자료」 창, 오른쪽 「할 수 있는 일」 목록" loading="lazy" width="900" height="605"><figcaption>「업무 시작」 화면 — 왼쪽 「상담 · 자료」 창, 오른쪽 「할 수 있는 일」 목록 (체험·예시 화면)</figcaption></figure>
   <p class="path">사이드바 <b>업무 → 🏠 업무 시작</b> (로그인하면 처음 열리는 화면)</p>
-  <p class="sec-intro">한 화면에 세 창이 있습니다. 조합 현황은 「📊 현황 대시보드」에서 봅니다.</p>
-  <h3><span class="mico">💬</span>상담</h3>
+  <p class="sec-intro">한 화면에 두 창이 있습니다 — 왼쪽은 묻고 자료를 넣는 <b>「💬 상담 · 자료」</b> 창, 오른쪽은 <b>「📋 할 수 있는 일」</b> 목록입니다. 오른쪽 목록의 이름을 누르면 물어볼 말이 왼쪽 상담창 입력 칸에 들어갑니다. 조합 현황은 「📊 현황 대시보드」에서 봅니다.</p>
+  <h3><span class="mico">💬</span>상담 (왼쪽 「상담 · 자료」 창)</h3>
   <ul>
     <li>조합 운영·회계·총회·발전사업 무엇이든 적고 <b>[보내기]</b>(또는 Enter)를 누릅니다.</li>
     <li><b>🎙️</b> 단추를 누르고 말한 뒤 다시 누르면, 받아쓴 글이 입력 칸에 들어갑니다. 녹음은 저장하지 않습니다.</li>
@@ -428,28 +444,34 @@ html{scroll-behavior:smooth}
     <li><b>「○○은 어느 메뉴에서 봐요?」「햇소자에 무슨 기능이 있어?」</b>처럼 화면·메뉴를 물으면 메뉴 자리(■ 묶음 → 메뉴)와 하는 일을 바로 답합니다. 이 답은 AI 엔진을 부르지 않고 정해 둔 메뉴 안내로 나오며, 답 아래에 「화면 메뉴 안내 · 정해 둔 답」과 기준일이 붙습니다.</li>
     <li>「우리 조합 ○○은 얼마야?」처럼 우리 조합 값을 물으면 원장·서류 보관함의 자료로 답합니다.</li>
   </ul>
-  <h3><span class="mico">📥</span>자료 입력</h3>
+  <h3><span class="mico">📥</span>자료 넣기 (같은 상담창에서)</h3>
   <ul>
-    <li>파일을 끌어다 놓거나 눌러서 고릅니다. 통장 거래내역·조합원 명부·회의록·정관·세금계산서·영수증·한전 정산명세·발전량 등을 받습니다.</li>
+    <li>자료를 넣는 칸이 따로 있지 않고 상담창에서 넣습니다 — 입력 칸 왼쪽의 <b>📎</b>(파일 올리기)·<b>📁</b>(내 PC 폴더에서 가져오기, 크롬·엣지)를 누르거나, 파일을 상담창 안에 끌어다 놓습니다. 통장 거래내역·조합원 명부·회의록·정관·세금계산서·영수증·한전 정산명세·발전량 등을 받습니다.</li>
     <li>올리면 <b>자료함</b>에서 어떤 자료인지 알아보고 값을 읽어 <b>제안</b>합니다. 눈으로 보고 <b>확정</b>해야 장부·원장에 들어갑니다.</li>
     <li>회의록·세금계산서·영수증은 <b>「📒 대장에 넣기」</b>를 누르면 창이 뜹니다. 창에서 <b>「저장」</b>까지 눌러야 대장에 들어갑니다(창을 닫으면 들어가지 않습니다).</li>
   </ul>
   <p><b>자료마다 들어가는 곳 · 확인하는 메뉴</b></p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>넣은 자료</th><th>읽는 것</th><th>들어가는 곳</th><th>확인하는 메뉴</th></tr></thead>
     <tbody>
-      <tr><td>통장 거래내역(CSV)</td><td>거래 건수·입금·출금</td><td>장부(분개), 결산 보고서 매출·비용 칸, 지출결의 대조</td><td>🧾 회계·세무 자진신고 「① 장부 쓰기」 · 📁 월마감·보고서</td></tr>
-      <tr><td>한전 전력거래 명세(CSV)</td><td>달마다 전력량·정산금</td><td>발전·정산 실적</td><td>⚡ 발전·정산·배당 「📈 올린 자료로 본 실제 발전·정산」</td></tr>
-      <tr><td>조합원 명부(CSV)</td><td>인원·출자금</td><td>조합원 명부, 원장 조합원 수</td><td>👥 조합원 관리 · 📒 조합 원장</td></tr>
-      <tr><td>정관(PDF)</td><td>조합 이름·설립일·출자 1좌·배당 규정</td><td>「확정」하면 조합 원장</td><td>📒 조합 원장(확정 값)</td></tr>
-      <tr><td>회의록(PDF)</td><td>개최일·안건·의결·출석</td><td>「📒 대장에 넣기」 → 「저장」</td><td>🗂 회의록 대장</td></tr>
-      <tr><td>세금계산서·영수증(PDF·사진)</td><td>거래일·거래처·공급가액·세액·합계</td><td>「📒 대장에 넣기」 → 「저장」</td><td>🧾 지출결의</td></tr>
+      <tr><td data-label="넣은 자료">통장 거래내역(CSV)</td><td data-label="읽는 것">거래 건수·입금·출금</td><td data-label="들어가는 곳">장부(분개), 결산 보고서 매출·비용 칸, 지출결의 대조</td><td data-label="확인하는 메뉴">🧾 회계·세무 자진신고 「① 장부 쓰기」 · 📁 월마감·보고서</td></tr>
+      <tr><td data-label="넣은 자료">한전 전력거래 명세(CSV)</td><td data-label="읽는 것">달마다 전력량·정산금</td><td data-label="들어가는 곳">발전·정산 실적</td><td data-label="확인하는 메뉴">⚡ 발전·정산·배당 「📈 올린 자료로 본 실제 발전·정산」</td></tr>
+      <tr><td data-label="넣은 자료">조합원 명부(CSV)</td><td data-label="읽는 것">인원·출자금</td><td data-label="들어가는 곳">조합원 명부, 원장 조합원 수</td><td data-label="확인하는 메뉴">👥 조합원 관리 · 📒 조합 원장</td></tr>
+      <tr><td data-label="넣은 자료">정관(PDF)</td><td data-label="읽는 것">조합 이름·설립일·출자 1좌·배당 규정</td><td data-label="들어가는 곳">「확정」하면 조합 원장</td><td data-label="확인하는 메뉴">📒 조합 원장(확정 값)</td></tr>
+      <tr><td data-label="넣은 자료">회의록(PDF)</td><td data-label="읽는 것">개최일·안건·의결·출석</td><td data-label="들어가는 곳">「📒 대장에 넣기」 → 「저장」</td><td data-label="확인하는 메뉴">🗂 회의록 대장</td></tr>
+      <tr><td data-label="넣은 자료">세금계산서·영수증(PDF·사진)</td><td data-label="읽는 것">거래일·거래처·공급가액·세액·합계</td><td data-label="들어가는 곳">「📒 대장에 넣기」 → 「저장」</td><td data-label="확인하는 메뉴">🧾 지출결의</td></tr>
     </tbody>
   </table></div>
   <p class="sec-intro">메뉴 자리: 📒 조합 원장은 「현황」, 🗂 회의록 대장·🧾 지출결의는 「조합 대장·업무」, 나머지는 「깊이 보기 · 운영관리」 묶음에 있습니다.</p>
-  <h3><span class="mico">📝</span>문서 생성</h3>
+  <h3><span class="mico">📋</span>할 수 있는 일 (오른쪽 목록)</h3>
   <ul>
-    <li>만들 문서 단추를 누릅니다 — 결산 보고서·정기총회 회의록·이사회 회의록·사업계획서·자금수지계획서·조합 정관·창립총회 회의록·차입 의결 총회 의사록·분양 계약서·발전사업 허가 신청서·신협 여신 신청서·자부담 조달계획서(12종).</li>
+    <li>묶음으로 나뉘어 있습니다 — 📊 우리 자료 보기 · 📒 대장·업무에 넣기 · 📝 문서 만들기 · ⚖️ 법령·서류·진단 · 🧭 화면 열기. 등급에 따라 보이는 묶음과 항목이 다릅니다(연합회원에게는 🤝 연합회 사무 묶음이 보입니다). 맨 위 「찾기」 칸에 낱말을 적으면 항목을 골라 보여 줍니다.</li>
+    <li><b>이름</b>을 누르면 그 일을 시키는 말이 상담창 입력 칸에 들어갑니다. 고쳐 쓴 뒤 <b>[보내기]</b>를 누릅니다. <b>📋</b>는 그 말을 복사하고, <b>→</b>는 그 화면으로 바로 갑니다.</li>
+    <li>계약서·회의록·지출결의는 대장에 바로 적히지 않고 <b>결재 문서</b>로 올라갑니다. 결재가 끝나야 대장에 들어갑니다.</li>
+  </ul>
+  <h3><span class="mico">📝</span>문서 만들기 (「할 수 있는 일」의 한 묶음)</h3>
+  <ul>
+    <li>「📝 문서 만들기」 묶음에서 만들 문서 이름을 누릅니다 — 결산 보고서·잉여금 처분 제안서·정기총회 회의록·이사회 회의록·사업계획서·자금수지계획서·조합 정관·창립총회 회의록·차입 의결 총회 의사록·분양 계약서·발전사업 허가 신청서·신협 여신 신청서·자부담 조달계획서(13종). 이름 옆 <b>✎</b>를 누르면 칸을 채우는 폼으로 만듭니다.</li>
     <li>우리 조합 원장의 확정 값을 채워 초안을 만듭니다. 「생성한 문서 →」에서 다시 엽니다.</li>
     <li>초안은 <b>표 형태</b>로 보입니다 — 금액 표는 머리행 음영·금액 오른쪽 정렬·합계 줄 굵게, 회의록 서명란은 [구분·성명·서명] 표, 잉여금 처분 같은 항목 목록은 [항목·금액·비고] 표로 나옵니다. 작성 중에도 같은 모양으로 채워집니다.</li>
     <li>초안이 길면 끝부분부터 저절로 한 번 더 이어 씁니다. 그래도 잘렸으면 끝에 ⚠ 안내가 붙으니 「다시 생성」을 누르거나 빠진 부분을 직접 채웁니다.</li>
@@ -524,7 +546,7 @@ html{scroll-behavior:smooth}
     <li>자료 없이 적으려면 안내 글의 <b>「자료 없이 직접 쓰기」</b>, 대조를 다시 돌리려면 <b>「대조 다시 하기」</b>를 누릅니다.</li>
     <li>위쪽 <b>계정별 합계</b> 표는 거래처가 여러 곳이어도 계정(무슨 일에 쓴 돈인가)으로 합쳐 보여 줍니다.</li>
     <li>통장 내역은 「회계·세무 자진신고 → ① 장부 쓰기」에서 올립니다.</li>
-    <li>「🏠 업무 시작」의 📥 자료 입력에 넣은 영수증·세금계산서도 「📒 대장에 넣기」 → 「저장」하면 여기에 한 줄씩 들어갑니다. 두 자료를 함께 넣어도 값이 섞이지 않습니다.</li>
+    <li>「🏠 업무 시작」 상담창에 넣은 영수증·세금계산서도 「📒 대장에 넣기」 → 「저장」하면 여기에 한 줄씩 들어갑니다. 두 자료를 함께 넣어도 값이 섞이지 않습니다.</li>
   </ul>
   <div class="warn"><b>⚠️ 증빙을 챙기세요</b> 건당 3만원(부가세 포함)을 넘는 지출을 세금계산서·카드전표·현금영수증 없이 처리하면 가산세가 붙을 수 있습니다. 현금으로 낸 돈은 현금영수증이 있어야 대조 완료가 됩니다.</div>
 </section>
@@ -582,21 +604,21 @@ html{scroll-behavior:smooth}
   <h2>💰 수익 시뮬레이션·배분 계획</h2>
   <p class="path">사이드바 <b>깊이 보기 · 운영관리 → 💰 수익 시뮬레이션·배분 계획</b></p>
   <p class="sec-intro">한 화면 위쪽의 <b>단추 셋</b>으로 오갑니다. 단추를 바꿔도 넣던 값은 남습니다.</p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>단추</th><th>무엇을 하나요</th></tr></thead>
     <tbody>
-      <tr><td>🔮 수익 시뮬레이션</td><td>설비 규모·발전 조건을 넣어 예상 매출·배당·상환을 어림합니다(사업 전).</td></tr>
-      <tr><td>🧭 배분 전략 선택</td><td>남는 돈을 어디에 쓸지 전략을 고릅니다.</td></tr>
-      <tr><td>📅 우리 조합 20년 배분 계획</td><td>고른 전략으로 발전수익을 순위대로 나눠 20년을 버티는지 봅니다. 실적이 쌓이면 실제 발전수익으로 계산합니다.</td></tr>
+      <tr><td data-label="단추">🔮 수익 시뮬레이션</td><td data-label="무엇을 하나요">설비 규모·발전 조건을 넣어 예상 매출·배당·상환을 어림합니다(사업 전).</td></tr>
+      <tr><td data-label="단추">🧭 배분 전략 선택</td><td data-label="무엇을 하나요">남는 돈을 어디에 쓸지 전략을 고릅니다.</td></tr>
+      <tr><td data-label="단추">📅 우리 조합 20년 배분 계획</td><td data-label="무엇을 하나요">고른 전략으로 발전수익을 순위대로 나눠 20년을 버티는지 봅니다. 실적이 쌓이면 실제 발전수익으로 계산합니다.</td></tr>
     </tbody>
   </table></div>
   <h3>배분 전략의 입력 칸 — 비워 두면 이렇게 계산합니다</h3>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>칸</th><th>비워 두면</th></tr></thead>
     <tbody>
-      <tr><td>운영비</td><td>매출의 14%로 어림합니다.</td></tr>
-      <tr><td>법인세 등</td><td>법정 세율로 어림합니다 — 과세표준 어림(매출−운영비−원리금) 2억 이하 10%·넘는 부분 20%에 지방소득세(법인세의 10%)를 더합니다. 결산서의 법인세비용을 넣으면 그 값을 씁니다.</td></tr>
-      <tr><td>법정적립금</td><td>세후 잉여의 10%(일반 협동조합 최저, 협동조합 기본법 제50조)로 계산합니다. <b>사회적협동조합은 30% 이상</b>(제97조)이니 직접 넣으세요.</td></tr>
+      <tr><td data-label="칸">운영비</td><td data-label="비워 두면">매출의 14%로 어림합니다.</td></tr>
+      <tr><td data-label="칸">법인세 등</td><td data-label="비워 두면">법정 세율로 어림합니다 — 과세표준 어림(매출−운영비−원리금) 2억 이하 10%·넘는 부분 20%에 지방소득세(법인세의 10%)를 더합니다. 결산서의 법인세비용을 넣으면 그 값을 씁니다.</td></tr>
+      <tr><td data-label="칸">법정적립금</td><td data-label="비워 두면">세후 잉여의 10%(일반 협동조합 최저, 협동조합 기본법 제50조)로 계산합니다. <b>사회적협동조합은 30% 이상</b>(제97조)이니 직접 넣으세요.</td></tr>
     </tbody>
   </table></div>
   <div class="tip"><b>💡 고정 비율은 없습니다</b> 배분은 위에서부터 채우고 남는 것만 아래로 갑니다(원리금 → 운영관리비 → 공동사업 → 배당). 조합마다 융자 조건이 달라 같은 비율을 쓰지 않습니다. 순위는 총회 의결로 정하고, 이체는 사람이 합니다. 값은 어림이고, 실제 세액은 세무조정 뒤 달라집니다.</div>
@@ -616,12 +638,12 @@ html{scroll-behavior:smooth}
 
   <h3><span class="mico">🧾</span>회계·세무 자진신고</h3>
   <p>조합이 직접 장부를 쓰고(자기 기장) 신고 값을 만들어, 대표가 승인한 뒤 조합 담당자가 홈택스·위택스·4대보험 정보연계센터에 직접 제출합니다. <b>사교원은 계산·기록 도구만 드리고 신고를 대신하지 않습니다.</b></p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>단추</th><th>하는 일</th></tr></thead>
     <tbody>
-      <tr><td>📒 ① 장부 쓰기 · 통장 · 증빙</td><td>은행 CSV를 그대로 올립니다(적요는 잠겨 못 고침). 거래처는 추천 뒤 사람이 확정, 현금 인출은 사유 필수. 증빙 보관함은 5년 보존.</td></tr>
-      <tr><td>🗓️ ② 신고하기 (세금·4대보험)</td><td>원천세·부가세·법인세와 직원 4대보험 신고를 기한 순서로 챙깁니다. ①에서 「📤 세금 신고 일로 보내기」를 누르면 장부 값이 넘어옵니다.</td></tr>
-      <tr><td>👤 담당자 · 세무사에게 맡길 때(선택)</td><td>세무 담당자·연락처를 적고, 세무사에게 맡기는 조합은 여기서 자료를 묶어 보냅니다.</td></tr>
+      <tr><td data-label="단추">📒 ① 장부 쓰기 · 통장 · 증빙</td><td data-label="하는 일">은행 CSV를 그대로 올립니다(적요는 잠겨 못 고침). 거래처는 추천 뒤 사람이 확정, 현금 인출은 사유 필수. 증빙 보관함은 5년 보존.</td></tr>
+      <tr><td data-label="단추">🗓️ ② 신고하기 (세금·4대보험)</td><td data-label="하는 일">원천세·부가세·법인세와 직원 4대보험 신고를 기한 순서로 챙깁니다. ①에서 「📤 세금 신고 일로 보내기」를 누르면 장부 값이 넘어옵니다.</td></tr>
+      <tr><td data-label="단추">👤 담당자 · 세무사에게 맡길 때(선택)</td><td data-label="하는 일">세무 담당자·연락처를 적고, 세무사에게 맡기는 조합은 여기서 자료를 묶어 보냅니다.</td></tr>
     </tbody>
   </table></div>
 
@@ -721,12 +743,12 @@ html{scroll-behavior:smooth}
   <div class="eyebrow">연합회원</div>
   <h2>연합회원 메뉴</h2>
   <p class="sec-intro">연합회 메뉴는 두 갈래입니다. <b>회원조합을 돕는 일</b>과 <b>연합회 자신의 살림</b>을 나눠, 회원 돈과 연합회 돈이 한 화면에 섞이지 않게 했습니다.</p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>묶음</th><th>메뉴</th></tr></thead>
     <tbody>
-      <tr><td>① 협동조합 회원 지원업무</td><td>🤝 회원조합 지원 현황판 · 📮 지원요청 처리 · 🏘 조합·마을 현황(보기만) · 🏆 공모·심사 지원 · 📄 서류 검토 대행 · ⚖️ 법령·인허가 안내 · 📝 문서 작성 지원 · 📈 세무 파일럿 KPI · 🗓️ 회원조합 신고 현황 · 📚 공지·자료 배포 · 🏛 시민자산육성지원센터</td></tr>
-      <tr><td>② 연합회 자체 사무</td><td>🏢 사무국 운영(총회·이사회) · 💳 회비 부과·수납 · 🧺 공동사업 · 📒 연합회 회계·결산 · 📊 재무제표·컨설팅</td></tr>
-      <tr><td>소통</td><td>🗺 전남 발전 현황 · 💬 AI 상담 · 🎬 활동 영상 만들기 · 👤 내 페이지</td></tr>
+      <tr><td data-label="묶음">① 협동조합 회원 지원업무</td><td data-label="메뉴">🤝 회원조합 지원 현황판 · 📮 지원요청 처리 · 🏘 조합·마을 현황(보기만) · 🏆 공모·심사 지원 · 📄 서류 검토 대행 · ⚖️ 법령·인허가 안내 · 📝 문서 작성 지원 · 📈 세무 파일럿 KPI · 🗓️ 회원조합 신고 현황 · 📚 공지·자료 배포 · 🏛 시민자산육성지원센터</td></tr>
+      <tr><td data-label="묶음">② 연합회 자체 사무</td><td data-label="메뉴">🏢 사무국 운영(총회·이사회) · 💳 회비 부과·수납 · 🧺 공동사업 · 📒 연합회 회계·결산 · 📊 재무제표·컨설팅</td></tr>
+      <tr><td data-label="묶음">소통</td><td data-label="메뉴">🗺 전남 발전 현황 · 💬 AI 상담 · 🎬 활동 영상 만들기 · 👤 내 페이지</td></tr>
     </tbody>
   </table></div>
   <ul>
@@ -742,13 +764,13 @@ html{scroll-behavior:smooth}
   <h2>관리자 화면 한눈에 보기</h2>
   <figure class="shot"><img src="img/manual/adm-overview.jpg" alt="관리자 대시보드" loading="lazy" width="900" height="605"><figcaption>관리자 대시보드 — 처리 대기 회원·미처리 문의를 한눈에 (체험·예시 화면)</figcaption></figure>
   <p class="sec-intro">관리자로 로그인하면 관리자 사이드바가 나옵니다.</p>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>묶음</th><th>메뉴</th></tr></thead>
     <tbody>
-      <tr><td>플랫폼 관리</td><td>📊 통계 대시보드 · 🏆 공모·심사 관리 · 🏘 조합·마을 관리 · 👤 회원 관리 · 📈 세무 파일럿 KPI · 🧾 컨설팅 보고서·회원 재무 · 🎬 영상 작업 현황 · 🏛 시민자산육성지원센터</td></tr>
-      <tr><td>소통·콘텐츠</td><td>📮 문의 처리 · 📢 콘텐츠 관리 · 📋 시스템 로그</td></tr>
-      <tr><td>연합회 업무</td><td>🤝 연합회 현황판 · 🗺 전남 발전 현황 · 📚 공지·자료실 · 💬 AI 상담 · 🎬 활동 영상 만들기</td></tr>
-      <tr><td>실험실</td><td>🧪 상담 체인 실험실(관리자가 먼저 써 보는 시험판)</td></tr>
+      <tr><td data-label="묶음">플랫폼 관리</td><td data-label="메뉴">📊 통계 대시보드 · 🏆 공모·심사 관리 · 🏘 조합·마을 관리 · 👤 회원 관리 · 📈 세무 파일럿 KPI · 🧾 컨설팅 보고서·회원 재무 · 🎬 영상 작업 현황 · 🏛 시민자산육성지원센터</td></tr>
+      <tr><td data-label="묶음">소통·콘텐츠</td><td data-label="메뉴">📮 문의 처리 · 📢 콘텐츠 관리 · 📋 시스템 로그</td></tr>
+      <tr><td data-label="묶음">연합회 업무</td><td data-label="메뉴">🤝 연합회 현황판 · 🗺 전남 발전 현황 · 📚 공지·자료실 · 💬 AI 상담 · 🎬 활동 영상 만들기</td></tr>
+      <tr><td data-label="묶음">실험실</td><td data-label="메뉴">🧪 상담 체인 실험실(관리자가 먼저 써 보는 시험판)</td></tr>
     </tbody>
   </table></div>
   <div class="tip"><b>💡 등급별 화면 미리보기</b> 사이드바 아래 「등급별 화면 미리보기」에서 협동조합회원·연합회·손님 화면을 관리자 계정 그대로 볼 수 있습니다. 미리보기 중에는 화면 위 띠의 <b>[관리자로 돌아가기]</b>로 다시 로그인하지 않고 돌아옵니다.</div>
@@ -815,15 +837,15 @@ html{scroll-behavior:smooth}
     <li><b>상업발전 전에는 무료</b>입니다. 협동조합은 상업운전을 시작한 다음 달부터 요금을 냅니다.</li>
     <li>요금은 <b>월 단위</b>이고 아래 값은 부가세 별도입니다. 1년치를 한 번에 내면 10개월 값입니다.</li>
   </ul>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>구분</th><th>기본 월 이용료(부가세 별도)</th><th>부가세 포함</th></tr></thead>
     <tbody>
-      <tr><td>협동조합회원</td><td style="text-align:right;">20,000원</td><td style="text-align:right;">22,000원</td></tr>
-      <tr><td>연합회원 — 단위조합 5곳 이내</td><td style="text-align:right;">45,000원</td><td style="text-align:right;">49,500원</td></tr>
-      <tr><td>연합회원 — 단위조합 10곳 이내</td><td style="text-align:right;">90,000원</td><td style="text-align:right;">99,000원</td></tr>
-      <tr><td>연합회원 — 단위조합 20곳 이내</td><td style="text-align:right;">135,000원</td><td style="text-align:right;">148,500원</td></tr>
-      <tr><td>컨설턴트회원(맡은 조합 수와 관계없이)</td><td style="text-align:right;">25,000원</td><td style="text-align:right;">27,500원</td></tr>
-      <tr><td>컨설턴트회원 + 내 AI 연결(20% 할인)</td><td style="text-align:right;">20,000원</td><td style="text-align:right;">22,000원</td></tr>
+      <tr><td data-label="구분">협동조합회원</td><td data-label="기본 월 이용료(부가세 별도)" style="text-align:right;">20,000원</td><td data-label="부가세 포함" style="text-align:right;">22,000원</td></tr>
+      <tr><td data-label="구분">연합회원 — 단위조합 5곳 이내</td><td data-label="기본 월 이용료(부가세 별도)" style="text-align:right;">45,000원</td><td data-label="부가세 포함" style="text-align:right;">49,500원</td></tr>
+      <tr><td data-label="구분">연합회원 — 단위조합 10곳 이내</td><td data-label="기본 월 이용료(부가세 별도)" style="text-align:right;">90,000원</td><td data-label="부가세 포함" style="text-align:right;">99,000원</td></tr>
+      <tr><td data-label="구분">연합회원 — 단위조합 20곳 이내</td><td data-label="기본 월 이용료(부가세 별도)" style="text-align:right;">135,000원</td><td data-label="부가세 포함" style="text-align:right;">148,500원</td></tr>
+      <tr><td data-label="구분">컨설턴트회원(맡은 조합 수와 관계없이)</td><td data-label="기본 월 이용료(부가세 별도)" style="text-align:right;">25,000원</td><td data-label="부가세 포함" style="text-align:right;">27,500원</td></tr>
+      <tr><td data-label="구분">컨설턴트회원 + 내 AI 연결(20% 할인)</td><td data-label="기본 월 이용료(부가세 별도)" style="text-align:right;">20,000원</td><td data-label="부가세 포함" style="text-align:right;">22,000원</td></tr>
     </tbody>
   </table></div>
   <p><b>AI 상담·법령 안내, 문서 자동 생성, 서류 AI 검토</b>(협동조합은 세금·4대보험 신고까지)는 기본 이용료에 들어 있습니다. 추가요금은 <b>🎬 활동 영상 만들기</b> 하나이고, 관리하는 조합 수로 정해집니다: 5곳 이내 월 10,000원 · 10곳 이내 20,000원 · 20곳 이내 30,000원(부가세 별도). 협동조합은 1곳이라 10,000원입니다.</p>
@@ -834,13 +856,13 @@ html{scroll-behavior:smooth}
   <div class="eyebrow">부록</div>
   <h2>체험 모드와 실데이터 모드</h2>
   <figure class="shot"><img src="img/manual/modes.jpg" alt="체험 모드 화면 — 위쪽 노란 띠" loading="lazy" width="900" height="605"><figcaption>체험 모드 화면 — 위쪽 노란 띠에 「체험 모드(입력 내용 저장 안 됨)」가 보입니다 (체험·예시 화면)</figcaption></figure>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>구분</th><th>체험 모드</th><th>실데이터 모드</th></tr></thead>
     <tbody>
-      <tr><td>들어가는 방법</td><td>로그인 창의 등급별 체험 단추</td><td>통합 계정으로 로그인</td></tr>
-      <tr><td>보이는 자료</td><td>예시 마을·예시 문서</td><td>우리 조합 자료</td></tr>
-      <tr><td>저장</td><td>서버에 저장되지 않음</td><td>조합 자료 서버에 저장</td></tr>
-      <tr><td>못 하는 것</td><td>회의 녹음으로 회의록 만들기, AI 연결 열쇠 만들기</td><td>—</td></tr>
+      <tr><td data-label="구분">들어가는 방법</td><td data-label="체험 모드">로그인 창의 등급별 체험 단추</td><td data-label="실데이터 모드">통합 계정으로 로그인</td></tr>
+      <tr><td data-label="구분">보이는 자료</td><td data-label="체험 모드">예시 마을·예시 문서</td><td data-label="실데이터 모드">우리 조합 자료</td></tr>
+      <tr><td data-label="구분">저장</td><td data-label="체험 모드">서버에 저장되지 않음</td><td data-label="실데이터 모드">조합 자료 서버에 저장</td></tr>
+      <tr><td data-label="구분">못 하는 것</td><td data-label="체험 모드">회의 녹음으로 회의록 만들기, AI 연결 열쇠 만들기</td><td data-label="실데이터 모드">—</td></tr>
     </tbody>
   </table></div>
   <p>아직 소속 마을이 배정되지 않았으면 현황 대시보드 위에 안내가 뜨고 예시 수치가 보입니다. 관리자가 마을을 배정하면 우리 마을 값으로 바뀝니다.</p>
@@ -865,19 +887,19 @@ html{scroll-behavior:smooth}
   <div class="eyebrow">부록</div>
   <h2>문제 해결 — 이런 안내가 나올 때</h2>
   <figure class="shot"><img src="img/manual/trouble.jpg" alt="「FAQ」 화면" loading="lazy" width="900" height="605"><figcaption>「FAQ」 화면 — 자주 묻는 질문 (체험·예시 화면)</figcaption></figure>
-  <div class="tblwrap"><table>
+  <div class="tblwrap"><table class="tbl-cards">
     <thead><tr><th>화면의 안내</th><th>원인과 해결</th></tr></thead>
     <tbody>
-      <tr><td>「아이디 또는 비밀번호가 올바르지 않습니다.」</td><td>입력을 다시 확인하세요. 한/영 전환과 대소문자도 보세요.</td></tr>
-      <tr><td>「가입 승인 대기 중」</td><td>아직 승인 전입니다. 영업일 1~2일 안에 승인됩니다.</td></tr>
-      <tr><td>「로그인 시도가 잠시 제한되었습니다.」</td><td>여러 번 틀려 잠시 잠겼습니다. 남은 초가 0이 되면 다시 하세요.</td></tr>
-      <tr><td>「통합 계정 서버에 연결하지 못했습니다.」</td><td>잠시 뒤 다시 하세요. 그동안은 체험으로 화면을 볼 수 있습니다.</td></tr>
-      <tr><td>「○○ 등급에서는 이용할 수 없는 메뉴입니다.」</td><td>내 등급에 없는 메뉴입니다. 내 등급 첫 화면으로 돌아옵니다.</td></tr>
-      <tr><td>「가입 승인 후 이용할 수 있는 메뉴입니다.」</td><td>손님(승인 전)으로 회원 메뉴에 들어간 경우입니다. 승인이 나면 다시 로그인하세요.</td></tr>
-      <tr><td>「관리자만 할 수 있는 작업입니다. 연합회 등급은 열람만 가능합니다.」</td><td>연합회원이 마을 등록·편집을 하려 한 경우입니다. 사교원 관리자에게 요청하세요.</td></tr>
-      <tr><td>「원장에 저장하지 않은 고침이 N건 있습니다. 저장할까요?」</td><td>조합 원장에서 고치고 저장하지 않은 채 떠나려 한 경우입니다. 「확인」은 저장, 「취소」는 고친 것을 버립니다.</td></tr>
-      <tr><td>「녹음으로 회의록 만들기는 실제 조합 계정으로 로그인했을 때 쓸 수 있습니다」</td><td>체험 화면에서는 안 됩니다. 조합 계정으로 로그인하세요.</td></tr>
-      <tr><td>「녹음 파일은 95MB 까지 받습니다.」</td><td>녹음을 나눠 올리거나 m4a로 줄여 올리세요.</td></tr>
+      <tr><td data-label="화면의 안내">「아이디 또는 비밀번호가 올바르지 않습니다.」</td><td data-label="원인과 해결">입력을 다시 확인하세요. 한/영 전환과 대소문자도 보세요.</td></tr>
+      <tr><td data-label="화면의 안내">「가입 승인 대기 중」</td><td data-label="원인과 해결">아직 승인 전입니다. 영업일 1~2일 안에 승인됩니다.</td></tr>
+      <tr><td data-label="화면의 안내">「로그인 시도가 잠시 제한되었습니다.」</td><td data-label="원인과 해결">여러 번 틀려 잠시 잠겼습니다. 남은 초가 0이 되면 다시 하세요.</td></tr>
+      <tr><td data-label="화면의 안내">「통합 계정 서버에 연결하지 못했습니다.」</td><td data-label="원인과 해결">잠시 뒤 다시 하세요. 그동안은 체험으로 화면을 볼 수 있습니다.</td></tr>
+      <tr><td data-label="화면의 안내">「○○ 등급에서는 이용할 수 없는 메뉴입니다.」</td><td data-label="원인과 해결">내 등급에 없는 메뉴입니다. 내 등급 첫 화면으로 돌아옵니다.</td></tr>
+      <tr><td data-label="화면의 안내">「가입 승인 후 이용할 수 있는 메뉴입니다.」</td><td data-label="원인과 해결">손님(승인 전)으로 회원 메뉴에 들어간 경우입니다. 승인이 나면 다시 로그인하세요.</td></tr>
+      <tr><td data-label="화면의 안내">「관리자만 할 수 있는 작업입니다. 연합회 등급은 열람만 가능합니다.」</td><td data-label="원인과 해결">연합회원이 마을 등록·편집을 하려 한 경우입니다. 사교원 관리자에게 요청하세요.</td></tr>
+      <tr><td data-label="화면의 안내">「원장에 저장하지 않은 고침이 N건 있습니다. 저장할까요?」</td><td data-label="원인과 해결">조합 원장에서 고치고 저장하지 않은 채 떠나려 한 경우입니다. 「확인」은 저장, 「취소」는 고친 것을 버립니다.</td></tr>
+      <tr><td data-label="화면의 안내">「녹음으로 회의록 만들기는 실제 조합 계정으로 로그인했을 때 쓸 수 있습니다」</td><td data-label="원인과 해결">체험 화면에서는 안 됩니다. 조합 계정으로 로그인하세요.</td></tr>
+      <tr><td data-label="화면의 안내">「녹음 파일은 95MB 까지 받습니다.」</td><td data-label="원인과 해결">녹음을 나눠 올리거나 m4a로 줄여 올리세요.</td></tr>
     </tbody>
   </table></div>
   <h3>그래도 안 될 때</h3>
