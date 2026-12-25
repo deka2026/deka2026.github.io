@@ -3683,9 +3683,11 @@ if(typeof REAL_API === 'undefined' || REAL_API){
     .then(d => { if(d && d.ok && d.billing_from){ _빌링시작 = d.billing_from; 요금날짜반영(); } }).catch(() => {});
 }
 window.addEventListener('hashchange', navigate);
-/* 12-25 옆으로 밀리는 표는 키보드로도 밀 수 있게 초점을 준다(늦게 채워지는 카드가 있어 조금 기다린다) */
-function scrollersFocusable(){ [1500, 6000].forEach(function(ms){ setTimeout(function(){ document.querySelectorAll('#appMain table,#appMain div[style*="overflow-x"]').forEach(function(e){ if(e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && !e.hasAttribute('tabindex')) e.tabIndex = 0; }); }, ms); }); }
-window.addEventListener('hashchange', scrollersFocusable); window.addEventListener('load', scrollersFocusable);
+/* 12-25 옆으로 밀리는 표는 키보드로도 밀 수 있게 초점을 준다. 늦게 채워지는 카드가 있어 화면이 바뀔 때마다 본다 */
+(function(){ let 예약 = 0;
+  function 보기(){ 예약 = 0; document.querySelectorAll('#appMain table,#appMain div[style*="overflow-x"]').forEach(function(e){ if(!e.hasAttribute('tabindex') && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible') e.tabIndex = 0; }); }
+  new MutationObserver(function(){ if(!예약) 예약 = setTimeout(보기, 300); }).observe(document.body, {childList:true, subtree:true});
+})();
 
 /* 모바일 메뉴 토글 */
 function toggleNav(){
