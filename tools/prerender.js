@@ -182,6 +182,12 @@ function page(pg, d, today) {
     .replace(/<table>/g, '<div class="tw"><table>').replace(/<\/table>/g, '</table></div>');
   const ld = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name: d.title, description: desc, inLanguage: 'ko', isPartOf: { '@id': ORIGIN + '/#website' }, publisher: { '@id': ORIGIN + '/#org' },
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: '사교원 통합사이트', item: ORIGIN + '/' }, { '@type': 'ListItem', position: 2, name: d.title, item: url }] } };
+  if (pg.dir === 'axc') {   // 12-25 컨설팅 상품을 화면의 상품 제목 그대로 Service 로 낸다
+    const names = [...(d.html.split('컨설팅 상품</h3>')[1] || '').split('대표 컨설턴트</h3>')[0].matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1].trim());
+    if (!names.length) throw new Error('axc 컨설팅 상품 제목을 찾지 못했습니다');
+    ld.mainEntity = { '@type': 'Service', '@id': url + '#service', name: d.title, serviceType: 'AI 전환·팀러닝 컨설팅', url, description: desc, provider: { '@id': ORIGIN + '/#org' }, areaServed: { '@type': 'Country', name: '대한민국' },
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: '컨설팅 상품', itemListElement: names.map(n => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n } })) } };
+  }
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
