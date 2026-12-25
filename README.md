@@ -4,8 +4,8 @@
 
 | 경로 | 내용 |
 |---|---|
-| `index.html` | 통합사이트 SPA — 첫 화면·둘러보기·회원가입·문의·AX컨설팅·양성과정·내 페이지(해시 주소 `#/…`) |
-| `axc/` `axcamp/` `map/` `ask/` `join/` | 속 화면의 **정적 소개 쪽**(검색용 제 주소). `tools/prerender.js` 가 만든다 — 손으로 고치지 않는다 |
+| `index.html` | 통합사이트 SPA — 첫 화면·둘러보기·회원가입·문의·AX컨설팅·내 페이지(해시 주소 `#/…`) |
+| `axc/` `map/` `ask/` `join/` | 속 화면의 **정적 소개 쪽**(검색용 제 주소). `tools/prerender.js` 가 만든다 — 손으로 고치지 않는다 |
 | `hatsoja/` | 햇소자 |
 | `simin/` `bids/` `cre/` `staff/` … | 딸린 화면들 |
 | `ai-dock.js` `scroll-fx.js` `pwa-install.js` | 여러 사이트가 함께 쓰는 공용 스크립트 |

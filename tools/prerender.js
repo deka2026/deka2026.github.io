@@ -27,14 +27,13 @@ const CHECK = process.argv.includes('--check');
 const PAGES = [
   { dir: 'axc', hash: '#/axc', root: '#axBody', drop: ['#axForm'],
     links: { 'button[data-xt]': "b => '/#/axc?t=' + b.dataset.xt" } },
-  { dir: 'axcamp', hash: '#/axcamp', root: '#campBody', drop: ['#campForm', '.campPop'] },
   { dir: 'map', hash: '#/map', root: '#vMap', drop: ['.mapbar', '#mapNone', '.ord'] },
   { dir: 'ask', hash: '#/ask', root: '#askBody', drop: ['.notice', '.pwait'] },
   { dir: 'join', hash: '#/join', root: '#joinBody', drop: ['.notice', '.pwait'], form: true },
 ];
 /* 12-25: 쪽 머리의 단추 글과 개념 그림(점과 선 — 생성 그림, 사실을 보이는 그림이 아니다) */
-const GO = { axc: '컨설팅 의뢰·견적 화면 열기', axcamp: '양성과정 신청 화면 열기', join: '회원가입 화면 열기', ask: '문의 화면 열기', map: '둘러보기 화면 열기' };
-const ART = { axc: '흩어진 마을 지붕들이 선으로 이어진 그림', axcamp: '바닷가 포구 위로 둥글게 놓인 여섯 자리가 선으로 이어진 그림', join: '한 줄기 선이 세 갈래로 나뉘어 서비스로 이어지는 그림' };
+const GO = { axc: '컨설팅 의뢰·견적 화면 열기', join: '회원가입 화면 열기', ask: '문의 화면 열기', map: '둘러보기 화면 열기' };
+const ART = { axc: '흩어진 마을 지붕들이 선으로 이어진 그림', join: '한 줄기 선이 세 갈래로 나뉘어 서비스로 이어지는 그림' };
 const BAD = /불러오지 못했|확인하는 중|불러오는 중|보내는 중|undefined|NaN|\[object /;
 
 function loadPlaywright() {
