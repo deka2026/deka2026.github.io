@@ -21,7 +21,7 @@ body[data-route=start] #vStart .usec h2,body[data-route=start] #vStart .band2 h2
 
 body[data-route=start] header.top a.brand{min-height:44px}
 body[data-route=start] #vStart :is(.btn.sm,.lk2,.publinks a,.more a,.notice a){display:inline-flex;align-items:center;min-height:44px}
-body[data-route=start].in .wrap{background-size:100% 260px;background-repeat:no-repeat;background-image:linear-gradient(var(--ld-night),var(--ld-night))}   /* 메뉴 줄이 있어 머리가 더 높다(글자 크게 포함) */
+body[data-route=start].in .wrap{background-size:100% calc(var(--ldTop,160px) + 24px);background-repeat:no-repeat;background-image:linear-gradient(var(--ld-night),var(--ld-night))}   /* 메뉴 줄이 있어 머리가 더 높다— 실제 높이는 index.html 의 startNight 가 잰다 */
 /* 로그인한 회원: 계정 단추와 화면 이동 줄도 밤 바탕으로. 휴대폰 아래 탭 막대는 그대로 */
 body[data-route=start] header.top .acctBtn{background:transparent;color:var(--ld-ink);border-color:var(--ld-rule)}
 body[data-route=start] header.top .acctBtn :is(b,.who){color:inherit}
