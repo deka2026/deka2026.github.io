@@ -143,7 +143,7 @@ input,select,textarea{font-family:inherit;font-size:14px;}
   background:var(--primary-100);color:var(--primary-dark);vertical-align:middle;margin-right:4px;
 }
 .role-tag.admin{background:var(--gold-soft);color:var(--gold-dark);}
-.role-tag.federation{background:#D8E7EF;color:var(--info);}
+.role-tag.federation{background:#D8E7EF;color:#245a78;}
 .role-tag.guest{background:var(--paper-soft);color:var(--ink-soft);}
 .demo-switch{display:inline-flex;gap:4px;flex-wrap:wrap;margin:0 6px;}
 .demo-switch button{
@@ -855,6 +855,8 @@ h1,h2,h3{font-weight:800;letter-spacing:-.02em;}
   .feature{display:grid;grid-template-columns:46px 1fr;gap:2px 14px;padding:16px 18px;align-items:start;}
   .feature-icon{grid-row:1 / span 2;margin:0;}
   .feature h3{font-size:16.5px;margin:2px 0 4px;}
+  .feature:not(:has(>.feature-icon)){display:block;}   /* 아이콘이 이름표와 한 줄에 묶인 카드는 격자에 넣으면 겹친다(12-25) */
+  .feature:not(:has(>.feature-icon)) .feature-icon{margin-bottom:10px;}
 }
 
 /* ── 11-27 전수 개선(알파 디자인 점검 H-01~H-12) ── */
@@ -4149,10 +4151,10 @@ function memSetup(){
           <td><span class="badge ${s.status === '배정' ? 'badge-success' : s.status === '접수' ? 'badge-info' : 'badge-mute'}">${s.status}</span></td></tr>`).join('')}</tbody>
       </table>
       <h3 style="margin-top:14px;">자부담 15% 조달 구성 (구좌당 예시)</h3>
-      <div style="display:flex;height:26px;border-radius:6px;overflow:hidden;margin:8px 0;">
+      <div style="display:flex;min-height:26px;text-align:center;border-radius:6px;overflow:hidden;margin:8px 0;">
         <div style="flex:7;background:var(--primary);color:#fff;font-size:12px;display:grid;place-items:center;">마을 출자·마을기금 7%</div>
-        <div style="flex:5;background:#7a94b8;color:#fff;font-size:12px;display:grid;place-items:center;">지역 상호금융 5%</div>
-        <div style="flex:3;background:#c9a227;color:#fff;font-size:12px;display:grid;place-items:center;">정책자금 3%</div>
+        <div style="flex:5;background:#4f6a8f;color:#fff;font-size:12px;display:grid;place-items:center;">지역 상호금융 5%</div>
+        <div style="flex:3;background:#8a5e0c;color:#fff;font-size:12px;display:grid;place-items:center;">정책자금 3%</div>
       </div>
       <p class="text-mute" style="font-size:12.5px;">공모 지침이 인정하는 재원은 <b>마을 공동체 기금(기존 마을기금·마을펀딩)</b>,
       <b>정부·지방정부 정책자금</b>, <b>지역 농·수협·새마을금고·신협 등 상호금융기관</b> 세 가지입니다.
@@ -4172,7 +4174,7 @@ function memSetup(){
           <td><span class="badge ${p[1] === '신청 완료' ? 'badge-success' : 'badge-mute'}">${p[1]}</span></td></tr>`).join('')}</tbody>
       </table>
       <div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;margin-top:12px;">
-        <b style="color:#9c6a00;">계통연계가 가장 흔한 지연 지점입니다</b>
+        <b style="color:#7a5200;">계통연계가 가장 흔한 지연 지점입니다</b>
         <p class="text-mute" style="font-size:13px;margin:4px 0 0;">발전소를 다 지어도 한전 배전선로·변전소에 여유 용량이 없으면 전기를 팔 수 없습니다.
         접속이 늦어지면 첫 발전수익도 그만큼 늦어지고, 접속 후에도 <b>출력제어</b>가 걸리면 예상 수익이 줄어듭니다.
         계통 부족지역은 <b>ESS 연계</b> 조건으로 접속하는 방법이 있고 선정 시 설치비 지원 대상이 됩니다.
@@ -4392,7 +4394,7 @@ function finCalc(){
         <div class="kpi-sub">조합원 ${mem}명 · <b>1인당 ${fmtWon(selfCash/mem)}</b></div></div>
       <div class="kpi"><div class="kpi-n" style="color:var(--primary);">${fmtWon(loan)}</div><div class="kpi-l">신협 융자 신청액</div>
         <div class="kpi-sub">연 ${(rate*100).toFixed(1)}% · ${term}년 균등상환</div></div>
-      <div class="kpi"><div class="kpi-n" style="color:${dscr >= 1.2 ? 'var(--primary)' : dscr >= 1 ? '#9c6a00' : 'var(--danger)'};">${dscr.toFixed(2)}</div>
+      <div class="kpi"><div class="kpi-n" style="color:${dscr >= 1.2 ? 'var(--primary)' : dscr >= 1 ? '#7a5200' : 'var(--danger)'};">${dscr.toFixed(2)}</div>
         <div class="kpi-l">상환능력 배수 (DSCR)</div>
         <div class="kpi-sub">1.2 이상이면 심사에 유리</div></div>
     </div>
@@ -4428,7 +4430,7 @@ function finCalc(){
       <p class="text-mute" style="font-size:13px;margin:4px 0 0;">마을 자체 조달 비율을 높여 융자액을 줄이거나, 상환기간을 늘려 연 부담을 낮춰야 합니다.
       이 상태로 약정하면 배당도 공동사업도 할 수 없고, 설비 고장 같은 돌발 지출에 대응할 수 없습니다.</p></div>`
     : dscr < 1.2 ? `<div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;margin-top:10px;">
-      <b style="color:#9c6a00;">상환능력 배수(DSCR)가 1.2에 못 미칩니다</b>
+      <b style="color:#7a5200;">상환능력 배수(DSCR)가 1.2에 못 미칩니다</b>
       <p class="text-mute" style="font-size:13px;margin:4px 0 0;">금융기관은 통상 발전수익이 원리금의 1.2배 이상일 때 안정적으로 봅니다.
       마을 자체 조달을 늘리거나 상환기간을 늘리는 방향으로 조정해 상담하세요.</p></div>` : ''}
     <p class="text-mute" style="font-size:12.5px;">※ 이용률 15.4%(전남광주 2025 실측 15.35% — 에너지공단 RPS 태양광 발전량÷설비용량, 전력거래소 월별 분포 교차검증), 한전 매입 165원/kWh, 운영비 매출의 14%
@@ -4691,7 +4693,7 @@ function costCalc(){
             <td style="text-align:right;">${r.pct}%</td>
             <td style="text-align:right;color:var(--ink-soft);">${fmtWon(r.std)}</td>
             <td style="text-align:right;"><b>${fmtWon(r.amt)}</b>${r.k !== 1
-              ? `<div style="font-size:11.5px;color:${r.k > 1 ? '#9c6a00' : 'var(--primary)'};">${r.k > 1 ? '+' : ''}${((r.k-1)*100).toFixed(0)}%</div>` : ''}</td>
+              ? `<div style="font-size:11.5px;color:${r.k > 1 ? '#7a5200' : 'var(--primary)'};">${r.k > 1 ? '+' : ''}${((r.k-1)*100).toFixed(0)}%</div>` : ''}</td>
             <td style="text-align:right;">${(r.amt/total*100).toFixed(1)}%</td></tr>`).join('')}
           <tr style="background:var(--paper-soft);"><td><b>합계 (설치비)</b></td><td style="text-align:right;">100%</td>
             <td style="text-align:right;color:var(--ink-soft);">${fmtWon(baseTotal)}</td>
@@ -4812,7 +4814,7 @@ function memStructure(){
       <div style="font-size:12.5px;line-height:1.75;">
         <div style="color:var(--primary);"><b>장점</b></div>
         <ul style="margin:2px 0 6px;padding-left:18px;">${m.pros.map(p => `<li>${p}</li>`).join('')}</ul>
-        <div style="color:#9c6a00;"><b>주의</b></div>
+        <div style="color:#7a5200;"><b>주의</b></div>
         <ul style="margin:2px 0 6px;padding-left:18px;">${m.cons.map(c => `<li>${c}</li>`).join('')}</ul>
         <div class="text-mute"><b>이런 마을에</b> — ${m.fit}</div>
       </div>
@@ -5982,7 +5984,7 @@ function pwRepayCalc(force){
   const first = pwRepayAt(P, rate, pl.grace, pl.term, pl.grace + 1), last = pwRepayAt(P, rate, pl.grace, pl.term, pl.grace + pl.term);
   N.innerHTML = '<b>' + pl.label + '</b> · ' + y + '년차 연 원리금 <b>' + fmtWon(sum(a)) + '</b>(원금 ' + fmtWon(a.prin) + ' + 이자 ' + fmtWon(a.int) + '). '
     + '거치 ' + (pl.grace > 1 ? '1~' + pl.grace : '1') + '년차는 이자만 연 ' + fmtWon(P * rate) + ', 원금을 갚기 시작하는 ' + (pl.grace + 1) + '년차 ' + fmtWon(sum(first)) + ' → 마지막 ' + (pl.grace + pl.term) + '년차 ' + fmtWon(sum(last)) + '.'
-    + (D.dataset.auto === '0' ? ' <span style="color:#9c6a00;">「연 원리금」 칸을 직접 고쳐 그 값을 씁니다 — <a href="#" onclick="pwRepayCalc(true);return false;">계산값으로 되돌리기</a></span>' : '');
+    + (D.dataset.auto === '0' ? ' <span style="color:#7a5200;">「연 원리금」 칸을 직접 고쳐 그 값을 씁니다 — <a href="#" onclick="pwRepayCalc(true);return false;">계산값으로 되돌리기</a></span>' : '');
 }
 function pwStrategyCard(){
   return `
@@ -6242,7 +6244,7 @@ function pwStrategy(){
         <tr><td>− 운영비 ${opexGuess ? '(매출의 14% 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">−${fmtWon(opex)}</td>
           <td class="text-mute" style="font-size:12.5px;">${opexGuess ? '유지관리·보험료·시설교체 적립·시스템비용 적립 어림값 — 우리 결산서의 현금 비용(부지 임차료·세무 수수료 등 포함)을 「운영비」 칸에 넣으면 정확해집니다' : '감가상각비처럼 통장에서 나가지 않는 비용은 빼고 넣은 값'}</td></tr>
         <tr><td>− 차입금 원리금 <b>(의무)</b></td><td style="text-align:right;color:var(--danger);">−${fmtWon(debt)}</td>
-          <td class="text-mute" style="font-size:12.5px;">${debtBlank ? '<b style="color:#9c6a00;">칸이 비어 0으로 계산했습니다 — 대출금을 넣고 상환 방식을 고르거나 대출 상환표의 연 원리금을 넣으세요.</b> ' : ''}${document.getElementById('pw-debt').dataset.auto === '1' ? pwRepayPlan().label + ' · ' + (document.getElementById('pw-yr').value || 1) + '년차 계산값 · ' : ''}정책융자 + 자부담 융자 — 배분보다 먼저 확보</td></tr>
+          <td class="text-mute" style="font-size:12.5px;">${debtBlank ? '<b style="color:#7a5200;">칸이 비어 0으로 계산했습니다 — 대출금을 넣고 상환 방식을 고르거나 대출 상환표의 연 원리금을 넣으세요.</b> ' : ''}${document.getElementById('pw-debt').dataset.auto === '1' ? pwRepayPlan().label + ' · ' + (document.getElementById('pw-yr').value || 1) + '년차 계산값 · ' : ''}정책융자 + 자부담 융자 — 배분보다 먼저 확보</td></tr>
         <tr><td>− 법인세 등 ${taxGuess ? '(법정 세율 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${tax ? '−' + fmtWon(tax) : '—'}</td>
           <td class="text-mute" style="font-size:12.5px;">${taxGuess ? '과세표준 어림 ' + fmtWon(과표) + '(매출−운영비−원리금) × 200,000천원 이하 10%·넘는 부분 20% + 지방소득세 10% — 실제 세액은 세무조정 뒤 달라집니다. 결산서의 법인세비용을 넣으면 그 값을 씁니다' : '결산서의 법인세비용'}</td></tr>
         <tr><td>− 법정적립금 <b>(의무)</b> ${legalGuess ? '(10% 어림)' : '(입력값)'}</td><td style="text-align:right;color:var(--danger);">${legal ? '−' + fmtWon(legal) : '—'}</td>
@@ -6277,12 +6279,12 @@ function pwStrategy(){
           <p style="margin:0 0 8px;font-size:13.5px;">${s.desc}</p>
           <div style="display:flex;height:22px;border-radius:5px;overflow:hidden;gap:1px;margin-bottom:8px;">
             ${order.filter(k => s.mix[k]).map((k, i) => `
-              <div style="flex:${s.mix[k]};background:${['#2a6b4f','#7a94b8','#c9a227','#8a6f9e','#5f8a72'][order.indexOf(k)]};color:#fff;font-size:11px;display:grid;place-items:center;"
+              <div style="flex:${s.mix[k]};background:${['#2a6b4f','#4f6a8f','#8a5e0c','#765c8a','#47705a'][order.indexOf(k)]};color:#fff;font-size:11px;display:grid;place-items:center;"
                    title="${label[k]} ${s.mix[k]}%">${s.mix[k] >= 15 ? s.mix[k] + '%' : ''}</div>`).join('')}
           </div>
           <div class="text-mute" style="font-size:12.5px;line-height:1.7;">
             <b>이 전략이 맞는 마을</b> — ${s.fit}<br>
-            <b style="color:#9c6a00;">주의</b> — ${s.risk}</div>
+            <b style="color:#7a5200;">주의</b> — ${s.risk}</div>
           ${_MY_STRAT && _MY_STRAT.base === s.name ? '<div style="margin-top:8px;font-weight:600;color:var(--primary);">✅ 지금 우리 조합 전략</div>'
             : `<button class="btn btn-primary btn-sm" style="margin-top:8px;" onclick="pwStratForm(${si})">✅ 우리 조합 전략으로 정하기</button>`}
         </div>`).join('')}
@@ -9575,9 +9577,9 @@ function 상담AI(){
       </tbody></table>
       ${넣기 ? '<div style="margin-top:10px;"><button class="btn btn-ghost btn-sm" onclick="상담AI지우기()">등록 지우기</button></div>' : ''}` : ''}
     ${넣기 ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;">
-        <select class="input" id="hsProvP" style="width:170px;">${목록}</select>
-        <input class="input" id="hsProvM" placeholder="모델(비우면 기본값)" style="width:200px;">
-        <input class="input" id="hsProvK" type="password" placeholder="API 열쇠" autocomplete="off" style="width:260px;">
+        <select class="input" id="hsProvP" aria-label="AI 회사" style="width:170px;">${목록}</select>
+        <input class="input" id="hsProvM" aria-label="모델 이름" placeholder="모델(비우면 기본값)" style="width:200px;">
+        <input class="input" id="hsProvK" type="password" aria-label="API 열쇠" placeholder="API 열쇠" autocomplete="off" style="width:260px;">
         <button class="btn btn-primary" onclick="상담AI저장()">${등록 ? '바꾸기' : '등록'}</button>
       </div>
       <p class="text-mute" style="font-size:12.5px;margin:8px 0 0;">저장하기 전에 열쇠로 한 번 불러 봅니다 — 안 되는 열쇠는 저장하지 않습니다.</p>`
@@ -13933,7 +13935,7 @@ function svDiagnose(){
         <div class="kpi-sub">${over ? '1,000kW 초과 — 예외 심의 대상' : under ? '300kW 미달' : '요건 범위 내'}</div></div>
     </div>
     ${over ? `<div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;margin-bottom:10px;">
-      <b style="color:#9c6a00;">면적은 넉넉하지만 공모 규모 상한을 넘습니다</b>
+      <b style="color:#7a5200;">면적은 넉넉하지만 공모 규모 상한을 넘습니다</b>
       <p class="text-mute" style="font-size:13px;margin:4px 0 0;">햇빛소득마을은 <b>1,000kW 이하가 원칙</b>이며, 초과하면 별도 평가위원회의 예외 심의를 거쳐야 합니다.
       부지 일부만 사용해 <b>1,000kW 이하로 계획</b>하는 것이 신청에 안전합니다. 남는 면적은 2차 사업으로 검토하세요.</p></div>` : ''}
     ${under ? `<div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;margin-bottom:10px;">
@@ -14097,7 +14099,7 @@ function svCalc(){
       </tbody>
     </table>
     <div style="background:var(--paper-soft);border-radius:8px;padding:12px 14px;margin-top:10px;">
-      <b style="color:#9c6a00;">거치기간에 배분을 다 하면 ${grace+1}년차에 마이너스가 납니다</b>
+      <b style="color:#7a5200;">거치기간에 배분을 다 하면 ${grace+1}년차에 마이너스가 납니다</b>
       <p class="text-mute" style="font-size:13px;margin:4px 0 0;">
       연 매출 200,000천원 규모의 선정 마을을 기준으로 한 계산에서, 거치가 끝나고 원금 상환이 시작되는 해에
       <b>연 수지가 마이너스 4,000천원</b>이 되는 사례가 제시되었습니다.
@@ -14148,7 +14150,7 @@ function svConsentDemo(){
       const p = r[2]/r[1]*100;
       return `<tr><td>${r[0]}</td><td>${r[1]}명</td><td>${r[2]}명</td>
       <td><span style="position:relative;display:inline-block;width:120px;height:10px;background:var(--paper-soft);border-radius:5px;overflow:hidden;vertical-align:middle;"><span style="display:block;height:100%;width:${Math.round(p)}%;background:${p >= 70 ? 'var(--primary)' : '#c9a227'};"></span><span style="position:absolute;left:70%;top:-2px;width:2px;height:14px;background:var(--ink-soft);"></span></span>
-      <span style="margin-left:6px;color:${p >= 70 ? 'inherit' : '#9c6a00'};">${p.toFixed(0)}%</span></td></tr>`;
+      <span style="margin-left:6px;color:${p >= 70 ? 'inherit' : '#7a5200'};">${p.toFixed(0)}%</span></td></tr>`;
     }).join('')}</tbody></table>
     <p class="text-mute" style="font-size:12.5px;"><span>※ 체험 화면입니다.</span> 실제 서비스에서는 주민별 링크 발송·본인 인증·서면 스캔 보관이 함께 동작합니다.
     동의율은 <b>2026.3.31 기준 주민등록 주민</b>을 분모로 계산하며, 동의서 외에 <b>마을 자치규약에 따른 총회 의결서</b>를 함께 제출해야 합니다.
@@ -14205,7 +14207,7 @@ function svDraft(){
      2026-09-29 시험에서 실제로 나왔다. 숨기지 말고 화면에 경고로 띄운다. */
   const 용량어긋남 = (d && c && d.plan > 0 && c.kw > 0 && Math.abs(c.kw - d.plan) / d.plan > 0.01)
     ? `<div style="background:#fff4e5;border-left:3px solid #d97706;border-radius:6px;padding:10px 12px;margin-bottom:10px;">
-        <b style="color:#9c6a00;">⚠ 용량이 서로 다릅니다 — 그대로 제출하면 안 됩니다.</b>
+        <b style="color:#7a5200;">⚠ 용량이 서로 다릅니다 — 그대로 제출하면 안 됩니다.</b>
         <p style="font-size:13px;margin:4px 0 0;">① 진단 계획용량 <b>${Math.round(d.plan).toLocaleString()}kW</b> ·
         ② 계산기 용량 <b>${Math.round(c.kw).toLocaleString()}kW</b>.
         아래 <b>발전량·설치비·자부담은 ②번 계산기 용량 기준</b>이라 총 용량과 맞지 않습니다.
@@ -14214,7 +14216,7 @@ function svDraft(){
     : '';
   const today = new Date();
   const ymd = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-  const todo = t => `<span style="color:#9c6a00;">${t}</span>`;
+  const todo = t => `<span style="color:#7a5200;">${t}</span>`;
   showDyn({
     title: '햇빛소득마을 지원 신청서 (초안)',
     sub: '공모 서식2 항목 기준 — 자동 삽입된 값을 확인하고, 담당자 검토 후 제출하세요',
@@ -14227,10 +14229,10 @@ function svDraft(){
         <tr><td><b>총 주민수 · 동의율</b></td><td>${todo('2026.3.31 기준 주민등록 주민수, 사업참여 주민수, 주민동의율(70% 이상) 기재')}</td></tr>
         <tr><td><b>설치형태 · 총 용량</b></td><td>${d
           ? escapeHtml(d.type) + ' · <b>' + Math.round(d.plan).toLocaleString() + 'kW</b>'
-            + (d.raw > 1000 ? ' <span style="color:#9c6a00;">(부지 이론용량 ' + Math.round(d.raw).toLocaleString() + 'kW — 1,000kW 이하로 계획 조정)</span>' : '')
+            + (d.raw > 1000 ? ' <span style="color:#7a5200;">(부지 이론용량 ' + Math.round(d.raw).toLocaleString() + 'kW — 1,000kW 이하로 계획 조정)</span>' : '')
           : todo('① 후보지 자가진단을 먼저 실행하면 자동 입력됩니다')}</td></tr>
         <tr><td><b>예상 발전량</b></td><td>${c ? '연간 약 ' + Math.round(c.gen/1000).toLocaleString() + 'MWh'
-          + (용량어긋남 ? ' <span style="color:#9c6a00;">(' + Math.round(c.kw).toLocaleString() + 'kW 기준 — 총 용량과 불일치)</span>' : '')
+          + (용량어긋남 ? ' <span style="color:#7a5200;">(' + Math.round(c.kw).toLocaleString() + 'kW 기준 — 총 용량과 불일치)</span>' : '')
           : todo('② 순수익 계산기를 먼저 실행하면 자동 입력됩니다')}</td></tr>
         <tr><td><b>계통연계 가능여부</b></td><td>${todo('□ 계통연계 가능  □ 계통연계 불가(ESS 설치 등) — 한전 발급 검토의견 서류를 첨부해야 합니다')}</td></tr>
         <tr><td><b>총 예상 설치비 · 자부담</b></td><td>${c
