@@ -1424,6 +1424,7 @@ function route() {
   if (r === 'axc') renderAxc(lastRoute !== 'axc');
   if (r === 'axcamp') renderCamp(lastRoute !== 'axcamp');
   if (r === 'start' || r === 'home') campPopMaybe();
+  if (r === 'start' || r === 'home') xmasPopMaybe();
   if (me && r === 'home') { renderSideHome(); renderHome(); }
   if (me && r === 'files') { renderSideHome(); $('#vFiles').classList.toggle('closed', noFolder()); if (!noFolder()) renderFiles(); }
   if (me && r === 'custom') { renderSideHome(); renderCustom(); }
@@ -1831,6 +1832,28 @@ $('#campBody').addEventListener('click', async e => {
   CA.err = r.message || '보내지 못했습니다. 잠시 뒤 다시 해 주세요.'; renderCamp();
 });
 /* 팝업 — 첫 화면·내 페이지에서 하루 한 번. 「오늘 하루 보지 않기」는 이 브라우저에만 남긴다 */
+// 12-25 이사장 지시: 접속하면 성탄 인사 영상을 공지 팝업으로. 2026-12-31 이 지나면 저절로 안 뜬다(그 뒤 이 함수와 호출 줄은 지워도 된다)
+const XMAS_POP_KEY = 'sk_xmas2026_pop_until', XMAS_POP_END = new Date(2027, 0, 1).getTime();
+function xmasPopMaybe() {
+  let until = 0; try { until = +localStorage.getItem(XMAS_POP_KEY) || 0; } catch (_) {}
+  if (window._xmasPopShown || Date.now() >= XMAS_POP_END || Date.now() < until) return;
+  window._xmasPopShown = true;
+  const p = $('#campPop'); if (!p) return;
+  p.setAttribute('aria-labelledby', 'xmasPopT'); p.style.zIndex = 1001;   // 아래 탭 막대(#topnav 1000)보다 위 — 키 작은 휴대폰에서 닫기 단추가 가려졌다(12-25 검증)
+  p.innerHTML = `<div class="box" style="max-width:400px;padding:16px 16px 12px;border-top-color:#b3261e">
+  <h2 id="xmasPopT" style="text-align:center">메리 크리스마스 🎄</h2>
+  <p style="margin:0 0 10px;text-align:center;font-size:.95rem;color:#555">사교원 강아지들이 성탄 인사를 드립니다</p>
+  <video id="xmasPopV" src="/xmas2026/xmas-web.mp4" poster="/xmas2026/poster.jpg" controls autoplay muted playsinline preload="metadata" style="display:block;width:100%;max-height:54vh;border-radius:10px;background:#000" aria-label="강아지들의 성탄 인사 영상(30초, 자막 있음)"></video>
+  <p style="margin:6px 0 0;text-align:center;font-size:.85rem;color:#777">소리는 영상 아래 스피커 단추로 켭니다</p>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:.92rem"><label style="display:flex;align-items:center;gap:6px;min-height:44px"><input type="checkbox" id="xmasPopDay">오늘 하루 보지 않기</label><button type="button" class="btn sm" id="xmasPopX" style="min-height:44px;padding:0 18px">닫기</button></div>
+</div>`;
+  p.hidden = false;
+  const close = () => { if ($('#xmasPopDay').checked) { try { const t = new Date(); t.setHours(24, 0, 0, 0); localStorage.setItem(XMAS_POP_KEY, String(t.getTime())); } catch (_) {} } const v = $('#xmasPopV'); if (v) v.pause(); p.hidden = true; p.innerHTML = ''; p.style.zIndex = ''; p.setAttribute('aria-labelledby', 'campPopT'); };
+  $('#xmasPopX').onclick = close;
+  p.onclick = e => { if (e.target === p) close(); };
+  document.addEventListener('keydown', function esc2(e) { if (e.key === 'Escape' && !p.hidden) { close(); document.removeEventListener('keydown', esc2); } });
+  $('#xmasPopX').focus();
+}
 const CAMP_POP_KEY = 'sk_axcamp_pop_until';
 function campPopMaybe() {
   let until = 0; try { until = +localStorage.getItem(CAMP_POP_KEY) || 0; } catch (_) {}
