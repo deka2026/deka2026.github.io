@@ -3684,7 +3684,7 @@ if(typeof REAL_API === 'undefined' || REAL_API){
 }
 window.addEventListener('hashchange', navigate);
 /* 12-25 옆으로 밀리는 표는 키보드로도 밀 수 있게 초점을 준다(늦게 채워지는 카드가 있어 조금 기다린다) */
-function scrollersFocusable(){ setTimeout(function(){ document.querySelectorAll('#appMain table,#appMain div[style*="overflow-x"]').forEach(function(e){ if(e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && !e.hasAttribute('tabindex')) e.tabIndex = 0; }); }, 1500); }
+function scrollersFocusable(){ [1500, 6000].forEach(function(ms){ setTimeout(function(){ document.querySelectorAll('#appMain table,#appMain div[style*="overflow-x"]').forEach(function(e){ if(e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && !e.hasAttribute('tabindex')) e.tabIndex = 0; }); }, ms); }); }
 window.addEventListener('hashchange', scrollersFocusable); window.addEventListener('load', scrollersFocusable);
 
 /* 모바일 메뉴 토글 */
@@ -16938,7 +16938,7 @@ function addMember(){
 function formatPhone(p){
   if(!p) return '';
   let d = String(p).replace(/\D/g,'');
-  // 10-digit that lost the leading 0 (e.g. "1055454522" → "01055454522")
+  // 10-digit that lost the leading 0 (e.g. "1000000000" → "01000000000")
   if(d.length === 10 && d[0] !== '0') d = '0' + d;
   if(d.length === 11) return `${d.slice(0,3)}-${d.slice(3,7)}-${d.slice(7)}`;
   if(d.length === 10) return `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6)}`;
