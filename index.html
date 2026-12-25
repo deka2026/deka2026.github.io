@@ -775,7 +775,7 @@ footer{font-size:.9rem}footer a{display:inline-flex;align-items:center;min-heigh
             <li><b>무엇을 하나요</b> — 업무와 배움을 한곳에서 합니다. 선택한 서비스만 내 사이트에 정렬할 수 있습니다.</li>
             <li><b>무엇이 다른가요</b> — 자료는 사교원 서버에, AI 는 개인정보를 가린 뒤 처리합니다. 자신의 AI 를 연결하여 사용할 수 있습니다.</li></ul></div></section></div>
           <div class="uw"><section class="usec" aria-labelledby="sDone"><div class="sech"><h2 id="sDone">사교원이 해 온 일</h2></div><div class="card done">
-            <p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 만든 사회적협동조합입니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>
+            <p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 협동조합으로 창립했고, 2020년에 사회적협동조합으로 전환했습니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>
             <ul><li>지역 정책과 사회적경제에 관한 연구용역 31건을 수행했습니다.</li>
             <li>2023년 7월부터 완도 망남생활권 어촌신활력증진사업의 앵커조직을 맡아 마을과 함께 사업을 운영하고 있습니다.</li>
             <li>주민이 소유하고 이익을 나누는 햇빛소득마을(주민참여형 재생에너지)과 마을협동조합 설립을 컨설팅하고, 그 실무를 돕는 햇소자 플랫폼을 만들었습니다.</li>
@@ -1032,7 +1032,7 @@ const TREE = [
     { ic: '🔬', name: '연구', items: [
       { id: 'research', t: '연구자료', d: '보고서 31건 검색·열람', h: HOME + 'research' },
       { id: 'cre', t: '시민재생에너지 AI', d: '고성능컴퓨팅 과제 소개', h: '/cre/' },
-      { id: 'wiki', t: '사교원 위키', d: '공개 지식 431쪽 (별도 운영)', h: '/sakyowon-wiki/', ext: true },
+      { id: 'wiki', t: '사교원 위키', d: '공개 지식 문서 (별도 운영)', h: '/sakyowon-wiki/', ext: true },
       { id: 'poomasi-wiki', t: '연대지능 위키', d: '품앗이 공동 지식베이스', h: 'https://wiki.poomasi.org/', ext: true },
     ]},
     { ic: '🏛️', name: '소개', items: [
@@ -1731,13 +1731,13 @@ function landingHTML() {
   const way = (t, ls) => `<li><h3>${t}</h3><div>${ls.map(l => `<a class="ld-a" href="${esc(fromHome(l[1]))}">${l[0]}</a>`).join('')}</div></li>`;
   return `<div class="ld"><canvas class="ld-cv" aria-hidden="true"></canvas>` +
     `<section class="ld-s" aria-labelledby="hHero"><div class="uw"><h2 class="ld-h1" id="hHero">지역은 혼자서는<br>바뀌지 않습니다</h2><p>사교원은 지역의 협동조합·연합회·의원실·활동가가 함께 배우고 일하는 로컬리스트 플랫폼입니다.</p><button class="btn" type="button" data-ld-next>사교원이 하는 일 보기</button></div></section>` +
-    `<section class="ld-s" aria-labelledby="hLink"><div class="uw ld-two ld-link"><div><h2 id="hLink" tabindex="-1">연구하고, 가르치고,<br>현장에서 함께 일합니다</h2><p>2017년에 사회적경제 활동가와 교육자들이 뜻을 모아 창립한 사회적협동조합입니다. 전국에서 지역의 사람과 조직, 자원을 잇습니다.</p><a class="btn" href="https://home.sakyowon.co.kr/">사교원 홈페이지 가기</a></div>` +
+    `<section class="ld-s" aria-labelledby="hLink"><div class="uw ld-two ld-link"><div><h2 id="hLink" tabindex="-1">연구하고, 가르치고,<br>현장에서 함께 일합니다</h2><p>2017년에 사회적경제 활동가와 교육자들이 뜻을 모아 협동조합으로 창립했고, 2020년에 사회적협동조합으로 전환했습니다. 전국에서 지역의 사람과 조직, 자원을 잇습니다.</p><a class="btn" href="https://home.sakyowon.co.kr/">사교원 홈페이지 가기</a></div>` +
       `<figure><div class="ld-map" aria-hidden="true"></div><figcaption>점은 전국 시·군·구의 자리이며, 활동한 곳을 표시한 것이 아닙니다.</figcaption></figure></div></section>` +
     `<section class="ld-s ld-work" aria-labelledby="hWork"><figure class="ld-photo" data-fx="zoom">${pic('hero.jpg', '완도 망남 앞바다의 양식장과 포구 마을을 드론으로 내려다본 사진')}<figcaption>완도 망남 앞바다와 포구 마을</figcaption></figure>` +
       `<div class="ld-txt"><h2 id="hWork">쌓아 온 것은 함께 씁니다</h2><p>연구하고 일하며 배운 것은 누구나 읽는 공개 위키에 남깁니다.</p><ul class="ld-facts">` +
       `<li><div class="ld-knot" aria-hidden="true"></div><div><b>31건</b><span>지역 정책과 사회적경제 연구용역</span></div></li>` +
       `<li><div class="ld-knot" aria-hidden="true"></div><div><b>2023~2027</b><span>완도 망남생활권 어촌신활력증진사업 앵커조직</span></div></li>` +
-      `<li><div class="ld-knot" aria-hidden="true"></div><div><b>햇빛소득마을</b><span>주민참여형 재생에너지와 마을협동조합 설립 컨설팅</span></div></li></ul><a class="btn" href="sakyowon-wiki/">사교원 위키 읽기</a></div></section>` +
+      `<li><div class="ld-knot" aria-hidden="true"></div><div><b>강원 양양</b><span>양양군 후진항생활권 어촌신활력증진사업 앵커조직</span></div></li></ul><a class="btn" href="sakyowon-wiki/">사교원 위키 읽기</a></div></section>` +
     `<section class="ld-s" aria-labelledby="hWay"><div class="uw ld-way"><div class="ld-from"><h2 id="hWay">어디에서<br>오셨나요</h2><p>찾으시는 일에 맞는 길을 골라 주세요.</p></div><ul class="ld-ways">` +
       way('지자체·재단·의회', [['사회혁신AX컨설팅', '#/axc'], ['의정지원시스템', SVC2.find(x => x.id === 'policy').intro]]) +
       way('마을·협동조합', [['햇빛소득마을 햇소자', itemById('hatsoja').h], ['조합 설립·운영 컨설팅', '#/axc']]) +
@@ -1764,7 +1764,7 @@ function startHTML() {
     `<div class="card feat"><div class="row">${feat('c-g', 'key', '한 계정')}${feat('c-team', 'list', '고른 메뉴만')}${feat('c-fld', 'server', '자체 서버 보관')}${feat('c-pol', 'shield', '개인정보 가림')}</div><h3>무엇이 다른가요</h3><p>자료는 사교원 서버에, AI 는 개인정보를 가린 뒤 처리합니다.<br>자신의 AI 를 연결하여 사용할 수 있습니다.</p></div>` +
     `</div></section></div>` +
     `<div class="uw"><section class="usec" aria-labelledby="hDone"><div class="sech"><h2 id="hDone">사교원이 해 온 일</h2></div><div class="card done">` +
-    `<p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 만든 사회적협동조합입니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>` +
+    `<p>사회혁신교육원사회적협동조합(사교원, 영문 Social Innovation Platform)은 2017년에 지역에서 활동하는 사회적경제 활동가와 교육자들이 뜻을 모아 협동조합으로 창립했고, 2020년에 사회적협동조합으로 전환했습니다. 지역의 사람·조직·자원을 잇는 로컬리스트들의 플랫폼으로서 연구·교육·사업을 함께 해 왔습니다.</p>` +
     `<ul><li>지역 정책과 사회적경제에 관한 연구용역 31건을 수행했습니다.</li>` +
     `<li>2023년 7월부터 완도 망남생활권 어촌신활력증진사업의 앵커조직을 맡아 마을과 함께 사업을 운영하고 있습니다.</li>` +
     `<li>주민이 소유하고 이익을 나누는 햇빛소득마을(주민참여형 재생에너지)과 마을협동조합 설립을 컨설팅하고, 그 실무를 돕는 햇소자 플랫폼을 만들었습니다.</li>` +
