@@ -522,15 +522,7 @@ svg.ic.s{width:17px;height:17px}
 .bub.f{background:var(--cb);color:var(--cf)}
 .cchip{display:inline-flex;align-items:center;gap:6px;background:var(--ct);color:var(--c);border-radius:999px;padding:2px 11px;font-size:max(14px,.85rem);font-weight:600;white-space:nowrap}
 .cchip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cb)}
-.u2 .hero2{position:relative;min-height:470px;display:flex;align-items:center;color:#fff;overflow:hidden;background:#12372c}
-.u2 .hero2>img,.u2 .band2>img,.u2 .greet>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.u2 .hero2::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,32,26,.82),rgba(6,32,26,.45) 55%,rgba(6,32,26,.12))}
-.u2 .hero2 .uw{position:relative;z-index:1;width:100%;padding-top:52px;padding-bottom:52px}
-.u2 .hero2 .eyebrow{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 14px;font-size:.9rem;margin-bottom:14px}
-.u2 .hero2 .h1{font-family:var(--serif);font-size:2.7rem;line-height:1.25;color:#fff;max-width:640px}
-.u2 .hero2 p{font-size:1.15rem;margin:12px 0 24px;max-width:520px;color:#fff}
-.u2 .hero2 p.htel{font-size:1rem;margin:16px 0 0}.u2 .hero2 p.htel a{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.u2 .hero2 .cta{justify-content:flex-start}
+.u2 .band2>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .u2 .btn.w{background:#fff;color:var(--g9);border-color:#fff}
 .u2 .btn.w:hover{background:var(--g0)}
 .u2 .btn.y{background:var(--hatb);border-color:var(--hatb);color:#4a2a00;font-weight:700}
@@ -609,11 +601,11 @@ svg.ic.s{width:17px;height:17px}
 .u2 .cat .bub{margin-bottom:6px}
 .u2 .cat[aria-pressed=true] .bub{background:#fff}
 .u2 .steps li.cur{background:var(--g7)}
-.u2 .greet{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:18px 20px;display:flex;align-items:center;gap:16px;min-height:124px;background:#12506a}
-.u2 .greet::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,40,50,.78),rgba(6,40,50,.3))}
+.u2 .greet{position:relative;overflow:hidden;border-radius:12px;color:#fff;padding:18px 20px;display:flex;align-items:center;gap:16px;min-height:124px;background:var(--sk-night,#0F1A14)}
 .u2 .greet>*{position:relative;z-index:1}
-.u2 .greet>img.bg{position:absolute;z-index:0}
-.u2 .greet h2{color:#fff;font-size:1.35rem}
+.dotart{display:block;width:100%;height:100%}.dotart path{fill:none;stroke:var(--sk-glow,#F0C56E);stroke-width:.35;opacity:.55}.dotart circle{fill:var(--sk-glow,#F0C56E)}
+.u2 .greet>.dotart{position:absolute;z-index:0;top:50%;right:120px;width:300px;height:300px;margin-top:-150px;opacity:.7}
+.u2 .greet h2{color:var(--sk-night-ink,#F1EAD6);font-family:var(--serif);font-size:1.5rem}
 .u2 .greet .gx{flex:1;min-width:0}
 .u2 .greet .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .u2 .greet .cchip{background:rgba(255,255,255,.94)}
@@ -624,13 +616,10 @@ svg.ic.s{width:17px;height:17px}
 .u2 .notices li{display:flex;gap:7px;align-items:flex-start;font-size:.92rem;padding:2px 0}
 .u2 .notices .ic{color:var(--gold);margin-top:3px}
 @media(max-width:700px){
-  .u2 .hero2{min-height:400px}
-  .u2 .hero2 .h1{font-size:1.8rem}
-  .u2 .hero2 p{font-size:1rem}
-  .u2 .hero2::after{background:linear-gradient(180deg,rgba(6,32,26,.7),rgba(6,32,26,.55))}
   .u2 .icard{flex-direction:column}
   .u2 .icard .th{width:100%;aspect-ratio:16/8;min-height:0}
   .u2 .greet{padding:14px}
+  .u2 .greet>.dotart{right:-170px}
   .u2 .greet h2{font-size:1.15rem}
   .u2 .greet .dogr{width:64px;height:64px}
   .u2 .band2{padding:36px 0}
@@ -640,7 +629,6 @@ svg.ic.s{width:17px;height:17px}
 /* 시안 규칙 보정 — 옛 전역 규칙(.f·.msg 등)과 섞이지 않게 */
 .u2 .f{margin-bottom:0}.u2 .f label{margin-bottom:0}.u2 .f input,.u2 .f select{height:auto}
 .u2 .f .rg{display:flex;gap:6px}.u2 .f .rg select{flex:1;min-width:0}
-.u2 .hero2 .h1{font-family:var(--serif);font-size:2.7rem;line-height:1.25;color:#fff;max-width:640px;margin:0}
 .u2 .pcard .btn{margin-top:10px;align-self:flex-start}
 .u2 .pwait{border:2px dashed #b9c4b3;border-radius:12px;padding:22px 16px;text-align:center;color:var(--mute);background:#fbfaf5}
 .u2 .tcard .lk2{font-size:.875rem}
@@ -683,7 +671,6 @@ svg.ic.s{width:17px;height:17px}
   .u2 a:not([class]),.modal a:not([class]){padding-block:14px}   /* 글줄 안 고리: 줄 높이는 그대로 두고 눌리는 높이만 44px 로 */
   .modal label:has(>input[type=checkbox]),.u2 label:has(>input[type=checkbox]),.u2 label:has(>input[type=radio]){min-height:44px;display:flex;align-items:center}
   .u2 .mx table{min-width:760px}.u2 .mx tbody th{min-width:128px;max-width:150px}.u2 .mx td span{white-space:nowrap}
-  .u2 .hero2 .h1{font-size:1.8rem}
   .u2 .tiles{grid-template-columns:1fr}
   .u2 .greet .dogr{display:none}
   .u2 .steps li{min-width:0;padding:6px 8px;font-size:max(14px,.8rem)}
@@ -726,7 +713,7 @@ footer{font-size:.9rem}footer a{display:inline-flex;align-items:center;min-heigh
 .hint a,label.ck a{text-decoration:underline;text-underline-offset:3px}
 </style>
 <link rel="preload" href="/assets/landing/serif-kr-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/landing/landing.css?v=20261225">
+<link rel="stylesheet" href="/assets/landing/landing.css?v=20261225b">
 <noscript><style>#shell,#vStart{display:block!important}#shell>*:not(#app),#app>*:not(#vStart){display:none!important}#app{display:block!important}#topnav{display:none!important}</style></noscript>
 </head>
 <body>
@@ -1753,16 +1740,22 @@ function landingHTML() {
     `<section class="ld-s" aria-labelledby="hSeat"><div class="uw ld-two"><div class="ld-seat" aria-hidden="true"></div><div><h2 id="hSeat">한 계정으로,<br>내가 고른 서비스만</h2><p>가입은 무료이고, 쓰실 서비스만 골라 신청하시면 됩니다. 이용료는 아래 안내에 적어 두었습니다.</p>` +
       `<div class="ld-acts"><a class="btn y" href="#/join" data-cta="join">회원가입</a><a class="btn" href="#/ask" data-cta="ask">문의하기</a></div><p class="ld-tel">문의 전화 <a class="ld-a" href="tel:070-4196-4677">070-4196-4677</a></p></div></div></section></div>`;
 }
+/* 대문의 「한 자리」 그림을 멈춘 SVG 로 — 점 n 개를 해바라기 씨 차례로 놓고 가까운 셋을 잇는다(landing.js 의 disc·links 와 같은 꼴). 회원 첫 화면과 내 페이지 인사 띠가 쓴다 */
+function dotArt(n) {
+  const p = Array.from({ length: n }, (_, i) => { const r = 96 * Math.sqrt((i + .5) / n), a = i * 2.39996; return [100 + Math.cos(a) * r, 100 + Math.sin(a) * r]; }), seen = new Set();
+  p.forEach((q, i) => p.map((o, k) => [Math.hypot(o[0] - q[0], o[1] - q[1]), k]).sort((x, y) => x[0] - y[0]).slice(1, 4).forEach(([, k]) => seen.add(Math.min(i, k) + '-' + Math.max(i, k))));
+  const at = i => p[i].map(v => v.toFixed(1)).join(' ');
+  return `<svg class="dotart" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d="${[...seen].map(e => { const [x, y] = e.split('-'); return `M${at(x)}L${at(y)}`; }).join('')}"/>${p.map((q, i) => `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(.6 + (i * 7 % 11) * .09).toFixed(2)}"/>`).join('')}</svg>`;
+}
 function startHTML() {
   const feat = (c, i, t) => `<span class="it ${c}"><span class="bub">${ic(i)}</span>${t}</span>`;
   const cell = v => { const c = v === '●' ? 'mxon' : v === '—' ? 'mxoff' : 'mxopt'; return `<td class="c"><span class="${c}"${v === '●' ? ' aria-label="이용 가능"' : v === '—' ? ' aria-label="이용 안 함"' : ''}>${v}</span></td>`; };
   const cta = me
     ? `<a class="btn y big" href="#/">내 페이지로</a><a class="btn w big" href="#/join">${moreTxt()}</a><a class="btn w big" href="#/ask">문의하기</a>`
     : `<a class="btn y big" href="#/join" data-cta="join">회원가입</a><a class="btn w big" href="#/ask" data-cta="ask">문의하기</a>`;
-  // 12-25 재개편: 손님에게는 이야기 대문, 로그인한 회원에게는 쓰던 사진 머리를 그대로
-  const top = me ? `<section class="hero2" aria-labelledby="hHero">${pic('hero.jpg', '').replace('loading="lazy"', 'loading="eager"')}<div class="uw"><span class="eyebrow">지역에서 일하는 사람들의 업무·학습 플랫폼</span>` +
-    `<h2 class="h1" id="hHero">로컬리스트 플랫폼,<br>사교원 통합사이트</h2><p>한 계정으로, 내가 고른 서비스만.</p><div class="cta">${cta}</div>` +
-    `<div class="dots"><span class="cchip c-hat">햇소자</span><span class="cchip c-pol">의정지원</span><span class="cchip c-aca">아카데미</span><span class="cchip c-team">AX컨설팅</span></div><p class="htel">문의 전화 <a href="tel:070-4196-4677">070-4196-4677</a></p></div></section>`
+  // 12-25 재개편: 손님에게는 이야기 대문 다섯 장면, 로그인한 회원에게는 그 마지막 장면 하나(이사장 「바로 맞춰 바꿔」)
+  const top = me ? `<div class="ld ld-one"><section class="ld-s" aria-labelledby="hHero"><div class="uw ld-two"><div class="ld-seat" aria-hidden="true">${dotArt(200)}</div><div><h2 id="hHero">한 계정으로,<br>내가 고른 서비스만</h2><p>쓰시던 일은 내 페이지에서 이어 하시고, 더 필요한 서비스는 언제든 골라 더하실 수 있습니다.</p>` +
+    `<div class="ld-acts"><a class="btn y" href="#/">내 페이지로</a><a class="btn" href="#/join">${moreTxt()}</a><a class="btn" href="#/ask">문의하기</a></div><p class="ld-tel">문의 전화 <a class="ld-a" href="tel:070-4196-4677">070-4196-4677</a></p></div></div></section></div>`
     : landingHTML();
   return top +
     `<div class="uw"><div id="startNotice" style="margin-top:14px"></div></div>` +
@@ -1885,7 +1878,7 @@ function renderGreet() {
   if (!me) return;
   const keys = myServiceKeys(), staff = (RANK[me.role] || 0) >= RANK.staff;
   const chips = me.role === 'admin' ? '<span class="cchip c-g">전 서비스(사교원 내부)</span>' : ((staff ? '<span class="cchip c-g">체크권한으로 열린 서비스</span>' : '') + keys.map(k => `<span class="cchip ${SVC[k].c}">${esc(SVC[k].n)}</span>`).join('') || '<span class="cchip c-g">무료 이용</span>');
-  $('#myGreet').innerHTML = `<div class="greet"><img class="bg" src="${IMG}greet.jpg" alt=""><div class="gx"><h2 id="hGreet">${esc(me.name || me.email || me.username)} 님, 반갑습니다</h2><div class="chips"><span class="cchip c-g" id="myTier">${esc(tierKo(me))}</span>${chips}</div></div><img class="dogr" src="${IMG}dog1.jpg" alt=""></div>`;
+  $('#myGreet').innerHTML = `<div class="greet">${dotArt(90)}<div class="gx"><h2 id="hGreet">${esc(me.name || me.email || me.username)} 님, 반갑습니다</h2><div class="chips"><span class="cchip c-g" id="myTier">${esc(tierKo(me))}</span>${chips}</div></div><img class="dogr" src="${IMG}dog1.jpg" alt=""></div>`;
 }
 function payinfoRows(pi) {
   if (!pi) return '';

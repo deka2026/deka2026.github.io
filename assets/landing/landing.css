@@ -9,18 +9,32 @@
   --ld-night:var(--sk-night,#0F1A14);--ld-ink:var(--sk-night-ink,#F1EAD6);--ld-soft:var(--sk-night-ink-soft,#B9B39C);--ld-glow:var(--sk-glow,#F0C56E);
   --ld-on-glow:#241A05;--ld-rule:rgba(241,234,214,.2);--ld-serif:"SK Title KR",var(--sk-font-serif,"Noto Serif KR"),"Noto Serif KR",serif;
 }
-/* 머리띠: 손님이 첫 화면에 있을 때만 대문과 한 바탕으로 잇는다 */
-body[data-route=start]:not(.in) .wrap{padding-top:0;background:linear-gradient(var(--ld-night) 0 160px,transparent 160px)}
-body[data-route=start]:not(.in) header.top{background:var(--ld-night);border-bottom-color:transparent;padding-top:16px}
-body[data-route=start]:not(.in) header.top .brand h1{color:var(--ld-ink);font-family:var(--ld-serif)}
-body[data-route=start]:not(.in) header.top .brand .sub{color:var(--ld-soft)}
-body[data-route=start]:not(.in) header.top .btn{min-height:44px;background:transparent;color:var(--ld-ink);border-color:var(--ld-rule)}
-body[data-route=start]:not(.in) header.top .btn.p{background:var(--ld-glow);color:var(--ld-on-glow);border-color:var(--ld-glow);font-weight:700}
-body[data-route=start]:not(.in) header.top :focus-visible,.ld :focus-visible{outline:3px solid var(--ld-ink);outline-offset:3px}
-body[data-route=start]:not(.in) #vStart .usec h2,body[data-route=start]:not(.in) #vStart .band2 h2{font-family:var(--ld-serif);font-size:2rem;line-height:1.35}
+/* 머리띠: 첫 화면에 있을 때만 대문과 한 바탕으로 잇는다 */
+body[data-route=start] .wrap{padding-top:0;background:linear-gradient(var(--ld-night) 0 160px,transparent 160px)}
+body[data-route=start] header.top{background:var(--ld-night);border-bottom-color:transparent;padding-top:16px}
+body[data-route=start] header.top .brand h1{color:var(--ld-ink);font-family:var(--ld-serif)}
+body[data-route=start] header.top .brand .sub{color:var(--ld-soft)}
+body[data-route=start] header.top .btn:not(.acctMenu .btn){min-height:44px;background:transparent;color:var(--ld-ink);border-color:var(--ld-rule)}
+body[data-route=start] header.top .btn.p:not(.acctMenu .btn){background:var(--ld-glow);color:var(--ld-on-glow);border-color:var(--ld-glow);font-weight:700}
+body[data-route=start] header.top :focus-visible,.ld :focus-visible{outline:3px solid var(--ld-ink);outline-offset:3px}
+body[data-route=start] #vStart .usec h2,body[data-route=start] #vStart .band2 h2{font-family:var(--ld-serif);font-size:2rem;line-height:1.35}
 
-body[data-route=start]:not(.in) header.top a.brand{min-height:44px}
-body[data-route=start]:not(.in) #vStart :is(.btn.sm,.lk2,.publinks a,.more a,.notice a){display:inline-flex;align-items:center;min-height:44px}
+body[data-route=start] header.top a.brand{min-height:44px}
+body[data-route=start] #vStart :is(.btn.sm,.lk2,.publinks a,.more a,.notice a){display:inline-flex;align-items:center;min-height:44px}
+body[data-route=start].in .wrap{background-size:100% 260px;background-repeat:no-repeat;background-image:linear-gradient(var(--ld-night),var(--ld-night))}   /* 메뉴 줄이 있어 머리가 더 높다(글자 크게 포함) */
+/* 로그인한 회원: 계정 단추와 화면 이동 줄도 밤 바탕으로. 휴대폰 아래 탭 막대는 그대로 */
+body[data-route=start] header.top .acctBtn{background:transparent;color:var(--ld-ink);border-color:var(--ld-rule)}
+body[data-route=start] header.top .acctBtn :is(b,.who){color:inherit}
+body[data-route=start] header.top .acctMenu :focus-visible{outline-color:var(--ld-night)}
+@media(min-width:761px){
+  body[data-route=start].in #topnav{border-image:linear-gradient(var(--ld-night),var(--ld-night)) fill 0/0/0 100vw;padding-bottom:8px}
+  body[data-route=start].in #topnav a{color:var(--ld-soft)}
+  body[data-route=start].in #topnav a:is(:hover,.cur){background:var(--ld-rule);color:var(--ld-ink)}
+}
+/* 회원 첫 화면은 한 장면 */
+.ld-one .ld-s{min-height:0;padding:40px 0 64px}
+.ld-one .ld-seat{height:clamp(320px,52svh,460px)}
+@media(max-width:1000px){.ld-one .ld-s{padding:36px 0 40px}.ld-one .ld-seat{order:1;height:240px}}
 
 .ld{position:relative;background:var(--ld-night);color:var(--ld-ink);word-break:keep-all}
 .ld-cv{position:sticky;top:0;display:block;width:100%;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;pointer-events:none}
@@ -74,8 +88,8 @@ body[data-route=start]:not(.in) #vStart :is(.btn.sm,.lk2,.publinks a,.more a,.no
 .ld-tel a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;color:var(--ld-ink);font-weight:700;font-size:1.35rem;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
 
 @media(max-width:760px){
-  body[data-route=start]:not(.in) header.top{padding-top:max(8px,env(safe-area-inset-top))}
-  body[data-route=start]:not(.in) #vStart .usec h2,body[data-route=start]:not(.in) #vStart .band2 h2{font-size:1.6rem}
+  body[data-route=start] header.top{padding-top:max(8px,env(safe-area-inset-top))}
+  body[data-route=start] #vStart .usec h2,body[data-route=start] #vStart .band2 h2{font-size:1.6rem}
 }
 /* 1000px 아래는 한 줄로 쌓는다. landing.js 의 small 과 같은 값 */
 @media(max-width:1000px){
