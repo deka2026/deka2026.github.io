@@ -231,10 +231,11 @@ input,select,textarea{font-family:inherit;font-size:14px;}
 .subtab:hover{background:var(--primary-50);}
 .subtab.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600;}
 /* 11-27 H-05: 깊이 보기 화면(발전·성공조건·전남현황·설계·융자·재무) — 탭으로 나눈 칸 안의 작은 글씨 바닥 12.5px */
-.dt-pane .badge,.dt-pane .kpi-sub,.dt-pane .form-hint,.dt-pane .tbl th,.dt-pane table th,.dt-pane table td{font-size:12.5px;}
+.dt-pane .badge,.dt-pane .kpi-sub,.dt-pane .form-hint,.dt-pane .tbl th,.dt-pane table th,.dt-pane table td{font-size:14px;}
+input[type=file]{min-height:44px;}
 .dt-pane [style*="font-size:9px"],.dt-pane [style*="font-size:9.5px"],.dt-pane [style*="font-size:10px"],.dt-pane [style*="font-size:10.5px"],
 .dt-pane [style*="font-size:11px"],.dt-pane [style*="font-size:11.5px"],.dt-pane [style*="font-size:12px"],
-.dt-pane [style*="font-size: 10px"],.dt-pane [style*="font-size: 11px"],.dt-pane [style*="font-size: 12px"]{font-size:12.5px !important;}
+.dt-pane [style*="font-size: 10px"],.dt-pane [style*="font-size: 11px"],.dt-pane [style*="font-size: 12px"]{font-size:14px !important;}
 /* 2026-12-24 이사장 지시(12-14): 가로 탭 대신 구역을 아래로 펼친다 — 맨 위 차례 고리(.sec-toc)와 구역 제목(.sec-part-h) */
 .sec-toc{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;margin:0 0 20px;padding:12px 16px;background:var(--card);border:1px solid var(--line-soft);border-radius:var(--radius);}
 .sec-toc[hidden]{display:none;}
@@ -956,6 +957,17 @@ body.hs-in .hs-login-only{display:none!important;}
   table.tbl-cards td:first-child{font-weight:700;font-size:15px;}
   table.tbl-cards td+td::before{content:attr(data-label) " · ";font-weight:700;color:var(--ink-soft);}
   .input,.select,.textarea,input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px;}
+  /* 12-25 회원 화면 휴대폰: 상담 입력칸은 한 줄을 다 쓰고, 조합 원장은 한 항목씩 쌓고, 열두 달 그래프는 옆으로 민다 */
+  .chat-input:has(.hs-tools){flex-wrap:wrap;}
+  .chat-input:has(.hs-tools) .input{order:-1;flex:1 0 100%;}
+  .chat-input:has(.hs-tools) .hs-tools{margin-right:auto;}
+  table.tbl-ledger thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  table.tbl-ledger,table.tbl-ledger tbody,table.tbl-ledger tr,table.tbl-ledger td{display:block;width:auto;}
+  table.tbl-ledger tr{padding:10px 0;border-top:1px solid var(--line-soft);}
+  table.tbl-ledger td{padding:3px 0;border:0;}
+  table.tbl-ledger td .input,table.tbl-ledger td select,table.tbl-ledger td input{width:100%;max-width:100%;}
+  table.tbl-ledger td:last-child::before{content:"출처 · ";color:var(--ink-soft);}
+  .cf-m{flex:0 0 44px !important;}
   .btn-sm,.mode-bar .btn,.top-actions .btn{font-size:14px;}
 }
 </style>
@@ -3671,6 +3683,9 @@ if(typeof REAL_API === 'undefined' || REAL_API){
     .then(d => { if(d && d.ok && d.billing_from){ _빌링시작 = d.billing_from; 요금날짜반영(); } }).catch(() => {});
 }
 window.addEventListener('hashchange', navigate);
+/* 12-25 옆으로 밀리는 표는 키보드로도 밀 수 있게 초점을 준다(늦게 채워지는 카드가 있어 조금 기다린다) */
+function scrollersFocusable(){ setTimeout(function(){ document.querySelectorAll('#appMain table,#appMain div[style*="overflow-x"]').forEach(function(e){ if(e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflowX !== 'visible' && !e.hasAttribute('tabindex')) e.tabIndex = 0; }); }, 1500); }
+window.addEventListener('hashchange', scrollersFocusable); window.addEventListener('load', scrollersFocusable);
 
 /* 모바일 메뉴 토글 */
 function toggleNav(){
@@ -4079,7 +4094,7 @@ function lifecycleStepper(village){
           <div style="flex:1;min-width:70px;text-align:center;padding:8px 4px;border-radius:8px;
             ${i+1 === cur ? 'background:var(--primary);color:#fff;font-weight:700;'
               : i+1 < cur ? 'background:var(--paper-soft);color:var(--primary);'
-              : 'background:var(--paper-soft);color:var(--ink-soft);opacity:.55;'}">
+              : 'background:var(--paper-soft);color:var(--ink-soft);'}">
             <div style="font-size:12px;">${i+1 < cur ? '✓' : (i+1) + '단계'}</div>
             <div style="font-size:13.5px;">${s}</div>
           </div>`).join('')}
@@ -5487,7 +5502,7 @@ function cfCompareCard(real, capKw){
   const data = 비교 ? rows : Object.keys(cf.월).map(k => ({label: k + '월', 우리: null, 전남: cf.월[k]}));
   const max = Math.max(22, ...data.map(r => Math.max(r.우리 || 0, r.전남 || 0)));
   const bars = data.map(r => `
-    <div style="flex:1;text-align:center;min-width:0;">
+    <div class="cf-m" style="flex:1;text-align:center;min-width:0;">
       <div style="display:flex;align-items:flex-end;justify-content:center;gap:2px;height:110px;">
         ${r.우리 != null ? `<div title="우리 마을 ${r.우리.toFixed(1)}%" style="width:40%;background:var(--primary);border-radius:3px 3px 0 0;height:${Math.round(r.우리/max*105)}px;"></div>` : ''}
         <div title="전남광주 ${r.전남}%" style="width:${r.우리 != null ? 40 : 60}%;background:var(--ink-soft);opacity:.45;border-radius:3px 3px 0 0;height:${Math.round((r.전남 || 0)/max*105)}px;"></div>
@@ -5500,7 +5515,7 @@ function cfCompareCard(real, capKw){
     <div class="card" style="margin-bottom:16px;">
       <div class="card-title"><h3 class="serif">전남광주 평균 대비 우리 마을 — 월 이용률(%)</h3>
         ${비교 ? '<span class="badge badge-success">우리 마을 실측</span>' : '<span class="badge badge-mute">전남광주 실측만</span>'}</div>
-      <div style="display:flex;gap:6px;align-items:flex-end;padding:0 4px;">${bars}</div>
+      <div tabindex="0" role="group" aria-label="월별 이용률 그래프" style="display:flex;gap:6px;align-items:flex-end;padding:0 4px;overflow-x:auto;">${bars}</div>
       <p class="text-mute" style="font-size:12.5px;margin-top:8px;">
         ${비교 ? `<span style="display:inline-block;width:10px;height:10px;background:var(--primary);border-radius:2px;"></span> 우리 마을
           &nbsp;<span style="display:inline-block;width:10px;height:10px;background:var(--ink-soft);opacity:.45;border-radius:2px;"></span> 전남광주 같은 달(${cf.연도} 실측).
@@ -9733,7 +9748,7 @@ function memDashboard(u){
         <div><div style="font-weight:600;">${escapeHtml(d.title)}</div><div class="text-small text-mute">${d.type} · ${d.date}</div></div>
         <span class="badge ${d.status === '완료' ? 'badge-success' : 'badge-info'}">${d.status}</span></div>`).join('')}</div>`;
   tile.cycle = () => { const ts = tasksThisMonth(), 남 = ts.filter(t => !t.완료); return `<div class="card"><div class="card-title"><h3 class="serif">📆 이번 달 업무 — 남은 것 ${남.length}건</h3><a href="#/mem/cycle" class="text-small">업무 달력 →</a></div>
-      ${남.slice(0, 6).map(t => `<div style="display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line-soft);"><input type="checkbox" onchange="taskToggle('${escapeJs(t.id)}','${escapeJs(t.주기)}',this.checked)"><div style="flex:1;">${escapeHtml(t.제목)}</div><span class="text-small text-mute">${escapeHtml((t.달 || '') + ' ' + (t.날 || ''))}</span></div>`).join('') || '<p class="text-mute" style="margin:0;">이번 달 업무를 다 했습니다.</p>'}</div>`; };
+      ${남.slice(0, 6).map(t => `<div style="display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid var(--line-soft);"><label class="sv-chk-l"><input type="checkbox" aria-label="${escapeHtml(t.제목)} 마침" onchange="taskToggle('${escapeJs(t.id)}','${escapeJs(t.주기)}',this.checked)"></label><div style="flex:1;">${escapeHtml(t.제목)}</div><span class="text-small text-mute">${escapeHtml((t.달 || '') + ' ' + (t.날 || ''))}</span></div>`).join('') || '<p class="text-mute" style="margin:0;">이번 달 업무를 다 했습니다.</p>'}</div>`; };
   tile.expire = () => { const 오늘 = new Date().toISOString().slice(0, 10), 끝 = new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10);
     const cs = regLoad('contracts').filter(c => c.end && c.end >= 오늘 && c.end <= 끝).sort((a, b) => a.end.localeCompare(b.end));
     return `<div class="card"><div class="card-title"><h3 class="serif">📑 90일 안에 끝나는 계약 (${cs.length})</h3><a href="#/mem/contracts" class="text-small">계약서 대장 →</a></div>
@@ -10180,7 +10195,7 @@ function stRender(){
   const box = document.getElementById('stForm');
   if(box){
     const L = loadLedger();
-    box.innerHTML = '<table class="tbl"><thead><tr><th style="width:170px;">항목</th><th>값</th><th style="width:150px;">출처</th></tr></thead><tbody>'
+    box.innerHTML = '<table class="tbl tbl-ledger"><thead><tr><th style="width:170px;">항목</th><th>값</th><th style="width:150px;">출처</th></tr></thead><tbody>'
       + LEDGER_FIELDS.map(function(f){
           const cur = (L.확정 || {})[f.k];
           const val = cur ? String(cur.값) : '';
@@ -11187,11 +11202,11 @@ function docsCard(){
     + '<p class="text-mute" style="margin:0;">실계정으로 로그인하면 준공도서·확인증·계약서를 올려 두고 서류 속 글자로 찾습니다. 올린 서류에서 용량과 날짜를 찾아 발전소 대장에 넣을 값도 알려 줍니다.</p></div>';
   if(d.막힘) return '<div class="card" id="docsCardBox" style="margin-bottom:18px;">' + 머리 + '<p class="text-mute">서류 보관함은 조합 계정에서 씁니다.</p></div>';
   const P = (_MY_PLANTS && _MY_PLANTS.plants) || [];
-  const 발전소고르기 = function(id, 고른){ return '<select class="input" id="' + id + '"><option value="">발전소 안 정함</option>'
+  const 발전소고르기 = function(id, 고른){ return '<select class="input" aria-label="발전소 고르기" id="' + id + '"><option value="">발전소 안 정함</option>'
     + P.map(function(p){ return '<option value="' + p.id + '"' + (고른 === p.id ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>'; }).join('') + '</select>'; };
   const 올리기 = '<div style="margin:6px 0 10px;">'
     + '<input type="file" id="doc-file" accept=".pdf,.jpg,.jpeg,.png,.txt,.csv,.xlsx,.xls,.hwp,.hwpx,.docx" style="max-width:260px;"> '
-    + 발전소고르기('doc-plant') + ' <select class="input" id="doc-kind"><option value="">종류 자동</option>'
+    + 발전소고르기('doc-plant') + ' <select class="input" id="doc-kind" aria-label="서류 종류"><option value="">종류 자동</option>'
     + (d.kinds || []).map(function(k){ return '<option>' + escapeHtml(k) + '</option>'; }).join('') + '</select> '
     + '<button class="btn btn-primary btn-sm" onclick="docsUpload()"' + (_DOCS_BUSY ? ' disabled' : '') + '>' + (_DOCS_BUSY ? escapeHtml(_DOCS_BUSY) : '올리기') + '</button>'
     + '<div class="text-mute" style="font-size:12px;margin-top:4px;">한 파일 ' + _docSize(d.max_file || 0) + '까지. 쓴 자리 ' + _docSize(d.used || 0) + ' / ' + _docSize(d.quota || 0)
@@ -11381,8 +11396,8 @@ function monthendCard(){
   if(!d) return _opsEmpty('monthendCardBox', 제목, '불러오는 중입니다.');
   if(d.체험) return _opsEmpty('monthendCardBox', 제목, '실계정으로 로그인하면 달마다 모니터링 발전량과 한전 검침값을 맞대어 어긋난 곳만 보여 줍니다.');
   if(d.막힘 || !d.month) return _opsEmpty('monthendCardBox', 제목, '월 실적이 올라오면 한전 검침값과 맞대 볼 수 있습니다.');
-  const 달 = '<select class="input" id="me-month" onchange="monthendLoad(this.value)">' + (d.months || []).map(function(m){ return '<option' + (m === d.month ? ' selected' : '') + '>' + escapeHtml(m) + '</option>'; }).join('') + '</select>';
-  const 표 = (d.rows || []).length ? '<div style="overflow-x:auto;"><table class="tbl"><thead><tr><th>발전소</th><th class="num">모니터링(kWh)</th><th class="num">한전 검침(kWh)</th><th class="num">차이(%)</th><th>판정</th></tr></thead><tbody>'
+  const 달 = '<select class="input" id="me-month" aria-label="맞대 볼 달" onchange="monthendLoad(this.value)">' + (d.months || []).map(function(m){ return '<option' + (m === d.month ? ' selected' : '') + '>' + escapeHtml(m) + '</option>'; }).join('') + '</select>';
+  const 표 = (d.rows || []).length ? '<div style="overflow-x:auto;" tabindex="0" role="region" aria-label="모니터링과 한전 검침 맞대 보기 표"><table class="tbl"><thead><tr><th>발전소</th><th class="num">모니터링(kWh)</th><th class="num">한전 검침(kWh)</th><th class="num">차이(%)</th><th>판정</th></tr></thead><tbody>'
       + d.rows.map(function(r){ const 나쁨 = r.verdict.indexOf('정상') !== 0 && r.diff_pct !== null;
           return '<tr><td>' + escapeHtml((r.plants || []).join('·') || r.group) + '</td><td class="num">' + (r.monitor_kwh ? _fmtN(Math.round(r.monitor_kwh)) : '-') + '</td><td class="num">' + (r.meter_kwh ? _fmtN(Math.round(r.meter_kwh)) : '-') + '</td>'
             + '<td class="num">' + (r.diff_pct === null ? '-' : r.diff_pct) + '</td><td>' + (나쁨 ? '<span class="badge badge-danger">' + escapeHtml(r.verdict) + '</span>' : escapeHtml(r.verdict)) + '</td></tr>'; }).join('') + '</tbody></table></div>' : '';
@@ -11391,7 +11406,7 @@ function monthendCard(){
   return '<div class="card" id="monthendCardBox" style="border:2px solid #2f6f4f;margin-bottom:18px;"><div class="card-title"><h3 class="serif">' + 제목 + '</h3>' + 달 + '</div>'
     + '<p style="font-size:13.5px;margin-top:0;">' + escapeHtml(d.summary || '') + '</p>'
     + (d.flags || []).map(function(f){ return '<div style="font-size:13px;margin:3px 0;">' + _lvBadge(f.level) + ' ' + escapeHtml(f.text) + '</div>'; }).join('') + 표 + 검침
-    + '<div style="margin-top:8px;"><select class="input" id="me-plant"><option value="">조합 전체</option>' + (d.plants || []).map(function(p){ return '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>'; }).join('') + '</select> '
+    + '<div style="margin-top:8px;"><select class="input" id="me-plant" aria-label="발전소"><option value="">조합 전체</option>' + (d.plants || []).map(function(p){ return '<option value="' + p.id + '">' + escapeHtml(p.name) + '</option>'; }).join('') + '</select> '
     + '<input class="input" id="me-kwh" type="number" min="0" step="0.1" placeholder="한전 검침 판매량(kWh)" style="width:190px;"> '
     + '<input class="input" id="me-amount" type="number" min="0" step="1" placeholder="정산 금액(원, 없으면 비움)" style="width:190px;"> '
     + '<button class="btn btn-outline btn-sm" onclick="meterSave()">검침값 적기</button></div>'
@@ -12340,7 +12355,7 @@ function memRevenueBody(){
         <h3 class="serif">📊 예상 수익 (25년)</h3>
         <div id="rv-out">
           <div style="text-align:center;padding:60px 20px;color:var(--ink-faint);">
-            좌측에 값을 입력하고 계산하기를 눌러주세요.
+            입력값을 넣고 「계산하기」를 눌러 주세요.
           </div>
         </div>
       </div>
