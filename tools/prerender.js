@@ -32,6 +32,9 @@ const PAGES = [
   { dir: 'ask', hash: '#/ask', root: '#askBody', drop: ['.notice', '.pwait'] },
   { dir: 'join', hash: '#/join', root: '#joinBody', drop: ['.notice', '.pwait'], form: true },
 ];
+/* 12-25: 쪽 머리의 단추 글과 개념 그림(점과 선 — 생성 그림, 사실을 보이는 그림이 아니다) */
+const GO = { axc: '컨설팅 의뢰·견적 화면 열기', axcamp: '양성과정 신청 화면 열기', join: '회원가입 화면 열기', ask: '문의 화면 열기', map: '둘러보기 화면 열기' };
+const ART = { axc: '흩어진 마을 지붕들이 선으로 이어진 그림', axcamp: '바닷가 포구 위로 둥글게 놓인 여섯 자리가 선으로 이어진 그림', join: '한 줄기 선이 세 갈래로 나뉘어 서비스로 이어지는 그림' };
 const BAD = /불러오지 못했|확인하는 중|불러오는 중|보내는 중|undefined|NaN|\[object /;
 
 function loadPlaywright() {
@@ -152,6 +155,7 @@ header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 
 main{padding:28px 0 8px}
 h1{font-family:var(--serif);font-size:1.75rem;line-height:1.3;color:var(--g9);margin:0 0 8px}
 .lead{margin:0 0 16px;color:var(--ink2);max-width:60ch}
+.go{margin:0 0 20px}.art{display:block;width:100%;height:clamp(140px,24vw,260px);object-fit:cover;border-radius:var(--r);margin:0 0 24px;background:#0F1A14}.srcnote{color:var(--mut,#516156);font-size:.875rem;margin-top:14px}.body>.card:has(table){grid-column:1/-1}.body th{white-space:nowrap}
 .open{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 24px;padding:16px 18px;background:var(--g0);border:1px solid var(--g1);border-radius:var(--r)}
 .open p{margin:0;color:var(--ink2);flex:1 1 240px}
 .body{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}.body>:not(.card):not(.tw){grid-column:1/-1;max-width:68ch}.body>.tw{grid-column:1/-1}.body>h2,.body>h3{margin:18px 0 0}.body>p,.body>ul,.body>ol{margin-bottom:0}
@@ -215,11 +219,13 @@ ${CSS}
   <main>
     <h1>${a(d.title)}</h1>
     ${d.lead ? `<p class="lead">${a(d.lead)}</p>` : ''}
-    <div class="open"><p>이 쪽은 통합사이트 「${a(d.title)}」 화면의 글만 옮긴 소개입니다. 신청·입력은 화면에서 합니다.</p><a class="btn p big" href="${open}">이 화면 열기</a></div>
+    <p class="go"><a class="btn p big" href="${open}">${a(GO[pg.dir] || '이 화면 열기')}</a></p>
+    ${ART[pg.dir] ? `<img class="art" src="/assets/landing/concept_${pg.dir}.webp" width="1200" height="600" alt="${a(ART[pg.dir])}" loading="lazy">` : ''}
     <div class="body">
 ${body}
     </div>
     <p class="again"><a class="btn p big" href="${open}">이 화면 열기</a> <a class="btn big" href="/">통합사이트 첫 화면</a></p>
+    <p class="srcnote">이 쪽은 통합사이트 「${a(d.title)}」 화면의 글을 옮긴 소개입니다. 신청·입력은 화면에서 합니다.</p>
   </main>
   <footer>
   ${d.foot}

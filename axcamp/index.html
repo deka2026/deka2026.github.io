@@ -35,6 +35,7 @@ header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 
 main{padding:28px 0 8px}
 h1{font-family:var(--serif);font-size:1.75rem;line-height:1.3;color:var(--g9);margin:0 0 8px}
 .lead{margin:0 0 16px;color:var(--ink2);max-width:60ch}
+.go{margin:0 0 20px}.art{display:block;width:100%;height:clamp(140px,24vw,260px);object-fit:cover;border-radius:var(--r);margin:0 0 24px;background:#0F1A14}.srcnote{color:var(--mut,#516156);font-size:.875rem;margin-top:14px}.body>.card:has(table){grid-column:1/-1}.body th{white-space:nowrap}
 .open{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 24px;padding:16px 18px;background:var(--g0);border:1px solid var(--g1);border-radius:var(--r)}
 .open p{margin:0;color:var(--ink2);flex:1 1 240px}
 .body{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}.body>:not(.card):not(.tw){grid-column:1/-1;max-width:68ch}.body>.tw{grid-column:1/-1}.body>h2,.body>h3{margin:18px 0 0}.body>p,.body>ul,.body>ol{margin-bottom:0}
@@ -65,7 +66,8 @@ footer a{display:inline-flex;align-items:center;min-height:var(--tap)}
   <main>
     <h1>AX컨설턴트 양성과정</h1>
     <p class="lead">주민자치·협동조합·재생에너지 현장을 아는 AX 컨설턴트를 3박 4일 합숙으로 키웁니다. 다음 일정은 확정되면 안내합니다 — 문의하기</p>
-    <div class="open"><p>이 쪽은 통합사이트 「AX컨설턴트 양성과정」 화면의 글만 옮긴 소개입니다. 신청·입력은 화면에서 합니다.</p><a class="btn p big" href="/#/axcamp">이 화면 열기</a></div>
+    <p class="go"><a class="btn p big" href="/#/axcamp">양성과정 신청 화면 열기</a></p>
+    <img class="art" src="/assets/landing/concept_axcamp.webp" width="1200" height="600" alt="바닷가 포구 위로 둥글게 놓인 여섯 자리가 선으로 이어진 그림" loading="lazy">
     <div class="body">
 <div class="card">
 <h3>과정 개요</h3>
@@ -76,13 +78,14 @@ footer a{display:inline-flex;align-items:center;min-height:var(--tap)}
 <p>마을·조합·의회·지자체 현장에서 AI 로 일하는 방식을 바꾸고 싶은 활동가, 그리고 사회혁신AX컨설팅(조합 설립·운영, 연합회 사무국 셋업, 의회·지자체 AI 교육, AX 구축 컨설팅, 팀러닝)을 함께 할 컨설턴트를 꿈꾸는 분.</p>
 <p><a href="/#/axc">사회혁신AX컨설팅 보기 ›</a></p>
 </div>
-<div class="card" style="grid-column:1/-1">
+<div class="card">
 <h3>프로그램</h3>
-<div class="tw"><table><thead><tr><th style="white-space:nowrap">날</th><th style="white-space:nowrap">시간</th><th>내용</th></tr></thead><tbody><tr><th rowspan="2">1일차</th><td>오후</td><td>입소·오리엔테이션</td></tr><tr><td>4시간</td><td>기본교육 — 주민자치·협동조합·재생에너지</td></tr><tr><th rowspan="3">2일차</th><td>4시간</td><td>AI 리터러시</td></tr><tr><td>2시간</td><td>하네스 교육 — 내 PC 에 AI 작업대(하네스) 설치·사용</td></tr><tr><td>2시간</td><td>서버 설치 — 기관 업무 서버를 직접 세우기</td></tr><tr><th rowspan="2">3일차</th><td>4시간</td><td>비즈니스 컨설팅 방법론 워크숍 — 진단·견적·계약·이용권 묶음까지 컨설팅 한 바퀴</td></tr><tr><td>4시간</td><td>AX 기술 적용 실습 — 우리 기관 업무에 AI 기술을 직접 적용해 보기</td></tr><tr><th rowspan="2">4일차</th><td>4시간</td><td>과제물 발표와 후기 나눔 · 수료</td></tr><tr><td>4시간</td><td>완도 여행 뒤 해산</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>날</th><th>시간</th><th>내용</th></tr></thead><tbody><tr><th rowspan="2">1일차</th><td>오후</td><td>입소·오리엔테이션</td></tr><tr><td>4시간</td><td>기본교육 — 주민자치·협동조합·재생에너지</td></tr><tr><th rowspan="3">2일차</th><td>4시간</td><td>AI 리터러시</td></tr><tr><td>2시간</td><td>하네스 교육 — 내 PC 에 AI 작업대(하네스) 설치·사용</td></tr><tr><td>2시간</td><td>서버 설치 — 기관 업무 서버를 직접 세우기</td></tr><tr><th rowspan="2">3일차</th><td>4시간</td><td>비즈니스 컨설팅 방법론 워크숍 — 진단·견적·계약·이용권 묶음까지 컨설팅 한 바퀴</td></tr><tr><td>4시간</td><td>AX 기술 적용 실습 — 우리 기관 업무에 AI 기술을 직접 적용해 보기</td></tr><tr><th rowspan="2">4일차</th><td>4시간</td><td>과제물 발표와 후기 나눔 · 수료</td></tr><tr><td>4시간</td><td>완도 여행 뒤 해산</td></tr></tbody></table></div>
 <p>수업 24시간(기본교육 4 · AI 리터러시 4 · 하네스 2 · 서버 설치 2 · 컨설팅 방법론 워크숍 4 · AX 기술 적용 실습 4 · 발표와 후기 4) + 완도 여행 4시간</p>
 </div>
     </div>
     <p class="again"><a class="btn p big" href="/#/axcamp">이 화면 열기</a> <a class="btn big" href="/">통합사이트 첫 화면</a></p>
+    <p class="srcnote">이 쪽은 통합사이트 「AX컨설턴트 양성과정」 화면의 글을 옮긴 소개입니다. 신청·입력은 화면에서 합니다.</p>
   </main>
   <footer>
   <b>사회혁신교육원사회적협동조합</b> · 본사 대전광역시 서구 관저중로80번길 8, 3층 · 사업자등록번호 397-82-00424 · 교육·컨설팅·IT · 활동 지역 전국<br> 이사장 김일영 · 대표 전화 <a href="tel:070-4196-4677">070-4196-4677</a> · 이메일 <a href="mailto:sakyowon@sakyowon.co.kr">sakyowon@sakyowon.co.kr</a><br> <a href="/account-privacy.html">개인정보처리방침</a> · <a href="https://wiki.poomasi.org/" rel="noopener">연대지능 위키 ↗</a> · <a href="/sakyowon-wiki/">사교원 위키</a> · <a href="/#/map">둘러보기</a> · <a href="/#/start">첫 화면</a> · <a href="/#/ask">문의하기</a>
