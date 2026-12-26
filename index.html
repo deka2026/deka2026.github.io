@@ -1063,7 +1063,7 @@ const TREE = [
 const RANK = { admin: 5, staff: 4, federation: 3, coop: 2, general: 1 };
 const ROLE_KO = { admin: '통합관리자', staff: '매니저회원', federation: '연합회회원', coop: '조합회원', general: '일반이용자' };
 /* 11-18 등급 일곱: 저장값(role)은 다섯 그대로, 정책회원·개인회원·무료이용회원은 서버(membership)가 tier 로 판정해 준다. tier 칸이 없는 서버에서는 role·체크권한으로 어림한다 */
-const TIER_KO = { admin: '통합관리자', staff: '매니저', federation: '연합회원', coop: '협동조합회원', consultant: '컨설턴트회원', policy: '정책회원', personal: '개인회원', free: '무료이용회원' };
+const TIER_KO = { admin: '통합관리자', staff: '매니저', federation: '연합회원', coop: '협동조합회원', consultant: '컨설턴트회원', partner: '파트너회원', policy: '정책회원', personal: '개인회원', free: '무료이용회원' };
 function tierOf(u) {
   if (!u) return '';
   if (u.tier && TIER_KO[u.tier]) return u.tier;
@@ -1275,6 +1275,7 @@ const PREVIEWS = [
   { k: 'none', t: '비로그인', mk: () => null },
   { k: 'free', t: '무료이용회원', mk: () => pvUser('general', 'free') },
   { k: 'personal', t: '개인회원', mk: () => pvUser('general', 'personal', ['academy']) },
+  { k: 'partner', t: '파트너회원', mk: () => pvUser('general', 'partner', ['academy'], ['파트너']) },
   { k: 'policy', t: '정책회원', mk: () => pvUser('general', 'policy', [], ['정책지원관']) },
   { k: 'coop', t: '협동조합회원', mk: () => pvUser('coop', 'coop', ['coop']) },
   { k: 'federation', t: '연합회원', mk: () => pvUser('federation', 'federation', ['fed']) },

@@ -330,7 +330,7 @@ body:has(#login-view:not(.hidden)){background:#f5f1e6}
       <input id="member-q" placeholder="이름·이메일·연락처·소속 검색" style="margin-left:auto;min-width:220px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px">
     </div>
     <div class="site-note" style="border:1px solid var(--line-soft);border-radius:var(--radius-sm);margin-bottom:12px">
-      등급은 <strong>통합관리자 › 매니저 › 연합회원 › 협동조합회원 › 무료이용회원</strong> 순입니다. 매니저의 그룹웨어·관리 기능과 「지자체 의정지원시스템」(체크권한 이름은 「정책지원관」)은 등급이 아니라 <strong>체크권한</strong>으로 엽니다 — 각 줄의 「권한」을 눌러 체크하세요. 등급 변경·매니저 승인·비밀번호 초기화·삭제는 통합관리자만 할 수 있습니다.
+      등급은 <strong>통합관리자 › 매니저 › 연합회원 › 협동조합회원 › 무료이용회원</strong> 순입니다. 매니저의 그룹웨어·관리 기능과 「지자체 의정지원시스템」(체크권한 이름은 「정책지원관」), 파트너(체크권한 이름은 「파트너」 — 아카데미 유료 자료와 내 폴더)는 등급이 아니라 <strong>체크권한</strong>으로 엽니다 — 각 줄의 「권한」을 눌러 체크하세요. 등급 변경·매니저 승인·비밀번호 초기화·삭제는 통합관리자만 할 수 있습니다.
     </div>
     <div class="panel">
       <div id="members-body" class="loading">불러오는 중…</div>
@@ -826,7 +826,7 @@ async function renderPermPanel(id, role) {
   allowed.forEach(p => { (groups[p.group] = groups[p.group] || []).push(p); });
   const cell = row.querySelector('td');
   cell.innerHTML = `<div style="padding:10px 6px">
-    <div style="font-size:13px;color:var(--ink-soft);margin-bottom:8px">${role === 'staff' ? '매니저 체크권한 — 체크한 것만 열립니다.' : '이 등급에는 「지자체 의정지원시스템」(정책지원관) 체크권한만 줄 수 있습니다.'}</div>
+    <div style="font-size:13px;color:var(--ink-soft);margin-bottom:8px">${role === 'staff' ? '매니저 체크권한 — 체크한 것만 열립니다.' : '이 등급에는 「지자체 의정지원시스템」(정책지원관)과 「파트너」 체크권한만 줄 수 있습니다.'}</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px">
     ${Object.entries(groups).map(([g, ps]) => `<div style="background:#fff;border:1px solid var(--line-soft);border-radius:8px;padding:8px 10px">
       <div style="font-weight:600;font-size:13px;margin-bottom:4px">${esc(g)}</div>
